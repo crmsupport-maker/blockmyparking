@@ -755,6 +755,7 @@ function PresetTab({ data, onChanged }: { data: PermissionCentreData; onChanged:
 export function PermissionCentre() {
   const toast = useToast();
   const [data, setData] = useState<PermissionCentreData | null>(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [tab, setTab] = useState('admin');
@@ -762,7 +763,7 @@ export function PermissionCentre() {
 
   useEffect(() => {
     let cancelled = false;
-    setData(null);
+    setLoading(true);
     api
       .getPermissionCentre()
       .then((result) => {
@@ -773,20 +774,18 @@ export function PermissionCentre() {
       })
       .catch((err) => {
         if (!cancelled) {
-          setData(null);
           setError(getErrorMessage(err));
           toast.error('Could not load permissions', getErrorMessage(err));
         }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reloadKey]);
-
-  useEffect(() => {
-    if (!data) return;
-  }, [data]);
 
   return (
     <div>
@@ -802,17 +801,25 @@ export function PermissionCentre() {
 
       {error ? (
         <div className="mb-4">
-          <Alert tone="error" title="Permissions unavailable">
+          <Alert
+            tone="error"
+            title="Permissions unavailable"
+            action={
+              <Button size="sm" variant="outline" onClick={() => setReloadKey((key) => key + 1)}>
+                Retry
+              </Button>
+            }
+          >
             {error}
           </Alert>
         </div>
       ) : null}
 
-      {!data ? (
+      {loading && !data ? (
         <div className="flex items-center justify-center rounded-2xl border border-ink/8 bg-white py-24 text-ink-400">
           <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading permission centre…
         </div>
-      ) : (
+      ) : data ? (
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="mb-4 flex w-full flex-wrap gap-1 rounded-xl border border-ink/8 bg-white p-1">
             {[
@@ -852,7 +859,7 @@ export function PermissionCentre() {
             <PresetTab data={data} onChanged={() => setReloadKey((key) => key + 1)} />
           </TabsContent>
         </Tabs>
-      )}
+      ) : null}
 
       <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-ink/8 bg-white p-4 text-[12px] text-ink-400">
         <UserCog className="h-4 w-4 text-brand-600" />

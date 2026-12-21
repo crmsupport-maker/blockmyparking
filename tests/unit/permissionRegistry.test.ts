@@ -44,4 +44,45 @@ describe('permission registry', () => {
       expect(client.DEFAULT_ROLE_PERMISSIONS.developer.has(id)).toBe(true);
     }
   });
+
+  it('applies explicit deny over grants and role defaults', () => {
+    const matrix = { admin: { 'projects.delete': true } };
+    const result = client.resolveEffectivePermissionSet('admin', matrix, {
+      granted: ['projects.delete', 'reports.read'],
+      denied: ['projects.delete'],
+    });
+    expect(result.has('projects.delete')).toBe(false);
+    expect(result.has('reports.read')).toBe(true);
+  });
+
+  it('never lets a Viewer gain staff permissions through overrides', () => {
+    const result = client.resolveEffectivePermissionSet('viewer', {}, {
+      granted: ['permissions.manage', 'profile.update'],
+      denied: [],
+    });
+    expect(result.has('permissions.manage')).toBe(false);
+    expect(result.has('profile.update')).toBe(true);
+  });
+
+  it('lets the role matrix override defaults and grants override configured denials', () => {
+    const matrix = { editor: { 'reports.read': false, 'parking_inventory.delete': true } };
+    const withoutGrant = client.resolveEffectivePermissionSet('editor', matrix, { granted: [], denied: [] });
+    expect(withoutGrant.has('reports.read')).toBe(false);
+    expect(withoutGrant.has('parking_inventory.delete')).toBe(true);
+
+    const withGrant = client.resolveEffectivePermissionSet('editor', matrix, {
+      granted: ['reports.read'],
+      denied: [],
+    });
+    expect(withGrant.has('reports.read')).toBe(true);
+  });
+
+  it('sanitises overrides: unknown ids dropped and deny wins', () => {
+    expect(
+      client.sanitizePermissionOverrides({
+        granted: ['reports.read', 'not.a.permission', 'projects.delete'],
+        denied: ['projects.delete'],
+      }),
+    ).toEqual({ granted: ['reports.read'], denied: ['projects.delete'] });
+  });
 });

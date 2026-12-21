@@ -239,3 +239,54 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<RegistryRole, ReadonlySet<string>>
 };
 
 export const REGISTRY_VERSION = 1;
+
+// ── Effective permission resolution (shared by frontend tests and backend) ──
+
+export interface PermissionOverrides {
+  granted: string[];
+  denied: string[];
+}
+
+export type RolePermissionMatrix = Record<string, Record<string, boolean>>;
+
+export function sanitizePermissionOverrides(raw: unknown): PermissionOverrides {
+  const record = (raw ?? {}) as Record<string, unknown>;
+  const clean = (value: unknown): string[] => {
+    if (!Array.isArray(value)) return [];
+    return [...new Set(value.filter((entry): entry is string => isPermissionId(entry)))].sort();
+  };
+  const granted = clean(record.granted);
+  const denied = clean(record.denied);
+  // A deny always wins; never store the same id in both lists.
+  return { granted: granted.filter((id) => !denied.includes(id)), denied };
+}
+
+/**
+ * Effective permission set for a user.
+ *
+ * Precedence: explicit deny → mandatory restriction (Viewer ceiling) →
+ * individual grant → configured role matrix → built-in role default.
+ * The Developer role always holds every permission.
+ */
+export function resolveEffectivePermissionSet(
+  role: RegistryRole,
+  matrix: RolePermissionMatrix,
+  overrides: PermissionOverrides,
+): Set<string> {
+  if (role === 'developer') return new Set(PERMISSION_IDS);
+  const denied = new Set(overrides.denied);
+  const granted = new Set(overrides.granted);
+  const configured = matrix[role] ?? {};
+  const defaults = DEFAULT_ROLE_PERMISSIONS[role];
+  const out = new Set<string>();
+
+  for (const id of PERMISSION_IDS) {
+    if (denied.has(id)) continue;
+    if (role === 'viewer' && !isCustomerModule(id)) continue;
+    const value = configured[id];
+    const base = typeof value === 'boolean' ? value : defaults.has(id);
+    if (base || granted.has(id)) out.add(id);
+  }
+  return out;
+}
+
