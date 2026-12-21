@@ -72,7 +72,9 @@ import type {
   BulkImportResult,
   DocumentDownload,
   GeneralSettings,
+  InvitationPreview,
   NotificationSettings,
+  PermissionCentreData,
   PermissionSettings,
   PublicCatalogProject,
   ReassignResult,
@@ -209,6 +211,86 @@ export const api = {
   runExpirySweep: () => callApi<Record<string, never>, SweepResult>('runExpirySweep'),
   updateContactMessage: (payload: { messageId: string; status: 'new' | 'resolved' }) =>
     callApi<typeof payload, { message: string }>('updateContactMessage', payload),
+
+  // Permission Management Centre
+  getMyPermissions: () =>
+    callApi<Record<string, never>, { role: Role; permissions: string[] }>('getMyPermissions'),
+  getPermissionCentre: () =>
+    callApi<Record<string, never>, PermissionCentreData>('getPermissionCentre'),
+  saveRolePermissions: (payload: { role: Role; permissions: Record<string, boolean>; reason?: string }) =>
+    callApi<
+      typeof payload,
+      { role: Role; granted: number; revoked: number; affectedUsers: number; message: string }
+    >('saveRolePermissions', payload),
+  saveUserPermissions: (payload: {
+    userId: string;
+    granted: string[];
+    denied: string[];
+    reason?: string;
+  }) =>
+    callApi<typeof payload, { userId: string; granted: number; denied: number; message: string }>(
+      'saveUserPermissions',
+      payload,
+    ),
+  savePermissionPreset: (payload: {
+    presetId?: string;
+    name: string;
+    description?: string;
+    permissions: string[];
+  }) => callApi<typeof payload, { presetId: string; message: string }>('savePermissionPreset', payload),
+  deletePermissionPreset: (payload: { presetId: string }) =>
+    callApi<typeof payload, { message: string }>('deletePermissionPreset', payload),
+  applyPermissionPreset: (payload: {
+    presetId: string;
+    target: 'role' | 'user';
+    role?: Role;
+    userId?: string;
+  }) => callApi<typeof payload, { message: string }>('applyPermissionPreset', payload),
+
+  // Parking eligibility
+  saveParkingPolicy: (payload: { projectId?: string; bhkEntitlements: Record<string, number>; reason?: string }) =>
+    callApi<typeof payload, { projectId: string | null; bhkEntitlements: Record<string, number>; message: string }>(
+      'saveParkingPolicy',
+      payload,
+    ),
+
+  // Customer invitations
+  createCustomerInvitation: (payload: {
+    customerName: string;
+    email: string;
+    mobile: string;
+    customerCode?: string;
+    projectId: string;
+    blockId: string;
+    flatNumber: string;
+    basementIds?: string[];
+    bhkType?: string;
+    maxEntitlement?: number;
+    notes?: string;
+  }) =>
+    callApi<
+      typeof payload,
+      { invitationId: string; inviteUrl: string; customerCode: string; emailSent: boolean; warning: string | null; message: string }
+    >('createCustomerInvitation', payload),
+  resendCustomerInvitation: (payload: { invitationId: string }) =>
+    callApi<typeof payload, { inviteUrl: string; emailSent: boolean; warning: string | null; message: string }>(
+      'resendCustomerInvitation',
+      payload,
+    ),
+  revokeCustomerInvitation: (payload: { invitationId: string; reason?: string }) =>
+    callApi<typeof payload, { message: string }>('revokeCustomerInvitation', payload),
+  getCustomerInvitationByToken: (payload: { token: string }) =>
+    callApi<typeof payload, InvitationPreview>('getCustomerInvitationByToken', payload),
+  activateCustomerInvitation: (payload: { token: string; password: string }) =>
+    callApi<typeof payload, { email: string; message: string }>('activateCustomerInvitation', payload),
+
+  // Communication email preferences
+  requestEmailChange: (payload: { newEmail: string }) =>
+    callApi<typeof payload, { message: string; emailSent: boolean; warning: string | null }>('requestEmailChange', payload),
+  cancelEmailChange: () =>
+    callApi<Record<string, never>, { message: string }>('cancelEmailChange'),
+  confirmEmailChange: (payload: { token: string }) =>
+    callApi<typeof payload, { message: string }>('confirmEmailChange', payload),
 };
 
 // Re-export for convenience where callers want raw callApi with generics.

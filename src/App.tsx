@@ -12,6 +12,8 @@ import LandingPage from '@/pages/LandingPage';
 import LoginPage from '@/pages/LoginPage';
 import RegisterPage from '@/pages/RegisterPage';
 import ForgotPasswordPage from '@/pages/ForgotPasswordPage';
+import InvitePage from '@/pages/InvitePage';
+import VerifyEmailPage from '@/pages/VerifyEmailPage';
 import NotFoundPage from '@/pages/NotFoundPage';
 
 import PortalOverviewPage from '@/pages/portal/PortalOverviewPage';
@@ -39,9 +41,12 @@ import AdminReportsPage from '@/pages/admin/AdminReportsPage';
 import AdminAuditLogsPage from '@/pages/admin/AdminAuditLogsPage';
 import AdminMessagesPage from '@/pages/admin/AdminMessagesPage';
 import AdminSettingsPage from '@/pages/admin/AdminSettingsPage';
+import AdminEligibilityPage from '@/pages/admin/AdminEligibilityPage';
+import AdminInvitationsPage from '@/pages/admin/AdminInvitationsPage';
 
 import DeveloperOverviewPage from '@/pages/developer/DeveloperOverviewPage';
 import DeveloperUsersPage from '@/pages/developer/DeveloperUsersPage';
+import DeveloperPermissionsPage from '@/pages/developer/DeveloperPermissionsPage';
 import DeveloperSettingsPage from '@/pages/developer/DeveloperSettingsPage';
 import DeveloperAuditLogsPage from '@/pages/developer/DeveloperAuditLogsPage';
 
@@ -110,14 +115,16 @@ export default function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
-            <Route
-              path="/forgot-password"
-              element={
+            <Route path="/forgot-password" element={
                 <RedirectIfAuthed>
                   <ForgotPasswordPage />
                 </RedirectIfAuthed>
               }
             />
+            <Route path="/invite" element={<InvitePage />} />
+            <Route path="/invite/:token" element={<InvitePage />} />
+            <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
 
             {/* Customer portal (Viewer) */}
             <Route
@@ -169,7 +176,9 @@ export default function App() {
               <Route path="bookings" element={<AdminBookingsPage />} />
               <Route path="inventory" element={<AdminInventoryPage />} />
               <Route path="projects" element={<AdminProjectsPage />} />
+              <Route path="eligibility" element={<AdminEligibilityPage />} />
               <Route path="customers" element={<AdminCustomersPage />} />
+              <Route path="invitations" element={<AdminInvitationsPage />} />
               <Route path="team" element={<AdminTeamPage />} />
               <Route path="reports" element={<AdminReportsPage />} />
               <Route path="audit-logs" element={<AdminAuditLogsPage />} />
@@ -189,6 +198,7 @@ export default function App() {
             >
               <Route index element={<DeveloperOverviewPage />} />
               <Route path="users" element={<DeveloperUsersPage />} />
+              <Route path="permissions" element={<DeveloperPermissionsPage />} />
               <Route path="settings" element={<DeveloperSettingsPage />} />
               <Route path="audit-logs" element={<DeveloperAuditLogsPage />} />
               <Route path="*" element={<NotFoundPage />} />

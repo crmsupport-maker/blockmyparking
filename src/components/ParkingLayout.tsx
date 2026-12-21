@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CarFront, MapPin, Search, SlidersHorizontal } from 'lucide-react';
+import { Box, CarFront, LayoutGrid, MapPin, Search, SlidersHorizontal } from 'lucide-react';
 import { SLOT_STATUS_META, SLOT_STATUS_ORDER, SLOT_TYPE_META, SLOT_TYPE_ORDER } from '@/lib/constants';
 import { cn, groupBy } from '@/lib/utils';
 import type { SlotDoc, SlotStatus, SlotType } from '@/types';
 import { ListSkeleton } from './ui/primitives';
 import { SlotTile } from './ParkingSlot';
+import { Parking3DView } from './Parking3DView';
 
 type StatusFilter = 'all' | 'mine' | SlotStatus;
 
@@ -42,6 +43,7 @@ export function ParkingLayout({
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<SlotType | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [view, setView] = useState<'board' | '3d'>('board');
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -163,7 +165,44 @@ export function ParkingLayout({
         </div>
       ) : null}
 
-      {visible.length === 0 ? (
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[12px] font-semibold text-ink-400">
+          {visible.length} {visible.length === 1 ? 'bay' : 'bays'} shown · live from Firestore
+        </p>
+        <div className="inline-flex rounded-xl border border-ink/10 bg-white p-0.5" role="group" aria-label="Parking board view">
+          <button
+            type="button"
+            onClick={() => setView('board')}
+            aria-pressed={view === 'board'}
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold transition',
+              view === 'board' ? 'bg-brand-50 text-brand-900' : 'text-ink-400 hover:text-ink',
+            )}
+          >
+            <LayoutGrid className="h-3.5 w-3.5" /> Board
+          </button>
+          <button
+            type="button"
+            onClick={() => setView('3d')}
+            aria-pressed={view === '3d'}
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold transition',
+              view === '3d' ? 'bg-brand-50 text-brand-900' : 'text-ink-400 hover:text-ink',
+            )}
+          >
+            <Box className="h-3.5 w-3.5" /> 3D view
+          </button>
+        </div>
+      </div>
+
+      {view === '3d' ? (
+        <Parking3DView
+          slots={visible}
+          currentUserId={currentUserId}
+          selectedSlotId={selectedSlotId}
+          onSelect={onSelect}
+        />
+      ) : visible.length === 0 ? (
         <div className="card px-6 py-12 text-center">
           <p className="text-sm font-semibold text-ink">No parking matches these filters</p>
           <p className="mt-1 text-sm text-ink-400">Try clearing the search or choosing a different status.</p>

@@ -91,7 +91,7 @@ export const updateContactMessage = defineCallable<
   const payload = asRecord(request.data);
   const messageId = requireId(payload.messageId, 'Message id');
   const status = requireEnum(payload.status, 'Status', ['new', 'resolved'] as const);
-  const actor = await requirePermission(request, 'contact.view');
+  const actor = await requirePermission(request, 'contact_messages.update');
   const ref = db.collection('contactMessages').doc(messageId);
   const snap = await ref.get();
   if (!snap.exists) throw notFound('Message not found.');

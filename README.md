@@ -5,6 +5,8 @@ BookMyShow-style parking board for their block, temporarily hold a bay, and subm
 request. The society office reviews requests, approves and allots bays, issues PDF allotment
 letters, manages inventory, customers, reports and audit logs — with four server-enforced roles.
 
+**BMP — Block My Parking is powered by Ratna Rising Realty.**
+
 Built with **React 19 + TypeScript + Vite 8 + Tailwind CSS v4** on the frontend and
 **Firebase (Auth, Firestore, Storage, Cloud Functions, Analytics)** on the backend.
 
@@ -13,20 +15,25 @@ Built with **React 19 + TypeScript + Vite 8 + Tailwind CSS v4** on the frontend 
 ## What is included
 
 - **Public landing site** with live availability search, project showcase, contact form and
-  forgot-password / registration flows.
-- **Resident portal** (`/portal`): interactive parking board with legend and live statuses,
-  atomic bay holds with countdown, request submission with terms acceptance, request history and
-  detail view, in-app notifications, private document vault and profile editing.
+  forgot-password / registration flows, Ratna Rising Realty branding and the strict
+  white/turquoise/deep-blue palette.
+- **Resident portal** (`/portal`): interactive parking board (2D board and interactive 3D view)
+  with legend and live statuses, atomic bay holds with countdown, request submission with terms
+  acceptance, BHK entitlement summary, request history and detail view, in-app notifications,
+  private document vault and profile editing with verified communication-email preferences.
 - **Editor workspace** (`/editor`): request queue with review + internal notes (no approval
   rights), parking inventory management, customer directory, read-only reports and account
   permissions overview — all gated by Developer-controlled Editor permissions.
 - **Admin console** (`/admin`): approval / rejection / allotment queue, parking inventory CRUD,
   Excel/CSV import & export, manual status overrides, basement layout reference images, project /
-  block / basement catalog, customer CRM with document sharing and account controls, Editor team
-  management, reports & exports, contact enquiries, audit logs and settings.
+  block / basement catalog, BHK parking eligibility rules, customer CRM with document sharing and
+  account controls, single-use customer invitations, Editor team management, reports & exports,
+  contact enquiries, audit logs and settings.
 - **Developer console** (`/developer`): system overview, user & role management (promote,
-  demote, disable, delete), full system settings (including Editor permissions and all booking
-  rules) and audit logs. Developers also use the Admin console at `/admin`.
+  demote, disable, delete), a dedicated **Permission Management Centre** (role-wide, per-user and
+  preset permissions for every page/module/action), full system settings (including Editor
+  permissions and all booking rules) and audit logs. Developers also use the Admin console at
+  `/admin`.
 - **Trusted backend** (Cloud Functions v2, region `asia-south1`): every business write is a
   callable that verifies the caller's Firestore profile + permissions, validates input, runs
   Firestore transactions where concurrency matters, writes audit logs and creates notifications.
@@ -37,7 +44,7 @@ Built with **React 19 + TypeScript + Vite 8 + Tailwind CSS v4** on the frontend 
   5 minutes in production (and on demand via the Admin "Run expiry sweep" action or the
   `runExpirySweep` callable). Expired holds release the bay and notify the resident.
 - **Security rules and indexes**: `firestore.rules`, `storage.rules`, `firestore.indexes.json`.
-- **Tests**: unit tests (31), Firestore rules tests (22), and a real-browser Playwright E2E flow.
+- **Tests**: unit tests (36), Firestore rules tests (22), and a real-browser Playwright E2E flow.
 - **Local demo world**: an idempotent emulator seed script with demo accounts, two projects,
   four basements, 60 bays, history and a real callable-driven workflow including a PDF letter.
 
@@ -54,7 +61,7 @@ Built with **React 19 + TypeScript + Vite 8 + Tailwind CSS v4** on the frontend 
 | Database | Cloud Firestore (modular SDK v13, live `onSnapshot` listeners) |
 | Storage | Firebase Storage (private bucket, Admin SDK mediated) |
 | Backend | Cloud Functions for Firebase v2 (Node 22, `firebase-functions` 7, `firebase-admin` 14, `pdfkit`) |
-| Email | Swappable provider: `console` (default), `resend`, `sendgrid` |
+| Email | Central mail service: Nodemailer + SMTP, or `console` (default) / `resend` / `sendgrid` |
 | Tests | Vitest, `@firebase/rules-unit-testing`, Playwright (headless Chrome) |
 | Tooling | `firebase-tools` 16, Java 21+ (JDK 25 used locally for the Emulator Suite) |
 
@@ -259,11 +266,11 @@ blockmyparking/
 
 | Area | Routes | Allowed roles |
 | --- | --- | --- |
-| Public | `/`, `/login`, `/register`, `/forgot-password` | Anyone |
+| Public | `/`, `/login`, `/register`, `/forgot-password`, `/invite`, `/invite/:token`, `/verify-email/:token` | Anyone |
 | Resident portal | `/portal`, `/portal/find`, `/portal/bookings`, `/portal/bookings/:bookingId`, `/portal/documents`, `/portal/notifications`, `/portal/profile` | `viewer` |
 | Editor workspace | `/editor`, `/editor/bookings`, `/editor/inventory`, `/editor/customers`, `/editor/reports`, `/editor/account` | `editor` |
-| Admin console | `/admin`, `/admin/bookings`, `/admin/inventory`, `/admin/projects`, `/admin/customers`, `/admin/team`, `/admin/reports`, `/admin/messages`, `/admin/audit-logs`, `/admin/settings` | `admin`, `developer` |
-| Developer console | `/developer`, `/developer/users`, `/developer/settings`, `/developer/audit-logs` | `developer` |
+| Admin console | `/admin`, `/admin/bookings`, `/admin/inventory`, `/admin/projects`, `/admin/eligibility`, `/admin/customers`, `/admin/invitations`, `/admin/team`, `/admin/reports`, `/admin/messages`, `/admin/audit-logs`, `/admin/settings` | `admin`, `developer` |
+| Developer console | `/developer`, `/developer/users`, `/developer/permissions`, `/developer/settings`, `/developer/audit-logs` | `developer` |
 
 Route guards are a UX convenience only; every backend callable and Firestore rule re-checks
 the caller's role and status.
@@ -275,7 +282,7 @@ the caller's role and status.
 | Role | Summary |
 | --- | --- |
 | **Developer** | Top-level operator. Everything an Admin can do, plus project deletion, user/role management (including Admins and other Developers), account deletion, Editor permissions, and full booking rules. |
-| **Admin** | Day-to-day society operator. Approves/allots/revokes/reassigns bookings, manages catalog (create projects/blocks/basements, delete blocks/basements), inventory (add/edit/delete/import/override), customers, Editors, reports, messages, audit logs and most settings. Cannot create or modify Admins/Developers, delete projects, or change Editor permissions. |
+| **Admin** | Day-to-day society operator. Approves/allots/revokes/reassigns bookings, manages catalog (create projects/blocks/basements, delete blocks/basements), inventory (add/edit/delete/import/override), customers, invitations, BHK eligibility policies, Editors, reports, messages, audit logs and most settings. Cannot create or modify Admins/Developers, delete projects, or change Editor permissions. |
 | **Editor** | Limited staff role. Reviews requests and adds notes (subject to `editorCanReviewBookings`), manages inventory (subject to `editorCanManageInventory`), manages customer profiles and uploads documents (subject to `editorCanUploadDocuments`), and views reports (subject to `editorCanViewReports`). Cannot approve, reject, reassign, revoke, override bay status or delete bays. |
 | **Viewer (Customer)** | Resident account. Sees only their own bookings, allocations, documents and notifications, plus active catalog/slots. Holds bays, submits requests, cancels pending requests when allowed, edits own contact details and marks own notifications read. Cannot self-assign any staff role. |
 
@@ -314,7 +321,7 @@ available ──lockSlot──▶ locked ──createBooking──▶ submitted 
 ## Documentation
 
 - [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) — Firebase project setup, services, env
-  vars, emulators, first Developer bootstrap, and the current cloud project gaps.
+  vars, emulators, first Developer bootstrap, SMTP secrets and the current cloud project gaps.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — data model, callable catalogue, booking engine,
   notifications/email, PDF letters, frontend structure.
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — production build, deployment order, Functions
@@ -323,6 +330,14 @@ available ──lockSlot──▶ locked ──createBooking──▶ submitted 
   callable authorization, validation, rate limits, privacy and honest limitations.
 - [docs/RBAC.md](docs/RBAC.md) — roles, permission matrix, Editor permission toggles, route
   guards and account-management rules.
+- [docs/ADMIN_ACCOUNT_SETUP.md](docs/ADMIN_ACCOUNT_SETUP.md) — first Developer, Admin/Editor
+  accounts, permission centre, BHK rules, invitations, SMTP.
+- [docs/ENVIRONMENT_VARIABLES.md](docs/ENVIRONMENT_VARIABLES.md) — every env var and where it
+  belongs.
+- [docs/GITHUB_SETUP.md](docs/GITHUB_SETUP.md) — repository workflow (including the SHA-256
+  remote note).
+- [docs/VERCEL_DEPLOYMENT.md](docs/VERCEL_DEPLOYMENT.md) — Vercel build, env, domains and
+  troubleshooting.
 
 ---
 

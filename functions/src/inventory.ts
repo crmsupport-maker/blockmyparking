@@ -191,7 +191,7 @@ export const saveSlot = defineCallable<
   { slot: Record<string, unknown> },
   { id: string; message: string }
 >({ region: REGION }, async (request) => {
-  const actor = await requirePermission(request, 'inventory.manage');
+  const actor = await requirePermission(request, 'parking_inventory.manage');
   await requireEditorInventoryAccess(actor);
   const payload = asRecord(request.data);
   const input = asRecord(payload.slot, 'Slot');
@@ -331,7 +331,7 @@ export const deleteSlot = defineCallable<{ slotId: string }, { message: string }
   async (request) => {
     const payload = asRecord(request.data);
     const slotId = requireId(payload.slotId, 'Slot id');
-    const actor = await requirePermission(request, 'inventory.delete');
+    const actor = await requirePermission(request, 'parking_inventory.delete');
     const ref = db.collection('parkingSlots').doc(slotId);
     const snap = await ref.get();
     if (!snap.exists) throw notFound('Parking slot not found.');
@@ -399,7 +399,7 @@ export const bulkImportSlots = defineCallable<
   },
   BulkImportResult
 >({ region: REGION, timeoutSeconds: 120 }, async (request) => {
-  const actor = await requirePermission(request, 'inventory.import');
+  const actor = await requirePermission(request, 'parking_inventory.import');
   const payload = asRecord(request.data);
   const projectId = requireId(payload.projectId, 'Project');
   const blockId = requireId(payload.blockId, 'Block');
@@ -534,7 +534,7 @@ export const overrideSlot = defineCallable<
   { slotId: string; action: 'reserve' | 'mark_unavailable' | 'mark_available' | 'mark_occupied'; note?: string },
   { status: string; message: string }
 >({ region: REGION }, async (request) => {
-  const actor = await requirePermission(request, 'slot.override');
+  const actor = await requirePermission(request, 'parking_inventory.update');
   const payload = asRecord(request.data);
   const slotId = requireId(payload.slotId, 'Slot id');
   const action = requireEnum(payload.action, 'Action', ['reserve', 'mark_unavailable', 'mark_available', 'mark_occupied'] as const);
@@ -620,7 +620,7 @@ export const uploadLayoutReference = defineCallable<
   { basementId: string; fileName: string; contentType: string; base64: string },
   { fileName: string; message: string }
 >({ region: REGION, timeoutSeconds: 60 }, async (request) => {
-  const actor = await requirePermission(request, 'inventory.manage');
+  const actor = await requirePermission(request, 'parking_layouts.upload');
   await requireEditorInventoryAccess(actor);
   const payload = asRecord(request.data);
   const basementId = requireId(payload.basementId, 'Basement');
@@ -683,7 +683,7 @@ export const getLayoutReference = defineCallable<
   { basementId: string },
   { fileName: string; contentType: string; base64: string } | null
 >({ region: REGION }, async (request) => {
-  await getActor(request);
+  await requirePermission(request, 'parking_layouts.download');
   const payload = asRecord(request.data);
   const basementId = requireId(payload.basementId, 'Basement');
   const snap = await db.collection('basements').doc(basementId).get();

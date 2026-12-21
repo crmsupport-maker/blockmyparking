@@ -135,6 +135,7 @@ const CUSTOMER_ACCOUNTS = [
     projectId: 'project-palm',
     blockId: 'block-palm-ta',
     flatNumber: 'A-1204',
+    bhkType: '3 BHK',
   },
   {
     key: 'priya',
@@ -146,6 +147,7 @@ const CUSTOMER_ACCOUNTS = [
     projectId: 'project-palm',
     blockId: 'block-palm-ta',
     flatNumber: 'A-0807',
+    bhkType: '2 BHK',
   },
   {
     key: 'arjun',
@@ -157,6 +159,7 @@ const CUSTOMER_ACCOUNTS = [
     projectId: 'project-palm',
     blockId: 'block-palm-ta',
     flatNumber: 'A-0302',
+    bhkType: '3 BHK',
   },
   {
     key: 'neha',
@@ -168,6 +171,7 @@ const CUSTOMER_ACCOUNTS = [
     projectId: 'project-palm',
     blockId: 'block-palm-ta',
     flatNumber: 'A-1101',
+    bhkType: '2 BHK',
   },
   {
     key: 'sana',
@@ -179,6 +183,7 @@ const CUSTOMER_ACCOUNTS = [
     projectId: 'project-palm',
     blockId: 'block-palm-ta',
     flatNumber: 'A-0903',
+    bhkType: '1 BHK',
   },
   {
     key: 'vikram',
@@ -190,6 +195,7 @@ const CUSTOMER_ACCOUNTS = [
     projectId: 'project-river',
     blockId: 'block-river-wa',
     flatNumber: 'P-0704',
+    bhkType: '4 BHK',
   },
 ];
 
@@ -203,6 +209,7 @@ const PROJECTS = [
     address: '24 Sarjapur Main Road, Bellandur',
     city: 'Bengaluru 560103',
     status: 'active',
+    parkingPolicy: { bhkEntitlements: { '1 BHK': 1, '2 BHK': 1, '3 BHK': 2, '4 BHK': 2, '5 BHK': 3 } },
   },
   {
     id: 'project-river',
@@ -213,6 +220,7 @@ const PROJECTS = [
     address: 'Survey 118, Baner–Balewadi Link Road',
     city: 'Pune 411045',
     status: 'active',
+    parkingPolicy: { bhkEntitlements: { '1 BHK': 1, '2 BHK': 1, '3 BHK': 2, '4 BHK': 3, '5 BHK': 4 } },
   },
 ];
 
@@ -514,6 +522,8 @@ const COLLECTIONS_TO_WIPE = [
   'contactMessages',
   'counters',
   'rateLimits',
+  'customerInvitations',
+  'permissionPresets',
 ];
 
 // ── Emulator wipe helpers (never used against a remote project) ─────────────
@@ -744,7 +754,10 @@ function buildUserProfiles(catalog, accounts, slotsByNumber) {
       blockId: isCustomer ? def.blockId : null,
       blockName: isCustomer ? block?.name ?? null : null,
       flatNumber: isCustomer ? def.flatNumber : null,
+      bhkType: isCustomer ? def.bhkType ?? null : null,
+      preferredEmail: null,
       activeBookingCount: 0,
+      allocatedSlotCount: 0,
       lastLockSlotId: def.key === 'sana' ? lockedSlot?.id ?? null : null,
       createdAt: ts(def.role === 'developer' ? daysAgo(46) : daysAgo(30)),
       updatedAt: ts(nowDate),

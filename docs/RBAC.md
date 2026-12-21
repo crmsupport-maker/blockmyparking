@@ -139,3 +139,19 @@ Developer's home is `/developer`, and the Developer sidebar also exposes the `/a
 
 To change a permission, update the server matrix **and** the client mirror, then re-run
 `npm test` (the permissions unit tests cover both).
+
+---
+
+## 7. Permission Management Centre (dynamic permissions)
+
+Beyond the static role matrix above, the Developer can configure every page/module/action at
+runtime from `/developer/permissions` (see [ADMIN_ACCOUNT_SETUP.md](ADMIN_ACCOUNT_SETUP.md)):
+
+- **Role tabs** (All Admins / Editors / Viewers) edit the role matrix.
+- **Individual Users** adds per-account grants and denies. Explicit deny wins; a Viewer can never
+  receive staff permissions.
+- **Presets** are reusable bundles applied to a role or a user.
+- Every callable checks the resulting effective permission set, and every change is audited.
+
+The static tables in this document describe the built-in defaults; the Developer can narrow or
+widen them (within mandatory restrictions) without a code change.

@@ -258,3 +258,66 @@ Once a Developer exists, additional roles are managed from **Developer → Users
 | Scheduled sweep never runs in production | Check Cloud Scheduler / Pub/Sub in Google Cloud for the `expireStaleHolds` job, or run **Run sweep now** as Admin/Developer. |
 | Emails stay `pending` / `failed` in notifications | Check `EMAIL_PROVIDER`, provider API key, and the `emailFrom` domain verification (Resend/SendGrid). Delivery failures are recorded in `notifications.email.error`. |
 | Login works but every callable returns permission denied | Custom claims and the `users/{uid}` profile are out of sync. Run `npm run set-role -- --email … --role … --status active`. |
+
+---
+
+## 9. SMTP, secrets and the newer modules
+
+### Email delivery (Nodemailer + SMTP)
+
+`functions/src/mail.ts` is the single mail service. When `SMTP_HOST`, `SMTP_USER` and
+`SMTP_PASS` are configured it sends through Nodemailer; otherwise it falls back to the
+notification provider (`console` by default, or `resend`/`sendgrid`).
+
+Set the SMTP password as a Functions secret (declared by the invitation and email-change
+callables):
+
+```bash
+npx firebase-tools functions:secrets:set SMTP_PASS
+```
+
+Set the non-secret values as Functions runtime environment variables:
+
+```text
+SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_FROM_EMAIL, SMTP_FROM_NAME, APP_BASE_URL
+```
+
+`APP_BASE_URL` is the public site URL used inside invitation and verification emails
+(e.g. `https://blockmyparking.vercel.app`). See [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md).
+
+### New Firestore collections
+
+| Collection | Purpose | Client access |
+| --- | --- | --- |
+| `customerInvitations` | Invitation records (hashed token, customer snapshot, status, email logs) | Admin read only; writes via callables |
+| `permissionPresets` | Reusable permission bundles for the Developer centre | None (callable only) |
+| `systemSettings/rolePermissions` | Role permission matrix | Staff read; callable writes |
+| `systemSettings/eligibility` | Global BHK fallback policy | Staff read; callable writes |
+| `users/{uid}.permissionOverrides` | Per-user grants/denies | Read by self/staff; callable writes |
+
+Project-specific BHK policies live on `projects/{id}.parkingPolicy`.
+
+### New callables
+
+```text
+getPermissionCentre, getMyPermissions, saveRolePermissions, saveUserPermissions,
+savePermissionPreset, deletePermissionPreset, applyPermissionPreset,
+saveParkingPolicy,
+createCustomerInvitation, resendCustomerInvitation, revokeCustomerInvitation,
+getCustomerInvitationByToken, activateCustomerInvitation,
+requestEmailChange, confirmEmailChange, cancelEmailChange
+```
+
+`getCustomerInvitationByToken` and `activateCustomerInvitation` are public (token-authenticated)
+and rate-limited; the rest require an active account with the matching permission.
+
+### 3D layout
+
+The parking board has a 3D view toggle (CSS-3D projection of the live inventory with zoom,
+rotate, pan and click-to-select). It uses the existing `parkingSlots` data and the layout
+reference image upload described above - no extra Firebase service is required.
+
+### Enabling the cloud services
+
+Nothing in this section changes the earlier requirement: the cloud project must have Auth,
+Firestore, Storage and Blaze billing enabled before any of it can be deployed remotely.

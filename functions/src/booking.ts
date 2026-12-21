@@ -10,7 +10,7 @@ import { defineCallable } from './https';
 import { getActor, requestContext, requirePermission, requireViewer, type Actor } from './guards';
 import { buildAuditEntry, newAuditRef } from './audit';
 import { getBookingSettings, getNotificationSettings, getPermissionSettings } from './settings';
-import { hasPermission } from './permissions';
+import { hasEffectivePermission } from './effectivePermissions';
 import { buildNotification } from './notifications';
 import {
   asRecord,
@@ -26,6 +26,7 @@ import {
   permissionDenied,
 } from './errors';
 import { generateLetterForBooking } from './documents';
+import { assertEntitlement, computeEntitlement, projectPolicyOf } from './eligibility';
 import { consumeRateLimit } from './rateLimit';
 import type {
   AllocationDoc,
@@ -42,6 +43,11 @@ import type {
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
 const pad = (n: number, len: number) => String(n).padStart(len, '0');
+
+/** Latest verified communication email, falling back to the login email. */
+function communicationEmail(booking: BookingDoc): string {
+  return booking.customerCommunicationEmail || booking.customerEmail;
+}
 
 function unavailableMessage(status: SlotStatus, parkingNumber: string): string {
   switch (status) {
@@ -83,7 +89,7 @@ function event(
 /** Staff who may review requests: editors (if permitted), admins & developers. */
 async function requireReviewAccess(request: Parameters<typeof getActor>[0]): Promise<Actor> {
   const actor = await getActor(request);
-  if (!hasPermission(actor.role, 'bookings.review')) {
+  if (!(await hasEffectivePermission(actor.profile, 'booking_requests.review'))) {
     throw permissionDenied('You do not have permission to review booking requests.');
   }
   if (actor.role === 'editor') {
@@ -348,6 +354,12 @@ export const createBooking = defineCallable<
     const block = blockSnap.data() as BlockDoc;
     const basement = basementSnap.data() as BasementDoc;
 
+    // BHK entitlement ceiling (project policy, Admin-managed). Never trusts
+    // client-supplied BHK or entitlement values - both come from the profile
+    // and project documents read inside this transaction.
+    const entitlement = computeEntitlement(user, projectPolicyOf(project));
+    assertEntitlement(entitlement, 1);
+
     // ── All reads complete → writes ──
     const bookingDocRef = db.collection('bookings').doc();
     const seq = ((counterSnap.exists ? (counterSnap.data()?.seq as number) : 0) || 0) + 1;
@@ -361,6 +373,7 @@ export const createBooking = defineCallable<
       userId: actor.uid,
       customerName: user.fullName,
       customerEmail: user.email,
+      customerCommunicationEmail: user.preferredEmail || user.email,
       customerMobile: user.mobile,
       customerCode: user.customerCode ?? null,
       projectId: project.id,
@@ -419,6 +432,7 @@ export const createBooking = defineCallable<
     tx.set(userRef, { activeBookingCount: activeCount + 1, lastLockSlotId: null, updatedAt: now }, { merge: true });
 
     const place = `${project.name} · ${block.name} · ${basement.name}`;
+    const communicationEmail = user.preferredEmail || user.email;
     const notification = buildNotification(
       {
         userId: actor.uid,
@@ -428,7 +442,7 @@ export const createBooking = defineCallable<
         bookingId: bookingDocRef.id,
         slotId,
         parkingNumber: slot.parkingNumber,
-        emailTo: notifySettings.notifyOnSubmit ? user.email : null,
+        emailTo: notifySettings.notifyOnSubmit ? communicationEmail : null,
         email: notifySettings.notifyOnSubmit
           ? {
               subject: `Booking request ${bookingRef} received — parking ${slot.parkingNumber}`,
@@ -436,7 +450,9 @@ export const createBooking = defineCallable<
               lines: [
                 `Dear ${user.fullName},`,
                 `Your booking request ${bookingRef} for parking ${slot.parkingNumber} (${SLOT_TYPE_LABELS[slotType]}) at ${place} has been submitted successfully.`,
-                `The slot is now held for review until ${expiresAt.toDate().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}. The society office will approve or reject your request, and you will be notified as soon as a decision is made.`,
+                `Customer ID: ${user.customerCode ?? '—'} · Block: ${block.name} · Flat: ${user.flatNumber} · Basement: ${basement.name}${user.bhkType ? ` · Apartment: ${user.bhkType}` : ''}.`,
+                `Status: Selection received — pending CRM approval. Your parking is NOT finally allocated until the society office approves this request.`,
+                `The slot is now held for review until ${expiresAt.toDate().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}. You will be notified as soon as a decision is made.`,
               ],
               ctaLabel: 'Track your request',
               ctaPath: `/portal/bookings/${bookingDocRef.id}`,
@@ -514,7 +530,7 @@ export const startBookingReview = defineCallable<{ bookingId: string }, { status
           bookingId,
           slotId: booking.slotId,
           parkingNumber: booking.parkingNumber,
-          emailTo: notifySettings.notifyOnSubmit ? booking.customerEmail : null,
+          emailTo: notifySettings.notifyOnSubmit ? communicationEmail(booking) : null,
           email: notifySettings.notifyOnSubmit
             ? {
                 subject: `Booking ${booking.bookingRef} is under review`,
@@ -614,7 +630,7 @@ export interface ApproveBookingResult {
 export const approveBooking = defineCallable<{ bookingId: string; note?: string }, ApproveBookingResult>(
   { region: REGION, timeoutSeconds: 120, memory: '512MiB' },
   async (request) => {
-    const actor = await requirePermission(request, 'bookings.decide');
+    const actor = await requirePermission(request, 'booking_requests.approve');
     const payload = asRecord(request.data);
     const bookingId = requireId(payload.bookingId, 'Booking id');
     const note = optionalString(payload.note, 'Note', { max: 300 });
@@ -732,6 +748,17 @@ export const approveBooking = defineCallable<{ bookingId: string; note?: string 
         },
         { merge: true },
       );
+      // The request is no longer pending: release the active-request count and
+      // record the allotted bay against the customer's BHK entitlement.
+      tx.set(
+        userRef,
+        {
+          activeBookingCount: Math.max(0, (customer.activeBookingCount ?? 1) - 1),
+          allocatedSlotCount: (customer.allocatedSlotCount ?? 0) + 1,
+          updatedAt: now,
+        },
+        { merge: true },
+      );
 
       const place = `${booking.projectName} · ${booking.blockName} · ${booking.basementName}`;
       const notification = buildNotification(
@@ -743,7 +770,7 @@ export const approveBooking = defineCallable<{ bookingId: string; note?: string 
           bookingId,
           slotId: booking.slotId,
           parkingNumber: booking.parkingNumber,
-          emailTo: notifySettings.notifyOnApprove ? booking.customerEmail : null,
+          emailTo: notifySettings.notifyOnApprove ? communicationEmail(booking) : null,
           email: notifySettings.notifyOnApprove
             ? {
                 subject: `Approved! Parking ${booking.parkingNumber} allotted — ${booking.bookingRef}`,
@@ -835,7 +862,7 @@ export const rejectBooking = defineCallable<
   { bookingId: string; reason: string },
   { status: string; message: string }
 >({ region: REGION }, async (request) => {
-  const actor = await requirePermission(request, 'bookings.decide');
+  const actor = await requirePermission(request, 'booking_requests.reject');
   const payload = asRecord(request.data);
   const bookingId = requireId(payload.bookingId, 'Booking id');
   const reason = requireString(payload.reason, 'Rejection reason', { min: 3, max: 500 });
@@ -907,7 +934,7 @@ export const rejectBooking = defineCallable<
         bookingId,
         slotId: booking.slotId,
         parkingNumber: booking.parkingNumber,
-        emailTo: notifySettings.notifyOnReject ? booking.customerEmail : null,
+        emailTo: notifySettings.notifyOnReject ? communicationEmail(booking) : null,
         email: notifySettings.notifyOnReject
           ? {
               subject: `Update on booking ${booking.bookingRef} — request declined`,
@@ -1036,7 +1063,7 @@ export const cancelBooking = defineCallable<{ bookingId: string; reason?: string
           bookingId,
           slotId: booking.slotId,
           parkingNumber: booking.parkingNumber,
-          emailTo: notifyCustomer && notifySettings.notifyOnReject ? booking.customerEmail : null,
+          emailTo: notifyCustomer && notifySettings.notifyOnReject ? communicationEmail(booking) : null,
           email:
             notifyCustomer && notifySettings.notifyOnReject
               ? {
@@ -1097,7 +1124,7 @@ export const reassignBooking = defineCallable<
   { bookingId: string; newSlotId: string; note?: string },
   ReassignResult
 >({ region: REGION, timeoutSeconds: 120, memory: '512MiB' }, async (request) => {
-  const actor = await requirePermission(request, 'bookings.reassign');
+  const actor = await requirePermission(request, 'booking_requests.reassign');
   const payload = asRecord(request.data);
   const bookingId = requireId(payload.bookingId, 'Booking id');
   const newSlotId = requireId(payload.newSlotId, 'New slot id');
@@ -1214,7 +1241,7 @@ export const reassignBooking = defineCallable<
           bookingId,
           slotId: newSlotId,
           parkingNumber: newSlot.parkingNumber,
-          emailTo: notifySettings.notifyOnApprove ? booking.customerEmail : null,
+          emailTo: notifySettings.notifyOnApprove ? communicationEmail(booking) : null,
           email: notifySettings.notifyOnApprove
             ? {
                 subject: `Parking updated for request ${booking.bookingRef}`,
@@ -1394,7 +1421,7 @@ export const reassignBooking = defineCallable<
         bookingId,
         slotId: newSlotId,
         parkingNumber: newSlot.parkingNumber,
-        emailTo: notifySettings.notifyOnApprove ? booking.customerEmail : null,
+        emailTo: notifySettings.notifyOnApprove ? communicationEmail(booking) : null,
         email: notifySettings.notifyOnApprove
           ? {
               subject: `Parking reassigned: ${oldSlot.parkingNumber} → ${newSlot.parkingNumber}`,
@@ -1582,7 +1609,15 @@ export const revokeAllocation = defineCallable<
       );
     }
     if (customer) {
-      tx.set(userRef, { activeBookingCount: Math.max(0, (customer.activeBookingCount ?? 1) - 1), updatedAt: now }, { merge: true });
+      tx.set(
+        userRef,
+        {
+          activeBookingCount: Math.max(0, (customer.activeBookingCount ?? 1) - 1),
+          allocatedSlotCount: Math.max(0, (customer.allocatedSlotCount ?? 1) - 1),
+          updatedAt: now,
+        },
+        { merge: true },
+      );
     }
     if (docRef && docSnap?.exists && (docSnap.data() as DocumentDoc).status === 'active') {
       tx.set(docRef, { status: 'revoked', revokedAt: now, revokedReason: reason }, { merge: true });
@@ -1597,7 +1632,7 @@ export const revokeAllocation = defineCallable<
         bookingId,
         slotId: booking.slotId,
         parkingNumber: booking.parkingNumber,
-        emailTo: notifySettings.notifyOnReject ? booking.customerEmail : null,
+        emailTo: notifySettings.notifyOnReject ? communicationEmail(booking) : null,
         email: notifySettings.notifyOnReject
           ? {
               subject: `Parking allocation revoked — ${booking.parkingNumber} (${booking.bookingRef})`,

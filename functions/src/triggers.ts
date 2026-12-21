@@ -94,7 +94,7 @@ async function sweepExpiredLocks(now: Timestamp): Promise<{ expired: number; err
               message: `Your temporary hold on parking ${slot.parkingNumber} (${slot.floorOrZone || 'Zone A'}) expired before a request was submitted, so the space has been released back to the available pool.`,
               slotId: slot.id,
               parkingNumber: slot.parkingNumber,
-              emailTo: notifySettings.notifyOnExpiry ? holder.email : null,
+              emailTo: notifySettings.notifyOnExpiry ? holder.preferredEmail || holder.email : null,
               email: notifySettings.notifyOnExpiry
                 ? {
                     subject: `Your hold on parking ${slot.parkingNumber} has expired`,
@@ -229,7 +229,7 @@ async function sweepExpiredBookings(now: Timestamp): Promise<{ expired: number; 
               bookingId: booking.id,
               slotId: booking.slotId,
               parkingNumber: booking.parkingNumber,
-              emailTo: notifySettings.notifyOnExpiry ? booking.customerEmail : null,
+              emailTo: notifySettings.notifyOnExpiry ? booking.customerCommunicationEmail || booking.customerEmail : null,
               email: notifySettings.notifyOnExpiry
                 ? {
                     subject: `Booking request ${booking.bookingRef} expired`,

@@ -7,6 +7,7 @@ import { getNotificationSettings } from './settings';
 import { buildNotification } from './notifications';
 import { consumeRateLimit } from './rateLimit';
 import { assignableRoles, canManageUser } from './permissions';
+import { normalizeBhk } from './eligibility';
 import {
   asRecord,
   normalizeEmail,
@@ -420,6 +421,23 @@ export const updateUser = defineCallable<Record<string, unknown>, { message: str
         if (flat !== target.flatNumber) {
           updates.flatNumber = flat;
           changeSummary.push('flat/unit');
+        }
+      }
+    }
+
+    if ('bhkType' in payload) {
+      const raw = payload.bhkType;
+      if (raw === null || raw === '') {
+        if (target.bhkType) {
+          updates.bhkType = null;
+          changeSummary.push('BHK configuration');
+        }
+      } else {
+        const bhk = normalizeBhk(raw);
+        if (!bhk) throw badRequest('Apartment configuration must look like "3 BHK".');
+        if (bhk !== target.bhkType) {
+          updates.bhkType = bhk;
+          changeSummary.push('BHK configuration');
         }
       }
     }

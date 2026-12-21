@@ -4,98 +4,79 @@ import {
   assignableRoles,
   canManageUser,
   hasPermission,
-  type Permission,
 } from '@/lib/permissions';
 
 describe('RBAC permission matrix', () => {
-  it('never grants permissions to viewers or nullish roles', () => {
-    const all: Permission[] = [
-      'projects.manage',
-      'projects.delete',
-      'catalog.manage',
-      'inventory.manage',
-      'inventory.delete',
-      'inventory.import',
-      'slot.override',
-      'bookings.review',
-      'bookings.decide',
-      'bookings.reassign',
-      'allocations.revoke',
-      'users.view',
-      'users.manageCustomers',
-      'users.manageEditors',
-      'users.manageAdmins',
-      'users.delete',
-      'settings.general',
-      'settings.notifications',
-      'settings.booking.limited',
-      'settings.booking',
-      'settings.permissions',
-      'audit.view',
-      'reports.view',
-      'reports.export',
-      'documents.generate',
-      'documents.upload',
-      'contact.view',
-      'maintenance.run',
+  it('keeps viewers inside their own portal and denies nullish roles', () => {
+    const customerPermissions = [
+      'customer_dashboard.read',
+      'parking_selection.read',
+      'parking_selection.create',
+      'my_bookings.read',
+      'my_bookings.cancel',
+      'my_documents.download',
+      'profile.update',
     ];
-    for (const p of all) {
-      expect(hasPermission('viewer', p)).toBe(false);
+    for (const p of customerPermissions) {
+      expect(hasPermission('viewer', p), p).toBe(true);
       expect(hasPermission(null, p)).toBe(false);
       expect(hasPermission(undefined, p)).toBe(false);
-      expect(hasPermission('developer', p)).toBe(true);
+    }
+    for (const p of ['projects.read', 'booking_requests.approve', 'permissions.manage', 'users.manage']) {
+      expect(hasPermission('viewer', p), p).toBe(false);
+    }
+    for (const p of customerPermissions) {
+      expect(hasPermission('developer', p), p).toBe(true);
     }
   });
 
   it('restricts editors to review, inventory, customers, upload and reports', () => {
-    expect(hasPermission('editor', 'bookings.review')).toBe(true);
-    expect(hasPermission('editor', 'inventory.manage')).toBe(true);
-    expect(hasPermission('editor', 'users.manageCustomers')).toBe(true);
+    expect(hasPermission('editor', 'booking_requests.review')).toBe(true);
+    expect(hasPermission('editor', 'parking_inventory.manage')).toBe(true);
+    expect(hasPermission('editor', 'customers.manage')).toBe(true);
     expect(hasPermission('editor', 'documents.upload')).toBe(true);
-    expect(hasPermission('editor', 'reports.view')).toBe(true);
+    expect(hasPermission('editor', 'reports.read')).toBe(true);
 
-    expect(hasPermission('editor', 'bookings.decide')).toBe(false);
-    expect(hasPermission('editor', 'bookings.reassign')).toBe(false);
+    expect(hasPermission('editor', 'booking_requests.approve')).toBe(false);
+    expect(hasPermission('editor', 'booking_requests.reassign')).toBe(false);
     expect(hasPermission('editor', 'allocations.revoke')).toBe(false);
-    expect(hasPermission('editor', 'slot.override')).toBe(false);
-    expect(hasPermission('editor', 'inventory.delete')).toBe(false);
-    expect(hasPermission('editor', 'inventory.import')).toBe(false);
+    expect(hasPermission('editor', 'parking_inventory.delete')).toBe(false);
+    expect(hasPermission('editor', 'parking_inventory.import')).toBe(false);
     expect(hasPermission('editor', 'projects.manage')).toBe(false);
-    expect(hasPermission('editor', 'audit.view')).toBe(false);
-    expect(hasPermission('editor', 'settings.general')).toBe(false);
+    expect(hasPermission('editor', 'audit_logs.read')).toBe(false);
+    expect(hasPermission('editor', 'settings.read')).toBe(false);
     expect(hasPermission('editor', 'reports.export')).toBe(false);
-    expect(hasPermission('editor', 'users.manageEditors')).toBe(false);
-    expect(hasPermission('editor', 'users.manageAdmins')).toBe(false);
+    expect(hasPermission('editor', 'team.create')).toBe(false);
+    expect(hasPermission('editor', 'users.manage')).toBe(false);
   });
 
   it('gives admins operational control but keeps developer-only powers', () => {
     for (const p of [
       'projects.manage',
-      'catalog.manage',
-      'inventory.delete',
-      'inventory.import',
-      'slot.override',
-      'bookings.decide',
-      'bookings.reassign',
+      'blocks.manage',
+      'basements.manage',
+      'parking_inventory.delete',
+      'parking_inventory.import',
+      'booking_requests.approve',
+      'booking_requests.reassign',
       'allocations.revoke',
-      'users.manageEditors',
-      'settings.general',
-      'settings.notifications',
-      'settings.booking.limited',
-      'audit.view',
+      'team.create',
+      'settings.update',
+      'audit_logs.read',
       'reports.export',
       'documents.generate',
-      'contact.view',
+      'contact_messages.read',
       'maintenance.run',
-    ] as Permission[]) {
+      'eligibility_rules.update',
+    ]) {
       expect(hasPermission('admin', p), p).toBe(true);
     }
 
     expect(hasPermission('admin', 'projects.delete')).toBe(false);
-    expect(hasPermission('admin', 'users.manageAdmins')).toBe(false);
+    expect(hasPermission('admin', 'users.manage')).toBe(false);
     expect(hasPermission('admin', 'users.delete')).toBe(false);
-    expect(hasPermission('admin', 'settings.booking')).toBe(false);
-    expect(hasPermission('admin', 'settings.permissions')).toBe(false);
+    expect(hasPermission('admin', 'settings.configure')).toBe(false);
+    expect(hasPermission('admin', 'permissions.manage')).toBe(false);
   });
 
   it('only lets developers assign admin/developer roles', () => {

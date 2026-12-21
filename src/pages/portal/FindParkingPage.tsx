@@ -25,7 +25,9 @@ import { useToast } from '@/context/ToastContext';
 import { useCountdown } from '@/hooks/useCountdown';
 import { DEFAULT_SETTINGS } from '@/hooks/useAdminData';
 import { useBlockSlots } from '@/hooks/useSlots';
+import { usePublicCatalog } from '@/hooks/useCatalog';
 import { api } from '@/lib/api';
+import { computeEntitlement } from '@/lib/eligibility';
 import { SLOT_TYPE_META } from '@/lib/constants';
 import { cn, formatCountdown, formatDateTime, getErrorMessage, tsToMillis } from '@/lib/utils';
 import { validateRequired } from '@/lib/validation';
@@ -36,8 +38,15 @@ type Busy = null | 'lock' | 'release' | 'book';
 export default function FindParkingPage() {
   const { profile, user } = useAuth();
   const { slots, loading, error } = useBlockSlots(profile?.projectId, profile?.blockId, true);
+  const { projects } = usePublicCatalog(true);
   const navigate = useNavigate();
   const toast = useToast();
+
+  const entitlement = useMemo(() => {
+    if (!profile) return null;
+    const project = projects.find((entry) => entry.id === profile.projectId);
+    return computeEntitlement(profile, project?.parkingPolicy ?? null);
+  }, [profile, projects]);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedSnapshot, setSelectedSnapshot] = useState<SlotDoc | null>(null);
@@ -84,6 +93,13 @@ export default function FindParkingPage() {
   };
 
   const openSlot = (slot: SlotDoc) => {
+    if (entitlement && entitlement.remaining === 0) {
+      toast.info(
+        'Entitlement reached',
+        `You have reached your maximum parking entitlement of ${entitlement.max} spaces for your apartment configuration.`,
+      );
+      return;
+    }
     setSelectedId(slot.id);
     setSelectedSnapshot(slot);
     setHoldExpiresAt(null);
@@ -178,6 +194,23 @@ export default function FindParkingPage() {
           </>
         }
       />
+
+      {entitlement ? (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-2xl border border-navy-200 bg-navy-50 px-4 py-3 text-[12.5px] text-navy-800">
+          <span className="font-bold">
+            {entitlement.bhkType ?? 'BHK not set'}
+          </span>
+          <span>Maximum entitlement: <strong>{entitlement.max ?? '—'}</strong></span>
+          <span>Already allocated: <strong>{entitlement.allocated}</strong></span>
+          <span>Pending selections: <strong>{entitlement.pending}</strong></span>
+          <span>Remaining: <strong>{entitlement.remaining ?? '—'}</strong></span>
+          {entitlement.remaining === 0 ? (
+            <span className="font-semibold text-red-700">
+              You have reached your maximum parking entitlement for your apartment configuration.
+            </span>
+          ) : null}
+        </div>
+      ) : null}
 
       {error ? (
         <Alert tone="error" title="Could not load the parking board">

@@ -20,6 +20,8 @@ import { useMyBookings } from '@/hooks/useBookings';
 import { useMyDocuments } from '@/hooks/useDocuments';
 import { useMyNotifications } from '@/hooks/useNotifications';
 import { useBlockSlots } from '@/hooks/useSlots';
+import { usePublicCatalog } from '@/hooks/useCatalog';
+import { computeEntitlement } from '@/lib/eligibility';
 import { ACTIVE_BOOKING_STATUSES, ALLOCATED_BOOKING_STATUSES } from '@/lib/constants';
 import { formatCountdown, formatDateTime, formatRelative, tsToMillis } from '@/lib/utils';
 import { useCountdown } from '@/hooks/useCountdown';
@@ -31,6 +33,13 @@ export default function PortalOverviewPage() {
   const { bookings, loading: bookingsLoading } = useMyBookings(profile?.uid, true);
   const { documents } = useMyDocuments(profile?.uid, true);
   const { notifications, unreadCount } = useMyNotifications(profile?.uid, true);
+  const { projects } = usePublicCatalog(true);
+
+  const entitlement = useMemo(() => {
+    if (!profile) return null;
+    const project = projects.find((entry) => entry.id === profile.projectId);
+    return computeEntitlement(profile, project?.parkingPolicy ?? null);
+  }, [profile, projects]);
 
   const available = useMemo(() => slots.filter((s) => s.status === 'available'), [slots]);
   const myHolds = useMemo(() => slots.filter((s) => s.status === 'locked' && s.lockedBy === profile?.uid), [slots, profile?.uid]);
@@ -74,7 +83,31 @@ export default function PortalOverviewPage() {
         }
       />
 
-      {/* Active request spotlight */}
+      {entitlement ? (
+        <div className="grid gap-2 rounded-2xl border border-navy-200 bg-navy-50 p-4 text-[12.5px] text-navy-800 sm:grid-cols-2 lg:grid-cols-5">
+          <div>
+            <p className="text-[10.5px] font-bold uppercase tracking-wider text-navy-500">Apartment</p>
+            <p className="font-bold">{entitlement.bhkType ?? 'Not set'}</p>
+          </div>
+          <div>
+            <p className="text-[10.5px] font-bold uppercase tracking-wider text-navy-500">Maximum entitlement</p>
+            <p className="font-bold">{entitlement.max ?? '—'}</p>
+          </div>
+          <div>
+            <p className="text-[10.5px] font-bold uppercase tracking-wider text-navy-500">Allocated</p>
+            <p className="font-bold">{entitlement.allocated}</p>
+          </div>
+          <div>
+            <p className="text-[10.5px] font-bold uppercase tracking-wider text-navy-500">Pending</p>
+            <p className="font-bold">{entitlement.pending}</p>
+          </div>
+          <div>
+            <p className="text-[10.5px] font-bold uppercase tracking-wider text-navy-500">Remaining</p>
+            <p className="font-bold">{entitlement.remaining ?? '—'}</p>
+          </div>
+        </div>
+      ) : null}
+
       {activeBooking ? (
         <div className="relative overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-ink sm:p-7">
           <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-brand-600/30 blur-3xl" aria-hidden />

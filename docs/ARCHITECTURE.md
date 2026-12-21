@@ -356,3 +356,41 @@ Notes:
   Functions, rules and Storage.
 - **The seed script calls real callables** for the live workflow so the demo data (allocation,
   PDF letter, notifications, audit trail) is produced by the same code that serves production.
+
+---
+
+## 10. Permission centre, BHK eligibility and invitations
+
+These modules were added on top of the original architecture and reuse the same
+callable-only write model.
+
+- **Permission registry** (`src/lib/permissionRegistry.ts`, mirrored in
+  `functions/src/permissionRegistry.ts`, kept in sync by a unit test): every page/module and
+  action as `module.action` IDs, with built-in role defaults.
+- **Effective permissions** (`functions/src/effectivePermissions.ts`): explicit deny →
+  mandatory restriction → individual grant → role matrix (`systemSettings/rolePermissions`) →
+  role defaults. Every callable resolves this from Firestore; there is no cache, so revocation is
+  immediate.
+- **Permission centre callables**: `getPermissionCentre`, `getMyPermissions`,
+  `saveRolePermissions`, `saveUserPermissions`, `savePermissionPreset`,
+  `deletePermissionPreset`, `applyPermissionPreset`. Per-user overrides live on
+  `users/{uid}.permissionOverrides`; presets in `permissionPresets`; the role matrix in
+  `systemSettings/rolePermissions`.
+- **BHK eligibility** (`functions/src/eligibility.ts`): `projects/{id}.parkingPolicy.bhkEntitlements`
+  configured by Admin (`saveParkingPolicy`), enforced inside `createBooking` as
+  `allocatedSlotCount + activeBookingCount + 1 <= max`. `allocatedSlotCount` is maintained on
+  approve/revoke. The global fallback is `systemSettings/eligibility`.
+- **Invitations** (`functions/src/invitations.ts`): `customerInvitations` stores only a SHA-256
+  token hash. `createCustomerInvitation`, `resendCustomerInvitation`,
+  `revokeCustomerInvitation` are staff callables; `getCustomerInvitationByToken` and
+  `activateCustomerInvitation` are public, rate-limited and redeem the token exactly once in a
+  transaction while creating the Viewer profile.
+- **Mail** (`functions/src/mail.ts`, `emailTemplates.ts`): single Nodemailer/SMTP service with
+  console/Resend/SendGrid fallback and branded HTML + text templates. `SMTP_PASS` is a Functions
+  secret.
+- **Communication email** (`functions/src/emailPreferences.ts`): `requestEmailChange`,
+  `confirmEmailChange`, `cancelEmailChange` keep `users/{uid}.email` (login) separate from
+  `preferredEmail` (verified communication address); booking emails use
+  `customerCommunicationEmail` when present.
+- **3D board** (`src/components/Parking3DView.tsx`): CSS-3D projection of the live slots with
+  zoom/rotate/pan and click-to-select, toggled from `ParkingLayout`.

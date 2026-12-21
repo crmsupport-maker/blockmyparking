@@ -85,6 +85,7 @@ export const getPublicCatalog = defineCallable<unknown, PublicCatalogProject[]>(
         description: project.description ?? '',
         address: project.address ?? '',
         city: project.city ?? '',
+        parkingPolicy: project.parkingPolicy?.bhkEntitlements ?? null,
         blocks: (blocksByProject.get(project.id) ?? []).sort(byName).map((block) => ({
           id: block.id,
           name: block.name,
@@ -135,7 +136,8 @@ export const saveCatalogNode = defineCallable<SaveCatalogPayload, { id: string; 
   async (request) => {
     const payload = asRecord(request.data);
     const type = requireEnum(payload.type, 'Node type', ['project', 'block', 'basement'] as const);
-    const permission = type === 'project' ? 'projects.manage' : 'catalog.manage';
+    const permission =
+    type === 'project' ? 'projects.manage' : type === 'block' ? 'blocks.manage' : 'basements.manage';
     const actor = await requirePermission(request, permission);
     const input = asRecord(payload.data, 'Node data');
     const id = payload.id ? requireId(payload.id, 'Record id') : undefined;
@@ -315,7 +317,10 @@ export const deleteCatalogNode = defineCallable<{ type: CatalogType; id: string 
     const payload = asRecord(request.data);
     const type = requireEnum(payload.type, 'Node type', ['project', 'block', 'basement'] as const);
     const id = requireId(payload.id, 'Record id');
-    const actor = await requirePermission(request, type === 'project' ? 'projects.delete' : 'catalog.manage');
+    const actor = await requirePermission(
+    request,
+    type === 'project' ? 'projects.delete' : type === 'block' ? 'blocks.delete' : 'basements.delete',
+  );
 
     const ref = db.collection(COLLECTION[type]).doc(id);
     const snap = await ref.get();

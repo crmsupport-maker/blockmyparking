@@ -11,7 +11,14 @@ import {
 import { onAuthStateChanged, signOut as firebaseSignOut, type User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
-import { hasPermission, type Permission } from '@/lib/permissions';
+import {
+  clearEffectivePermissions,
+  hasPermission,
+  resolvePermissionId,
+  setEffectivePermissions,
+  type Permission,
+} from '@/lib/permissions';
+import { api } from '@/lib/api';
 import { roleHome } from '@/lib/utils';
 import type { Role, UserDoc } from '@/types';
 
@@ -47,8 +54,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>('loading');
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserDoc | null>(null);
+  const [effectivePermissions, setEffectivePermissionsList] = useState<string[] | null>(null);
   const seq = useRef(0);
   const claimSyncAttempted = useRef<string | null>(null);
+
+  // Effective permissions come from the server (role matrix + individual
+  // overrides) so revocation reaches the UI without trusting local values.
+  useEffect(() => {
+    if (!profile) {
+      setEffectivePermissionsList(null);
+      return undefined;
+    }
+    let cancelled = false;
+    api
+      .getMyPermissions()
+      .then((result) => {
+        if (cancelled) return;
+        setEffectivePermissionsList(result.permissions);
+        setEffectivePermissions(result.role, result.permissions);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setEffectivePermissionsList(null);
+        setEffectivePermissions(profile.role, null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [profile]);
 
   const resolveUser = useCallback(async (nextUser: User | null) => {
     const run = ++seq.current;
@@ -148,6 +181,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     claimSyncAttempted.current = null;
+    setEffectivePermissionsList(null);
+    clearEffectivePermissions();
     await firebaseSignOut(auth);
   }, []);
 
@@ -159,11 +194,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profile,
       role,
       homePath: role ? roleHome(role) : '/login',
-      hasPerm: (permission: Permission) => hasPermission(role, permission),
+      hasPerm: (permission: Permission) =>
+        effectivePermissions
+          ? effectivePermissions.includes(resolvePermissionId(permission))
+          : hasPermission(role, permission),
       refreshProfile,
       signOut,
     };
-  }, [status, user, profile, refreshProfile, signOut]);
+  }, [status, user, profile, effectivePermissions, refreshProfile, signOut]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

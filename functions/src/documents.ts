@@ -11,6 +11,7 @@ import {
   type SlotType,
 } from './config';
 import { db, Timestamp, defaultBucket } from './firebase';
+import { RATNA_LOGO_BASE64 } from './brandLogo';
 import { defineCallable } from './https';
 import { getActor, requestContext, requirePermission, type Actor } from './guards';
 import { buildAuditEntry, newAuditRef } from './audit';
@@ -116,16 +117,20 @@ function renderAllotmentLetter(data: LetterData): Promise<Buffer> {
     doc.roundedRect(LEFT, 40, CONTENT_W, 76, 12).fill(PDF.ink);
     const lx = LEFT + 16;
     const ly = 58;
-    doc.roundedRect(lx, ly, 11, 11, 3).fill(PDF.brand);
-    doc.roundedRect(lx + 13, ly, 11, 11, 3).fill('#334155');
-    doc.roundedRect(lx, ly + 13, 11, 11, 3).fill('#334155');
-    doc.roundedRect(lx + 13, ly + 13, 11, 11, 3).fill('#34D399');
-    doc.fillColor(PDF.white).font('Helvetica-Bold').fontSize(19).text('BMP', lx + 37, 55);
+    // Official Ratna Rising Realty mark on a white chip (original proportions).
+    doc.roundedRect(lx, ly - 4, 44, 44, 8).fill(PDF.white);
+    doc.image(Buffer.from(RATNA_LOGO_BASE64, 'base64'), lx + 4, ly, { fit: [36, 32] });
+    doc.fillColor(PDF.white).font('Helvetica-Bold').fontSize(19).text('BMP', lx + 52, 55);
     doc
       .fillColor('#94A3B8')
       .font('Helvetica-Bold')
       .fontSize(6.8)
-      .text('BLOCK MY PARKING', lx + 38, 79, { characterSpacing: 1.1 });
+      .text('BLOCK MY PARKING', lx + 53, 79, { characterSpacing: 1.1 });
+    doc
+      .fillColor('#7FB0DD')
+      .font('Helvetica-Bold')
+      .fontSize(5.6)
+      .text('POWERED BY RATNA RISING REALTY', lx + 53, 89, { characterSpacing: 0.6 });
     doc
       .fillColor(PDF.white)
       .font('Helvetica-Bold')

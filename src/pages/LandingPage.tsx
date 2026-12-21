@@ -35,7 +35,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { Brand } from '@/components/Brand';
+import { Brand, PoweredByRatna } from '@/components/Brand';
 import { Button } from '@/components/ui/Button';
 import { Alert, Field } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
@@ -345,7 +345,7 @@ export default function LandingPage() {
             ) : (
               <>
                 <Button variant="ghost" onClick={() => navigate('/login')}>
-                  Sign in
+                  Customer Login
                 </Button>
                 <Button onClick={() => navigate('/register')} rightIcon={<ArrowRight className="h-4 w-4" />}>
                   Get started
@@ -413,12 +413,12 @@ export default function LandingPage() {
             </span>
 
             <h1 className="mt-5 font-display text-[42px] font-extrabold leading-[1.03] tracking-[-0.035em] text-ink sm:text-[58px] lg:text-[62px]">
-              Your parking space.
+              Your Parking.
               <br />
-              Chosen by you,
+              Your Choice.
               <br />
               <span className="relative inline-block text-brand-600">
-                allotted for real.
+                Simplified.
                 <svg
                   className="absolute -bottom-2 left-0 h-3 w-full text-brand-300"
                   viewBox="0 0 320 12"
@@ -431,9 +431,8 @@ export default function LandingPage() {
             </h1>
 
             <p className="mt-7 max-w-xl text-[16px] leading-relaxed text-ink-500 sm:text-[17px]">
-              BMP — Block My Parking turns your society’s parking register into a live, visual booking experience. Explore
-              every bay in your block, hold the one you want, and receive a digitally generated allotment letter — without a
-              single paper register.
+              Experience a smarter and more transparent parking allocation process. Explore available parking spaces,
+              select your eligible spot and track your allocation digitally through BMP.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -442,18 +441,30 @@ export default function LandingPage() {
                   Open your portal
                 </Button>
               ) : (
-                <Button size="lg" onClick={() => navigate('/register')} rightIcon={<ArrowRight className="h-4.5 w-4.5" />}>
-                  Find my parking space
+                <Button size="lg" onClick={() => navigate('/login')} rightIcon={<ArrowRight className="h-4.5 w-4.5" />}>
+                  Customer Login
                 </Button>
               )}
               <Button
                 size="lg"
                 variant="outline"
-                onClick={() => navigate(signedIn ? homePath : '/login')}
-                leftIcon={signedIn ? <CarFront className="h-4.5 w-4.5" /> : <Lock className="h-4.5 w-4.5" />}
+                onClick={() => {
+                  document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                leftIcon={<MousePointerClick className="h-4.5 w-4.5" />}
               >
-                {signedIn ? 'Go to my dashboard' : 'Sign in to the portal'}
+                How It Works
               </Button>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <PoweredByRatna />
+              <Link
+                to="/invite"
+                className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-navy-700 underline-offset-4 hover:underline"
+              >
+                <Mail className="h-3.5 w-3.5" aria-hidden /> Have an invitation? Activate your account
+              </Link>
             </div>
 
             <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-medium text-ink-400">
@@ -922,8 +933,8 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 text-[12px] text-white/40 sm:flex-row sm:items-center">
-            <p>© {new Date().getFullYear()} BMP — Block My Parking. All rights reserved.</p>
-            <p>Residential parking, chosen by residents and allotted by the society.</p>
+            <p>© {new Date().getFullYear()} Ratna Rising Realty. BMP — Block My Parking. All rights reserved.</p>
+            <PoweredByRatna light />
           </div>
         </div>
       </footer>

@@ -19,6 +19,13 @@ export default function ProfilePage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  // Communication email preferences
+  const [newEmail, setNewEmail] = useState('');
+  const [confirmEmail, setConfirmEmail] = useState('');
+  const [emailSaving, setEmailSaving] = useState(false);
+  const [emailMessage, setEmailMessage] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+
   useEffect(() => {
     if (!profile) return;
     setFullName(profile.fullName);
@@ -55,6 +62,49 @@ export default function ProfilePage() {
       setFormError(getErrorMessage(err, 'Could not update your profile.'));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const preferredEmail = profile.preferredEmail ?? profile.email;
+  const pendingEmail = profile.emailChange?.pendingEmail ?? null;
+
+  const requestEmailChange = async (event: FormEvent) => {
+    event.preventDefault();
+    setEmailError(null);
+    setEmailMessage(null);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(newEmail.trim())) {
+      setEmailError('Enter a valid email address.');
+      return;
+    }
+    if (newEmail.trim().toLowerCase() !== confirmEmail.trim().toLowerCase()) {
+      setEmailError('The two email addresses do not match.');
+      return;
+    }
+    setEmailSaving(true);
+    try {
+      const res = await api.requestEmailChange({ newEmail: newEmail.trim() });
+      setEmailMessage(res.message);
+      if (res.warning) setEmailError(res.warning);
+      setNewEmail('');
+      setConfirmEmail('');
+      await refreshProfile();
+    } catch (err) {
+      setEmailError(getErrorMessage(err, 'Could not request the email change.'));
+    } finally {
+      setEmailSaving(false);
+    }
+  };
+
+  const cancelEmailChange = async () => {
+    setEmailSaving(true);
+    try {
+      const res = await api.cancelEmailChange();
+      setEmailMessage(res.message);
+      await refreshProfile();
+    } catch (err) {
+      setEmailError(getErrorMessage(err));
+    } finally {
+      setEmailSaving(false);
     }
   };
 
@@ -129,6 +179,90 @@ export default function ProfilePage() {
           </form>
         </section>
 
+        <section className="card p-5 sm:p-6">
+          <div className="flex items-center gap-2">
+            <Mail className="h-4.5 w-4.5 text-brand-600" aria-hidden />
+            <h2 className="font-display text-[18px] font-bold tracking-tight text-ink">Email preferences</h2>
+          </div>
+          <p className="mt-1 text-[12.5px] leading-relaxed text-ink-400">
+            Your login email is used to sign in. The communication email receives booking and allotment updates once verified.
+          </p>
+
+          <dl className="mt-4 grid gap-2 rounded-xl bg-paper px-4 py-3 text-[12.5px] sm:grid-cols-2">
+            <div>
+              <dt className="text-[10.5px] font-bold uppercase tracking-wider text-ink-300">Registered login email</dt>
+              <dd className="font-semibold text-ink-700">{profile.email}</dd>
+            </div>
+            <div>
+              <dt className="text-[10.5px] font-bold uppercase tracking-wider text-ink-300">Communication email</dt>
+              <dd className="font-semibold text-ink-700">
+                {preferredEmail}{' '}
+                {profile.preferredEmail ? <span className="text-leaf-700">(verified)</span> : <span className="text-ink-300">(uses login email)</span>}
+              </dd>
+            </div>
+          </dl>
+
+          {emailMessage ? (
+            <div className="mt-3">
+              <Alert tone="success" title="Email preferences">
+                {emailMessage}
+              </Alert>
+            </div>
+          ) : null}
+          {emailError ? (
+            <div className="mt-3">
+              <Alert tone="warning" title="Email preferences">
+                {emailError}
+              </Alert>
+            </div>
+          ) : null}
+
+          {pendingEmail ? (
+            <div className="mt-4 rounded-xl border border-sun-200 bg-sun-50 p-4 text-[12.5px] text-sun-800">
+              <p className="font-bold">Verification pending for {pendingEmail}</p>
+              <p className="mt-1 leading-relaxed">
+                Check the inbox of that address and click the verification link. Until then, {preferredEmail} stays active.
+              </p>
+              <Button className="mt-3" size="sm" variant="outline" loading={emailSaving} onClick={() => void cancelEmailChange()}>
+                Cancel pending change
+              </Button>
+            </div>
+          ) : (
+            <form className="mt-4 space-y-3" onSubmit={(event) => void requestEmailChange(event)}>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="New communication email" htmlFor="email-new">
+                  <input
+                    id="email-new"
+                    type="email"
+                    className="field-input"
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    placeholder="new@example.com"
+                    autoComplete="email"
+                  />
+                </Field>
+                <Field label="Confirm new email" htmlFor="email-confirm">
+                  <input
+                    id="email-confirm"
+                    type="email"
+                    className="field-input"
+                    value={confirmEmail}
+                    onChange={(e) => setConfirmEmail(e.target.value)}
+                    placeholder="new@example.com"
+                    autoComplete="email"
+                  />
+                </Field>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11.5px] text-ink-400">Your Customer ID never changes.</p>
+                <Button type="submit" size="sm" loading={emailSaving} disabled={!newEmail || !confirmEmail}>
+                  Save email preferences
+                </Button>
+              </div>
+            </form>
+          )}
+        </section>
+
         <aside className="space-y-5">
           <section className="card overflow-hidden">
             <div className="relative bg-ink px-5 py-5 text-white">
@@ -147,6 +281,7 @@ export default function ProfilePage() {
               <ReadOnlyRow icon={<Building2 />} label="Project" value={profile.projectName ?? '—'} />
               <ReadOnlyRow icon={<Building2 />} label="Block / tower" value={profile.blockName ?? '—'} />
               <ReadOnlyRow icon={<MapPin />} label="Flat / unit" value={profile.flatNumber ?? '—'} />
+              <ReadOnlyRow icon={<Building2 />} label="Apartment configuration" value={profile.bhkType ?? 'Not set'} />
               <ReadOnlyRow icon={<CheckCircle2 />} label="Registered on" value={formatDateTime(profile.createdAt)} />
             </dl>
           </section>

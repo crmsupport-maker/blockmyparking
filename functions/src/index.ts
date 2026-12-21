@@ -58,5 +58,31 @@ export { saveSystemSettings } from './settingsFns';
 export { submitContactMessage, updateContactMessage } from './misc';
 export { expireStaleHolds, runExpirySweep } from './triggers';
 
+// ── Permission Management Centre ────────────────────────────────────────────
+export {
+  getPermissionCentre,
+  getMyPermissions,
+  saveRolePermissions,
+  saveUserPermissions,
+  savePermissionPreset,
+  deletePermissionPreset,
+  applyPermissionPreset,
+} from './permissionCentre';
+
+// ── BHK parking eligibility ─────────────────────────────────────────────────
+export { saveParkingPolicy } from './eligibility';
+
+// ── Customer invitations ────────────────────────────────────────────────────
+export {
+  createCustomerInvitation,
+  resendCustomerInvitation,
+  revokeCustomerInvitation,
+  getCustomerInvitationByToken,
+  activateCustomerInvitation,
+} from './invitations';
+
+// ── Communication email preferences ─────────────────────────────────────────
+export { requestEmailChange, confirmEmailChange, cancelEmailChange } from './emailPreferences';
+
 // ── Firestore / scheduled triggers ──────────────────────────────────────────
 export { onNotificationCreated } from './email';

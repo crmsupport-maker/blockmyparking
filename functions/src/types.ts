@@ -22,6 +22,23 @@ export interface UserDoc {
   flatNumber: string | null;
   activeBookingCount: number;
   lastLockSlotId: string | null;
+  /** Apartment configuration, e.g. "3 BHK" (Admin-managed). */
+  bhkType?: string | null;
+  /** Verified booking-communication email (may differ from the login email). */
+  preferredEmail?: string | null;
+  /** Pending, unverified communication-email change. */
+  pendingEmail?: string | null;
+  emailChange?: {
+    pendingEmail: string;
+    tokenHash: string;
+    expiresAt: Timestamp;
+    requestedAt: Timestamp;
+  } | null;
+  /** Count of parking bays currently allocated to this customer. */
+  allocatedSlotCount?: number;
+  /** Developer-managed individual permission overrides. */
+  permissionOverrides?: { granted: string[]; denied: string[] } | null;
+  invitationId?: string | null;
   mustChangePassword?: boolean;
   disabledReason?: string | null;
   createdAt: Timestamp;
@@ -38,6 +55,13 @@ export interface ProjectDoc {
   address: string;
   city: string;
   status: 'active' | 'inactive';
+  /** Project-specific BHK parking entitlement policy (Admin-managed). */
+  parkingPolicy?: {
+    bhkEntitlements: Record<string, number>;
+    updatedAt?: Timestamp;
+    updatedBy?: string;
+    updatedByName?: string;
+  } | null;
   createdAt: Timestamp;
   updatedAt: Timestamp;
   createdBy: string;
@@ -132,6 +156,7 @@ export interface BookingDoc {
   userId: string;
   customerName: string;
   customerEmail: string;
+  customerCommunicationEmail?: string | null;
   customerMobile: string;
   customerCode: string | null;
   projectId: string;

@@ -141,6 +141,14 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ── Customer invitations ─────────────────────────────────────────────
+    // Admins review invitations in the console; invitees only use the
+    // token-based callables (hashed tokens, no direct document access).
+    match /customerInvitations/{invitationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
     // ── Server-only collections ──────────────────────────────────────────
     // Counters, rate-limit buckets and anything else not explicitly matched
     // above are never accessible from client SDKs.

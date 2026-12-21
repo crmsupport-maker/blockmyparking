@@ -44,6 +44,23 @@ export interface UserDoc {
   flatNumber: string | null;
   activeBookingCount: number;
   lastLockSlotId: string | null;
+  /** Apartment configuration, e.g. "3 BHK" (Admin-managed). */
+  bhkType?: string | null;
+  /** Verified booking-communication email (may differ from the login email). */
+  preferredEmail?: string | null;
+  /** Pending, unverified communication-email change. */
+  pendingEmail?: string | null;
+  emailChange?: {
+    pendingEmail: string;
+    tokenHash: string;
+    expiresAt: Timestamp;
+    requestedAt: Timestamp;
+  } | null;
+  /** Count of parking bays currently allocated to this customer. */
+  allocatedSlotCount?: number;
+  /** Developer-managed individual permission overrides. */
+  permissionOverrides?: { granted: string[]; denied: string[] } | null;
+  invitationId?: string | null;
   disabledReason?: string | null;
   createdAt: Timestamp;
   updatedAt: Timestamp;
@@ -59,6 +76,13 @@ export interface ProjectDoc {
   address: string;
   city: string;
   status: 'active' | 'inactive';
+  /** Project-specific BHK parking entitlement policy (Admin-managed). */
+  parkingPolicy?: {
+    bhkEntitlements: Record<string, number>;
+    updatedAt?: Timestamp;
+    updatedBy?: string;
+    updatedByName?: string;
+  } | null;
   createdAt: Timestamp;
   updatedAt: Timestamp;
   createdBy: string;
@@ -153,6 +177,7 @@ export interface BookingDoc {
   userId: string;
   customerName: string;
   customerEmail: string;
+  customerCommunicationEmail?: string | null;
   customerMobile: string;
   customerCode: string | null;
   projectId: string;
@@ -372,6 +397,8 @@ export interface PublicCatalogProject {
   description: string;
   address: string;
   city: string;
+  /** Project-specific BHK entitlement policy (null when not configured). */
+  parkingPolicy?: Record<string, number> | null;
   blocks: PublicCatalogBlock[];
 }
 
@@ -404,6 +431,84 @@ export interface BulkImportResult {
   errorCount: number;
   errors: { row: number; message: string }[];
   message: string;
+}
+
+export interface PermissionPreset {
+  id: string;
+  name: string;
+  description: string;
+  permissions: string[];
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  createdBy: string;
+  createdByName: string;
+  updatedBy: string;
+  updatedByName: string;
+}
+
+export interface PermissionCentreData {
+  registryVersion: number;
+  roleMatrix: Record<string, Record<string, boolean>>;
+  roleDefaults: Record<string, string[]>;
+  presets: PermissionPreset[];
+  updatedAt: number | null;
+  updatedByName: string | null;
+}
+
+export type InvitationStatus =
+  | 'draft'
+  | 'sent'
+  | 'opened'
+  | 'activated'
+  | 'booking_submitted'
+  | 'completed'
+  | 'expired'
+  | 'revoked';
+
+export interface CustomerInvitation {
+  id: string;
+  customerName: string;
+  email: string;
+  mobile: string;
+  customerCode: string;
+  projectId: string;
+  projectName: string;
+  blockId: string;
+  blockName: string;
+  flatNumber: string;
+  basementIds: string[];
+  basementNames: string[];
+  bhkType: string | null;
+  maxEntitlement: number;
+  notes: string;
+  status: InvitationStatus;
+  createdByName: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  expiresAt: Timestamp;
+  sentAt: Timestamp | null;
+  openedAt: Timestamp | null;
+  activatedAt: Timestamp | null;
+  usedAt: Timestamp | null;
+  revokedAt: Timestamp | null;
+  revokedReason: string | null;
+  userId: string | null;
+  bookingId: string | null;
+  emailLogs: { at: Timestamp; to: string; status: 'sent' | 'failed'; provider: string; error: string | null }[];
+}
+
+export interface InvitationPreview {
+  valid: boolean;
+  reason: 'not_found' | 'expired' | 'revoked' | 'used' | null;
+  customerName?: string;
+  customerCode?: string;
+  projectName?: string;
+  blockName?: string;
+  flatNumber?: string;
+  bhkType?: string | null;
+  maxEntitlement?: number;
+  basementNames?: string[];
+  expiresAt?: string;
 }
 
 export interface ReassignResult {

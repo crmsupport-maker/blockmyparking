@@ -1,7 +1,7 @@
 import type { CallableRequest } from 'firebase-functions/v2/https';
 import { db } from './firebase';
 import { failedPrecondition, permissionDenied, unauthenticated } from './errors';
-import { hasPermission, type Permission } from './permissions';
+import { hasEffectivePermission } from './effectivePermissions';
 import type { Role } from './config';
 import type { UserDoc } from './types';
 
@@ -42,13 +42,13 @@ export async function getActor(request: CallableRequest): Promise<Actor> {
   };
 }
 
-/** Requires an active account holding `permission` in the RBAC matrix. */
+/** Requires an active account holding `permission` in its effective permission set. */
 export async function requirePermission(
   request: CallableRequest,
-  permission: Permission,
+  permission: string,
 ): Promise<Actor> {
   const actor = await getActor(request);
-  if (!hasPermission(actor.role, permission)) {
+  if (!(await hasEffectivePermission(actor.profile, permission))) {
     throw permissionDenied('You do not have permission to perform this action.');
   }
   return actor;

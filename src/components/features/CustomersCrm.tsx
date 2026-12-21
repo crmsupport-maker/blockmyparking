@@ -39,6 +39,7 @@ import { useUserDocuments } from '@/hooks/useDocuments';
 import { useCustomers } from '@/hooks/useUsers';
 import { api } from '@/lib/api';
 import { downloadDocumentFile } from '@/lib/documents';
+import { BHK_OPTIONS, computeEntitlement } from '@/lib/eligibility';
 import {
   ALLOWED_UPLOAD_MIME,
   MAX_UPLOAD_BYTES,
@@ -496,6 +497,7 @@ function CustomerDetailModal({
   const [mobile, setMobile] = useState(customer.mobile);
   const [customerCode, setCustomerCode] = useState(customer.customerCode ?? '');
   const [flatNumber, setFlatNumber] = useState(customer.flatNumber ?? '');
+  const [bhkType, setBhkType] = useState(customer.bhkType ?? '');
   const [projectId, setProjectId] = useState(customer.projectId ?? '');
   const [blockId, setBlockId] = useState(customer.blockId ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -523,7 +525,18 @@ function CustomerDetailModal({
     cleanMobile !== customer.mobile ||
     cleanCode !== (customer.customerCode ?? '') ||
     cleanFlat !== (customer.flatNumber ?? '') ||
+    bhkType !== (customer.bhkType ?? '') ||
     orgChanged;
+
+  const currentProject = projects.find((entry) => entry.id === (projectId || customer.projectId));
+  const entitlement = computeEntitlement(
+    {
+      bhkType: bhkType || null,
+      allocatedSlotCount: customer.allocatedSlotCount,
+      activeBookingCount: customer.activeBookingCount,
+    },
+    currentProject?.parkingPolicy?.bhkEntitlements ?? null,
+  );
 
   const customerBookings = useMemo(
     () => bookings.filter((b) => b.userId === customer.uid),
@@ -558,6 +571,7 @@ function CustomerDetailModal({
       if (cleanMobile !== customer.mobile) payload.mobile = cleanMobile;
       if (cleanCode !== (customer.customerCode ?? '')) payload.customerCode = cleanCode || null;
       if (cleanFlat !== (customer.flatNumber ?? '')) payload.flatNumber = cleanFlat || null;
+      if (bhkType !== (customer.bhkType ?? '')) payload.bhkType = bhkType || null;
       if (orgChanged) {
         payload.projectId = projectId;
         payload.blockId = blockId;
@@ -751,6 +765,26 @@ function CustomerDetailModal({
                     disabled={!canEditProfile || saving}
                     autoComplete="off"
                   />
+                </Field>
+                <Field
+                  label="Apartment configuration (BHK)"
+                  htmlFor="cust-bhk"
+                  hint={`Max ${entitlement.max ?? '—'} · allocated ${entitlement.allocated} · pending ${entitlement.pending} · remaining ${entitlement.remaining ?? '—'}`}
+                >
+                  <select
+                    id="cust-bhk"
+                    value={bhkType}
+                    onChange={(e) => setBhkType(e.target.value)}
+                    className="field-select h-10 text-[13.5px]"
+                    disabled={!canEditProfile || saving}
+                  >
+                    <option value="">Not set</option>
+                    {BHK_OPTIONS.map((bhk) => (
+                      <option key={bhk} value={bhk}>
+                        {bhk}
+                      </option>
+                    ))}
+                  </select>
                 </Field>
                 <Field label="Project" htmlFor="cust-project" error={errors.projectId}>
                   <select
