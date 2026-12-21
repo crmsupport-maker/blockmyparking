@@ -35,7 +35,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { Brand, PoweredByRatna } from '@/components/Brand';
+import { Brand, RatnaCorpLockup } from '@/components/Brand';
 import { SocialLinks } from '@/components/SocialLinks';
 import { Button } from '@/components/ui/Button';
 import { Alert, Field } from '@/components/ui/primitives';
@@ -73,8 +73,8 @@ const HERO_ICONS = {
 const STEPS = [
   {
     icon: UserRound,
-    title: 'Create your resident profile',
-    text: 'Register with your project, block and flat number. Every new account starts as a Customer — no privileged role is ever self-assigned.',
+    title: 'Activate your resident profile',
+    text: 'Use your Ratna Corp. invitation to access BMP. Your project, block, flat and apartment configuration are prefilled by the parking office.',
   },
   {
     icon: Search,
@@ -89,7 +89,7 @@ const STEPS = [
   {
     icon: FileCheck2,
     title: 'Get approved, download your letter',
-    text: 'Once the society office approves, a versioned PDF allotment letter is generated automatically and stored privately for you.',
+    text: 'Once the Ratna Corp. parking office approves, a versioned PDF allotment letter is generated automatically and stored privately for you.',
   },
 ];
 
@@ -151,28 +151,28 @@ const ROLE_CARDS = [
 
 const FAQS = [
   {
-    q: 'Is BMP a booking website or the official allotment record?',
-    a: 'Both. Residents use BMP to discover and request a preferred parking space, while the society office approves requests in the admin console. Each approval produces a digitally generated allotment letter stored in the resident’s private document vault — giving your society a clean, auditable register.',
+    q: 'What is BMP?',
+    a: 'BMP — Block My Parking is Ratna Corp.’s residential parking management platform. Residents of Ratna Corp. projects use it to view eligible parking, request a bay and track their allocation. Authorized company staff use it to maintain inventory, review requests and issue digital allotment letters.',
   },
   {
     q: 'How does the temporary hold on a parking space work?',
-    a: 'When you select an available bay it is locked for you using an atomic database transaction, so nobody else can take it while you complete the request. The default hold window is 15 minutes and is configurable by the Developer. If you do not submit before it expires, the bay is released back to the available pool and you are notified.',
+    a: 'When you select an available bay it is locked for you using an atomic database transaction, so nobody else can take it while you complete the request. The default hold window is 15 minutes and is configurable by the platform administrator. If you do not submit before it expires, the bay returns to the available pool and you are notified.',
   },
   {
-    q: 'What happens after I submit a booking request?',
-    a: 'The bay moves to “Pending approval” and your request enters the review queue. The society office can mark it under review, add internal notes, approve it (allotting the bay and generating your PDF letter), reject it with a reason, or reassign a different bay — and every step is pushed to your notifications.',
+    q: 'What happens after I submit a parking request?',
+    a: 'The bay moves to “Pending approval” and your request enters the review queue. The Ratna Corp. parking office can mark it under review, add internal notes, approve it (allotting the bay and generating your PDF letter), reject it with a reason, or reassign a different bay. Every step appears in your notifications.',
   },
   {
     q: 'Who can see my personal details and documents?',
-    a: 'Only you and the society’s staff can read your profile, requests and documents. Documents live in private storage and are never served directly from the browser — every download is authorised by a Cloud Function. Edge, Admin and Developer capabilities are separated by role, and every sensitive action is written to an audit log.',
+    a: 'Only you and authorized Ratna Corp. staff can read your profile, requests and documents. Documents live in private storage and are never served directly from the browser — every download is authorized by the backend. Staff capabilities are separated by role, and every sensitive action is written to an audit log.',
   },
   {
-    q: 'Can our society import its existing parking inventory?',
-    a: 'Yes. Project, block and basement records are created in the admin console, then parking bays can be imported in bulk from an Excel or CSV file with parking number, type, zone, grid position and dimensions. A ready-to-use template is available inside the import wizard.',
+    q: 'How is existing parking inventory managed?',
+    a: 'Ratna Corp. staff create the project, block and basement records, then add parking bays individually or import them in bulk from Excel or CSV with parking number, type, zone, grid position and dimensions. A ready-to-use template is available inside the import wizard.',
   },
   {
-    q: 'Which Firebase services power BMP?',
-    a: 'BMP is built on Firebase Authentication, Cloud Firestore, Cloud Storage and Cloud Functions (2nd gen) with hardened Security Rules, plus Analytics for optional usage insights. All business writes flow through server-side callables, so the client never writes directly to the database.',
+    q: 'Which services power BMP?',
+    a: 'BMP uses Firebase Authentication and Cloud Firestore for identity and data, private file storage for documents, and server-side functions for trusted operations. Security rules and server-side role checks protect every record, and the client never writes business data directly.',
   },
 ];
 
@@ -346,10 +346,10 @@ export default function LandingPage() {
             ) : (
               <>
                 <Button variant="ghost" onClick={() => navigate('/login')}>
-                  Customer Login
+                  Resident Sign In
                 </Button>
-                <Button onClick={() => navigate('/register')} rightIcon={<ArrowRight className="h-4 w-4" />}>
-                  Get started
+                <Button onClick={() => navigate('/invite')} rightIcon={<ArrowRight className="h-4 w-4" />}>
+                  Activate account
                 </Button>
               </>
             )}
@@ -388,7 +388,7 @@ export default function LandingPage() {
                   <Button variant="outline" onClick={() => navigate('/login')}>
                     Sign in
                   </Button>
-                  <Button onClick={() => navigate('/register')}>Get started</Button>
+                  <Button onClick={() => navigate('/invite')}>Activate account</Button>
                 </>
               )}
             </div>
@@ -406,17 +406,13 @@ export default function LandingPage() {
 
         <div className="mx-auto grid max-w-[1200px] items-center gap-14 px-5 pb-24 pt-12 lg:grid-cols-[1.04fr_0.96fr] lg:gap-10 lg:pb-32 lg:pt-20">
           <div className="animate-fade-up">
-            <span className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/80 py-1.5 pl-2.5 pr-3.5 text-[12px] font-semibold text-ink-500 shadow-sm">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-50 text-brand-600">
-                <Sparkles className="h-3 w-3" />
-              </span>
-              Residential parking allocation, reimagined
+            <span className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/80 py-1.5 pl-2.5 pr-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-500 shadow-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand-500" />
+              Ratna Corp. · Residential parking platform
             </span>
 
             <h1 className="mt-5 font-display text-[42px] font-extrabold leading-[1.03] tracking-[-0.035em] text-ink sm:text-[58px] lg:text-[62px]">
-              Your Parking.
-              <br />
-              Your Choice.
+              Parking Management.
               <br />
               <span className="relative inline-block text-brand-600">
                 Simplified.
@@ -432,8 +428,8 @@ export default function LandingPage() {
             </h1>
 
             <p className="mt-7 max-w-xl text-[16px] leading-relaxed text-ink-500 sm:text-[17px]">
-              Experience a smarter and more transparent parking allocation process. Explore available parking spaces,
-              select your eligible spot and track your allocation digitally through BMP.
+              A smarter way to manage residential parking across Ratna Corp. projects. Explore available spaces, request
+              your preferred eligible bay and track your parking allocation through one secure digital platform.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -443,29 +439,12 @@ export default function LandingPage() {
                 </Button>
               ) : (
                 <Button size="lg" onClick={() => navigate('/login')} rightIcon={<ArrowRight className="h-4.5 w-4.5" />}>
-                  Customer Login
+                  Resident Sign In
                 </Button>
               )}
-              <Button
-                size="lg"
-                variant="outline"
-                onClick={() => {
-                  document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                leftIcon={<MousePointerClick className="h-4.5 w-4.5" />}
-              >
-                How It Works
+              <Button size="lg" variant="outline" onClick={() => navigate('/invite')} leftIcon={<Mail className="h-4.5 w-4.5" />}>
+                Activate Your Account
               </Button>
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-              <PoweredByRatna />
-              <Link
-                to="/invite"
-                className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-navy-700 underline-offset-4 hover:underline"
-              >
-                <Mail className="h-3.5 w-3.5" aria-hidden /> Have an invitation? Activate your account
-              </Link>
             </div>
 
             <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-medium text-ink-400">
@@ -513,11 +492,11 @@ export default function LandingPage() {
         <div className="mx-auto max-w-2xl text-center">
           <p className="eyebrow">How it works</p>
           <h2 className="mt-3 font-display text-[32px] font-extrabold leading-tight tracking-tight text-ink sm:text-[42px]">
-            From parking hunt to allotment letter in four calm steps.
+            From resident profile to allotment letter in four steps.
           </h2>
           <p className="mt-4 text-[15.5px] leading-relaxed text-ink-400">
-            Residents get a transparent, self-service experience. The society office gets an approval workflow with real
-            accountability. Nobody chases a paper register again.
+            Residents and authorized Ratna Corp. staff use one platform: residents choose an eligible bay, while the
+            parking office reviews and allots it with a complete digital record.
           </p>
         </div>
 
@@ -547,10 +526,10 @@ export default function LandingPage() {
             </p>
           </div>
           <Link
-            to={signedIn ? homePath : '/register'}
+            to={signedIn ? homePath : '/invite'}
             className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-brand-700 underline-offset-4 hover:underline"
           >
-            {signedIn ? 'Open your portal' : 'Create your resident profile'} <ArrowUpRight className="h-4 w-4" />
+            {signedIn ? 'Open your portal' : 'Activate your account'} <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
@@ -560,9 +539,9 @@ export default function LandingPage() {
         <div className="mx-auto max-w-[1200px] px-5">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
-              <p className="eyebrow">Everything the register can’t do</p>
+              <p className="eyebrow">Built for residential parking</p>
               <h2 className="mt-3 font-display text-[32px] font-extrabold leading-tight tracking-tight text-ink sm:text-[42px]">
-                One calm system for residents, staff and societies.
+                One calm system for residents and Ratna Corp. staff.
               </h2>
             </div>
             <p className="max-w-md text-[15px] leading-relaxed text-ink-400">
@@ -657,8 +636,9 @@ export default function LandingPage() {
             Four roles. Clear boundaries. No grey areas.
           </h2>
           <p className="mt-4 text-[15.5px] leading-relaxed text-ink-400">
-            Roles are stored as custom claims and enforced again on the server. A customer can never see another resident’s
-            records, an Editor can never approve allotments, and only a Developer can mint privileged accounts.
+            Four roles keep access controlled across Ratna Corp.’s platform. Permissions are stored as custom claims and
+            enforced again on the server: a customer only sees their own records, an Editor cannot approve allotments, and
+            only a Developer can provision privileged accounts.
           </p>
         </div>
 
@@ -712,7 +692,7 @@ export default function LandingPage() {
             <p className="mt-4 text-[15px] leading-relaxed text-ink-400">
               Residents and staff see the same truthful picture of every bay. Colours update in real time from the database
               — green to request, yellow while someone is deciding, blue while a request awaits approval, red once allotted
-              or blocked and grey when the society has reserved the bay.
+              or blocked and grey when Ratna Corp. has reserved the bay.
             </p>
             <div className="mt-6 inline-flex items-center gap-2.5 rounded-xl border border-ink/10 bg-white px-4 py-3 text-[13px] font-medium text-ink-500 shadow-sm">
               <History className="h-4 w-4 text-brand-600" aria-hidden />
@@ -781,34 +761,57 @@ export default function LandingPage() {
       <section id="contact" className="scroll-mt-24 border-t border-ink/8 bg-cream py-20 sm:py-24">
         <div className="mx-auto grid max-w-[1200px] gap-10 px-5 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
-            <p className="eyebrow">Talk to us</p>
+            <p className="eyebrow">Support</p>
             <h2 className="mt-3 font-display text-[32px] font-extrabold leading-tight tracking-tight text-ink sm:text-[40px]">
-              Bring calm parking to your society.
+              Need Assistance with Your Parking?
             </h2>
             <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-ink-400">
-              Planning a rollout, curious about a demo, or need a hand with an existing resident account? Write to us and
-              we’ll point you in the right direction.
+              Have a question about your parking request, account, allotment or residential project? Contact the Ratna
+              Corp. support team for assistance.
             </p>
             <div className="mt-8 space-y-3">
               {[
-                { icon: Mail, title: 'Email', value: 'support@blockmyparking.com' },
-                { icon: Phone, title: 'Phone', value: '+91 90000 00000' },
-                { icon: MapPin, title: 'Serving', value: 'Residential projects across India' },
-              ].map((item) => (
-                <div key={item.title} className="flex items-center gap-3.5 rounded-2xl border border-ink/8 bg-white p-4">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-paper text-ink">
-                    <item.icon className="h-4.5 w-4.5" aria-hidden />
-                  </span>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-ink-300">{item.title}</p>
-                    <p className="text-sm font-semibold text-ink">{item.value}</p>
+                { icon: Mail, title: 'Email', value: 'crmsupport@ratnacorp.com', href: 'mailto:crmsupport@ratnacorp.com' },
+                { icon: Phone, title: 'Phone', value: '+91 90169 61474', href: 'tel:+919016961474' },
+                { icon: MapPin, title: 'Coverage', value: 'Ratna Corp. residential projects', href: null },
+              ].map((item) => {
+                const content = (
+                  <>
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-paper text-ink">
+                      <item.icon className="h-4.5 w-4.5" aria-hidden />
+                    </span>
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-ink-300">{item.title}</p>
+                      <p className="text-sm font-semibold text-ink">{item.value}</p>
+                    </div>
+                  </>
+                );
+                return item.href ? (
+                  <a
+                    key={item.title}
+                    href={item.href}
+                    className="flex items-center gap-3.5 rounded-2xl border border-ink/8 bg-white p-4 transition hover:border-brand-300 hover:shadow-sm"
+                  >
+                    {content}
+                  </a>
+                ) : (
+                  <div key={item.title} className="flex items-center gap-3.5 rounded-2xl border border-ink/8 bg-white p-4">
+                    {content}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
             <div className="mt-6 rounded-2xl border border-ink/8 bg-white/60 p-4 text-[12.5px] leading-relaxed text-ink-400">
-              <span className="font-semibold text-ink-600">Already a resident?</span> Ask your society office to add your
-              project to BMP, then create your profile using the project and block they share with you.
+              <span className="font-semibold text-ink-600">Resident access?</span> Accounts are activated through a Ratna
+              Corp. invitation. Already activated?{' '}
+              <Link to="/login" className="font-semibold text-brand-700 underline-offset-4 hover:underline">
+                Sign in
+              </Link>{' '}
+              or{' '}
+              <Link to="/invite" className="font-semibold text-brand-700 underline-offset-4 hover:underline">
+                activate your account
+              </Link>
+              .
             </div>
           </div>
 
@@ -816,7 +819,7 @@ export default function LandingPage() {
             {sent ? (
               <div className="mb-5">
                 <Alert tone="success" title="Message received">
-                  Thanks for reaching out — your enquiry is with the BMP team and we’ll respond as soon as we can.
+                  Thanks for reaching out — your support request is with the Ratna Corp. team and we’ll respond as soon as we can.
                 </Alert>
               </div>
             ) : null}
@@ -877,12 +880,12 @@ export default function LandingPage() {
                   value={contact.message}
                   onChange={(e) => setContact({ ...contact, message: e.target.value })}
                   className="field-textarea resize-none"
-                  placeholder="Tell us about your society, block or the help you need…"
+                  placeholder="Tell us about your parking request, account or the help you need…"
                 />
               </Field>
               <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
                 <p className="text-xs leading-relaxed text-ink-400">
-                  We only use these details to respond to your enquiry.
+                  We use the details you submit only to respond to your support request.
                 </p>
                 <Button type="submit" loading={sending} rightIcon={<Send className="h-4 w-4" />} className="w-full sm:w-auto">
                   Send message
@@ -896,18 +899,33 @@ export default function LandingPage() {
       {/* ── Footer ───────────────────────────────────────────────────────── */}
       <footer className="bg-ink text-white">
         <div className="mx-auto max-w-[1200px] px-5 py-14">
-          <div className="grid gap-10 md:grid-cols-[1.3fr_0.7fr_0.7fr_0.9fr]">
+          <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.45fr_0.65fr_0.8fr_0.9fr]">
             <div>
-              <Brand light />
-              <p className="mt-4 max-w-xs text-[13.5px] leading-relaxed text-white/50">
-                A residential parking allocation and booking platform for modern communities — visual, accountable and
-                paperless.
+              <div className="flex flex-wrap items-center gap-4">
+                <Brand light />
+                <span className="hidden h-8 w-px bg-white/15 sm:block" />
+                <RatnaCorpLockup light />
+              </div>
+              <p className="mt-4 max-w-sm text-[13.5px] leading-relaxed text-white/50">
+                A secure digital parking management platform for Ratna Corp. residential projects.
               </p>
-              <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11.5px] font-medium text-white/60">
-                <ShieldCheck className="h-3.5 w-3.5 text-leaf-400" /> Secured by Firebase & server-side RBAC
+              <div className="mt-5 flex flex-wrap gap-2">
+                {[
+                  { icon: ShieldCheck, label: 'Secure access' },
+                  { icon: UserCog, label: 'Role-based permissions' },
+                  { icon: FileText, label: 'Digital allotment records' },
+                ].map((item) => (
+                  <span
+                    key={item.label}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-white/60"
+                  >
+                    <item.icon className="h-3 w-3 text-brand-300" aria-hidden /> {item.label}
+                  </span>
+                ))}
               </div>
               <SocialLinks light className="mt-5" />
             </div>
+
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/35">Platform</p>
               <ul className="mt-3.5 space-y-2.5 text-[13.5px] text-white/65">
@@ -917,26 +935,38 @@ export default function LandingPage() {
                 <li><a href="#faq" className="transition hover:text-white">FAQ</a></li>
               </ul>
             </div>
+
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/35">Access</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/35">Resident Access</p>
               <ul className="mt-3.5 space-y-2.5 text-[13.5px] text-white/65">
-                <li><Link to="/login" className="transition hover:text-white">Sign in</Link></li>
-                <li><Link to="/register" className="transition hover:text-white">Create account</Link></li>
-                <li><Link to="/forgot-password" className="transition hover:text-white">Forgot password</Link></li>
+                <li><Link to="/login" className="transition hover:text-white">Sign In</Link></li>
+                <li><Link to="/invite" className="transition hover:text-white">Activate Account</Link></li>
+                <li><Link to="/forgot-password" className="transition hover:text-white">Forgot Password</Link></li>
               </ul>
             </div>
+
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/35">Contact</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/35">Support</p>
               <ul className="mt-3.5 space-y-2.5 text-[13.5px] text-white/65">
-                <li className="flex items-center gap-2"><Mail className="h-3.5 w-3.5 text-white/35" /> support@blockmyparking.com</li>
-                <li className="flex items-center gap-2"><Phone className="h-3.5 w-3.5 text-white/35" /> +91 90000 00000</li>
-                <li className="flex items-center gap-2"><FileText className="h-3.5 w-3.5 text-white/35" /> Digital allotment letters</li>
+                <li>
+                  <a href="#contact" className="transition hover:text-white">Contact Support</a>
+                </li>
+                <li>
+                  <a href="mailto:crmsupport@ratnacorp.com" className="flex items-center gap-2 transition hover:text-white">
+                    <Mail className="h-3.5 w-3.5 text-white/35" /> crmsupport@ratnacorp.com
+                  </a>
+                </li>
+                <li>
+                  <a href="tel:+919016961474" className="flex items-center gap-2 transition hover:text-white">
+                    <Phone className="h-3.5 w-3.5 text-white/35" /> +91 90169 61474
+                  </a>
+                </li>
               </ul>
             </div>
           </div>
-          <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 text-[12px] text-white/40 sm:flex-row sm:items-center">
-            <p>© {new Date().getFullYear()} Ratna Rising Realty. BMP — Block My Parking. All rights reserved.</p>
-            <PoweredByRatna light />
+
+          <div className="mt-12 border-t border-white/10 pt-6 text-[12px] text-white/40">
+            <p>© 2026 Ratna Corp.</p>
           </div>
         </div>
       </footer>

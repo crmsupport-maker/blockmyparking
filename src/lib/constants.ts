@@ -318,14 +318,14 @@ export const ROLE_META: Record<Role, RoleMeta> = {
   editor: {
     label: 'Editor',
     title: 'Editor',
-    blurb: 'Front-desk staff who help with booking review, inventory upkeep, customers and reports within boundaries set by the Developer.',
+    blurb: 'Ratna Corp. front-desk staff who help with booking review, inventory upkeep, customers and reports within boundaries set by the Developer.',
     chip: 'border-sky-ink-200 bg-sky-ink-50 text-sky-ink-800',
     home: '/editor',
   },
   admin: {
     label: 'Admin',
     title: 'Admin',
-    blurb: 'Society managers who approve bookings, allot parking, manage inventory and projects, generate letters and run reports.',
+    blurb: 'Ratna Corp. parking managers who approve bookings, allot parking, manage inventory and projects, generate letters and run reports.',
     chip: 'border-sun-200 bg-sun-50 text-sun-800',
     home: '/admin',
   },
@@ -341,10 +341,10 @@ export const ROLE_META: Record<Role, RoleMeta> = {
 export const ROLE_ORDER: Role[] = ['viewer', 'editor', 'admin', 'developer'];
 
 export const CONTACT_SUBJECTS = [
-  'General enquiry',
-  'Request a product demo',
-  'Onboarding my residential project',
-  'Support for an existing resident',
-  'Something else',
+  'Account Assistance',
+  'Parking Request',
+  'Allotment Letter',
+  'Technical Support',
+  'General Support',
 ];
 

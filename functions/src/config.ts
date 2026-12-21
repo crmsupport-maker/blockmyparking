@@ -117,8 +117,8 @@ export const DEFAULT_BOOKING_SETTINGS: BookingSettings = {
 
 export const DEFAULT_GENERAL_SETTINGS: GeneralSettings = {
   orgName: 'BMP — Block My Parking',
-  supportEmail: 'support@blockmyparking.com',
-  supportPhone: '+91 90000 00000',
+  supportEmail: 'crmsupport@ratnacorp.com',
+  supportPhone: '+91 90169 61474',
   signatoryName: 'Authorised Signatory',
   signatoryTitle: 'Parking Allotment Officer',
   letterPrefix: 'BMP/AL',
@@ -134,7 +134,7 @@ export const DEFAULT_GENERAL_SETTINGS: GeneralSettings = {
 
 export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
   emailProvider: 'console',
-  emailFrom: 'notifications@blockmyparking.com',
+  emailFrom: 'notifications@ratnacorp.com',
   emailFromName: 'BMP — Block My Parking',
   notifyOnSubmit: true,
   notifyOnApprove: true,

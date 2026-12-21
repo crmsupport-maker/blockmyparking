@@ -310,7 +310,7 @@ try {
   const landingTitle = await residentPage.title();
   assert.match(landingTitle, /BMP/, 'landing page title should mention BMP');
   const landingText = await bodyText(residentPage);
-  assert.match(landingText, /Your Parking\.\s*Your Choice\.\s*Simplified\./i, 'landing hero headline should render');
+  assert.match(landingText, /Parking Management\.\s*Simplified\./i, 'landing hero headline should render');
   pass('Landing page renders');
 
   await registerResident(residentPage, {

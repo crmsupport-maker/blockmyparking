@@ -207,7 +207,7 @@ export function CreateStaffModal({ open, onOpenChange, actorRole, onCreated }: C
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="field-input"
-              placeholder="name@blockmyparking.com"
+              placeholder="name@ratnacorp.com"
               autoComplete="off"
               disabled={saving}
             />

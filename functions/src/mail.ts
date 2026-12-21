@@ -47,7 +47,7 @@ export function defaultFrom(): { email: string; name: string } {
     email:
       process.env.SMTP_FROM_EMAIL ||
       process.env.EMAIL_FROM ||
-      'notifications@blockmyparking.com',
+      'notifications@ratnacorp.com',
     name:
       process.env.SMTP_FROM_NAME ||
       process.env.EMAIL_FROM_NAME ||

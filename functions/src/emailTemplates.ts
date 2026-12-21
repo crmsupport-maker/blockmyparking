@@ -1,7 +1,7 @@
 import { appBaseUrl, defaultFrom } from './mail';
 
 /**
- * Branded HTML email templates (Ratna Rising Realty palette: white, deep blue
+ * Branded HTML email templates (Ratna Corp. palette: white, deep blue
  * #064B87, turquoise #20BFC0). Every template also returns a plain-text
  * fallback. Tables + inline styles keep it safe across email clients.
  */
@@ -77,7 +77,7 @@ export function brandShell(options: ShellOptions): { html: string; text: string 
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #D9E8F6;">
             <tr>
               <td style="padding:22px 28px;background:${BLUE};">
-                <img src="${logoUrl()}" alt="Ratna Rising Realty" width="52" height="52" style="display:block;border-radius:10px;background:#FFFFFF;object-fit:contain;" />
+                <img src="${logoUrl()}" alt="Ratna Corp." width="52" height="52" style="display:block;border-radius:10px;background:#FFFFFF;object-fit:contain;" />
                 <p style="margin:10px 0 0;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.7);">BMP - Block My Parking</p>
               </td>
             </tr>
@@ -102,13 +102,13 @@ export function brandShell(options: ShellOptions): { html: string; text: string 
             <tr>
               <td style="padding:22px 28px 28px;">
                 <p style="margin:0;font-size:11.5px;line-height:1.7;color:#8AA2B8;">
-                  This is an automated message from BMP - Block My Parking, powered by Ratna Rising Realty.
+                  This is an automated message from BMP - Block My Parking, a Ratna Corp. platform.
                   For help, reply to this email or contact your society office.
                 </p>
               </td>
             </tr>
           </table>
-          <p style="margin:14px 0 0;font-size:11px;color:#8AA2B8;">&copy; ${new Date().getFullYear()} Ratna Rising Realty</p>
+          <p style="margin:14px 0 0;font-size:11px;color:#8AA2B8;">&copy; 2026 Ratna Corp.</p>
         </td>
       </tr>
     </table>
@@ -125,7 +125,7 @@ export function brandShell(options: ShellOptions): { html: string; text: string 
     ...(options.ctaLabel && options.ctaUrl ? ['', `${options.ctaLabel}: ${options.ctaUrl}`] : []),
     ...(options.note ? ['', options.note] : []),
     '',
-    'BMP - Block My Parking | Ratna Rising Realty',
+    'BMP - Block My Parking | Ratna Corp.',
   ];
   return { html, text: textLines.join('\n') };
 }

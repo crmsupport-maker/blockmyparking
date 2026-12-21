@@ -5,7 +5,7 @@ BookMyShow-style parking board for their block, temporarily hold a bay, and subm
 request. The society office reviews requests, approves and allots bays, issues PDF allotment
 letters, manages inventory, customers, reports and audit logs — with four server-enforced roles.
 
-**BMP — Block My Parking is powered by Ratna Rising Realty.**
+**BMP - Block My Parking is Ratna Corp.'s residential parking platform.**
 
 Built with **React 19 + TypeScript + Vite 8 + Tailwind CSS v4** on the frontend and
 **Firebase (Auth, Firestore, Storage, Cloud Functions, Analytics)** on the backend.
@@ -15,7 +15,7 @@ Built with **React 19 + TypeScript + Vite 8 + Tailwind CSS v4** on the frontend 
 ## What is included
 
 - **Public landing site** with live availability search, project showcase, contact form and
-  forgot-password / registration flows, Ratna Rising Realty branding and the strict
+  forgot-password / registration flows, Ratna Corp. branding and the strict
   white/turquoise/deep-blue palette.
 - **Resident portal** (`/portal`): interactive parking board (2D board and interactive 3D view)
   with legend and live statuses, atomic bay holds with countdown, request submission with terms

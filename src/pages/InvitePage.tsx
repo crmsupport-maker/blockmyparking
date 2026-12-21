@@ -6,7 +6,7 @@ import { auth } from '@/lib/firebase';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Alert, Badge } from '@/components/ui/primitives';
-import { Brand, PoweredByRatna } from '@/components/Brand';
+import { Brand, RatnaCorpLockup } from '@/components/Brand';
 import { getErrorMessage } from '@/lib/utils';
 import { passwordIssues } from '@/lib/validation';
 import type { InvitationPreview } from '@/types';
@@ -118,7 +118,7 @@ export default function InvitePage() {
             invitation email, set a password, and your project, block, flat and BHK details will be ready for you.
           </p>
           <div className="mt-5">
-            <PoweredByRatna />
+            <RatnaCorpLockup />
           </div>
 
           {!routeToken ? (

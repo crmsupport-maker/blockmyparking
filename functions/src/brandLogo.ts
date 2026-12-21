@@ -1,5 +1,5 @@
 /**
- * Official Ratna Rising Realty logo (PNG) embedded for server-side PDF generation.
+ * Official Ratna Corp. logo (PNG) embedded for server-side PDF generation.
  * Keep the original proportions - never redraw or distort the mark.
  */
 export const RATNA_LOGO_BASE64 =

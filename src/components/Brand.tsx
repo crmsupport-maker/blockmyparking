@@ -1,12 +1,21 @@
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
-/**
- * Ratna Rising Realty mark. The official logo is used unmodified (object-contain,
- * original proportions) inside a white chip so it stays legible on light and dark
- * surfaces alike.
- */
+/** BMP product mark (the original Block My Parking logo). */
 export function LogoMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 40 40" className={cn('h-9 w-9', className)} role="img" aria-label="BMP logo">
+      <rect width="40" height="40" rx="11" fill="#0B1220" />
+      <rect x="8.5" y="8.5" width="10" height="10" rx="2.6" fill="#F43F5E" />
+      <rect x="21.5" y="8.5" width="10" height="10" rx="2.6" fill="#FFFFFF" fillOpacity="0.92" />
+      <rect x="8.5" y="21.5" width="10" height="10" rx="2.6" fill="#FFFFFF" fillOpacity="0.92" />
+      <rect x="21.5" y="21.5" width="10" height="10" rx="2.6" fill="#34D399" />
+    </svg>
+  );
+}
+
+/** Ratna Corp. company mark (official logo, original proportions). */
+export function RatnaMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
@@ -34,7 +43,7 @@ export function Brand({
     <Link
       to={to}
       className={cn('group inline-flex items-center gap-2.5', className)}
-      aria-label="BMP — Block My Parking, powered by Ratna Rising Realty"
+      aria-label="BMP — Block My Parking, a Ratna Corp. platform"
     >
       <LogoMark className="h-10 w-10 transition-transform duration-300 group-hover:-rotate-3" />
       {compact ? null : (
@@ -56,18 +65,19 @@ export function Brand({
   );
 }
 
-/** Small "Powered by Ratna Rising Realty" lockup used on public surfaces. */
-export function PoweredByRatna({ light = false, className }: { light?: boolean; className?: string }) {
+/** Ratna Corp. company lockup used in company-branding locations. */
+export function RatnaCorpLockup({ light = false, className }: { light?: boolean; className?: string }) {
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-2 text-[11.5px] font-semibold',
-        light ? 'text-white/60' : 'text-ink-400',
-        className,
-      )}
-    >
-      <img src="/ratna-logo.png" alt="" className="h-5 w-5 rounded bg-white object-contain" />
-      Powered by Ratna Rising Realty
+    <span className={cn('inline-flex items-center gap-2', className)}>
+      <RatnaMark className="h-7 w-7 rounded-lg" />
+      <span className="flex flex-col leading-none">
+        <span className={cn('font-display text-[14px] font-extrabold tracking-tight', light ? 'text-white' : 'text-ink')}>
+          Ratna Corp.
+        </span>
+        <span className={cn('mt-1 text-[8.5px] font-bold uppercase tracking-[0.16em]', light ? 'text-white/50' : 'text-ink-400')}>
+          Residential Parking
+        </span>
+      </span>
     </span>
   );
 }

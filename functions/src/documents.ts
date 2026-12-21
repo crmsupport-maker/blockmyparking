@@ -118,7 +118,7 @@ function renderAllotmentLetter(data: LetterData): Promise<Buffer> {
     doc.roundedRect(LEFT, 40, CONTENT_W, 76, 12).fill(PDF.ink);
     const lx = LEFT + 16;
     const ly = 58;
-    // Official Ratna Rising Realty mark on a white chip (original proportions).
+    // Official Ratna Corp. mark on a white chip (original proportions).
     doc.roundedRect(lx, ly - 4, 44, 44, 8).fill(PDF.white);
     doc.image(Buffer.from(RATNA_LOGO_BASE64, 'base64'), lx + 4, ly, { fit: [36, 32] });
     doc.fillColor(PDF.white).font('Helvetica-Bold').fontSize(19).text('BMP', lx + 52, 55);
@@ -131,7 +131,7 @@ function renderAllotmentLetter(data: LetterData): Promise<Buffer> {
       .fillColor('#7FB0DD')
       .font('Helvetica-Bold')
       .fontSize(5.6)
-      .text('POWERED BY RATNA RISING REALTY', lx + 53, 89, { characterSpacing: 0.6 });
+      .text('RATNA CORP. RESIDENTIAL PARKING', lx + 53, 89, { characterSpacing: 0.6 });
     doc
       .fillColor(PDF.white)
       .font('Helvetica-Bold')
