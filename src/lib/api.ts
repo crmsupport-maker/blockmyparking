@@ -1,5 +1,4 @@
-import { httpsCallable } from 'firebase/functions';
-import { functions } from './firebase';
+import { auth, firebaseConfig, FUNCTIONS_REGION, USE_EMULATORS } from './firebase';
 
 export class ApiError extends Error {
   code: string;
@@ -49,7 +48,26 @@ export function toApiError(error: unknown, fallback = 'Something went wrong. Ple
 }
 
 /**
- * Strongly-typed wrapper around a Firebase callable (Cloud Function).
+ * Endpoint for a callable.
+ *
+ *  • Emulators: the Functions emulator speaks the Firebase callable protocol.
+ *  • Vercel backend: same-origin `/api/callables/<name>` (free-mode dispatcher).
+ *  • `VITE_API_BASE_URL` overrides both (e.g. a separately hosted backend).
+ */
+function callableRequest(name: string, data: unknown): { url: string; body: unknown } {
+  const explicit = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '');
+  if (explicit) return { url: `${explicit}/callables`, body: { name, data: data ?? {} } };
+  if (USE_EMULATORS) {
+    return {
+      url: `http://127.0.0.1:5001/${firebaseConfig.projectId}/${FUNCTIONS_REGION}/${name}`,
+      body: { data: data ?? {} },
+    };
+  }
+  return { url: '/api/callables', body: { name, data: data ?? {} } };
+}
+
+/**
+ * Strongly-typed wrapper around a BMP callable.
  * All business mutations in BMP go through these callables.
  */
 export async function callApi<TRequest = Record<string, unknown>, TResponse = unknown>(
@@ -57,9 +75,30 @@ export async function callApi<TRequest = Record<string, unknown>, TResponse = un
   data?: TRequest,
 ): Promise<TResponse> {
   try {
-    const fn = httpsCallable<TRequest, TResponse>(functions, name);
-    const result = await fn((data ?? {}) as TRequest);
-    return result.data;
+    const token = auth.currentUser ? await auth.currentUser.getIdToken() : null;
+    const { url, body } = callableRequest(name, data);
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(body),
+    });
+    const payload = (await response.json().catch(() => ({}))) as {
+      result?: TResponse;
+      error?: { status?: string; message?: string };
+    };
+    if (!response.ok || payload.error) {
+      const status = payload.error?.status ?? 'INTERNAL';
+      const code = status.toLowerCase().replace(/_/g, '-');
+      const message =
+        payload.error?.message ||
+        FRIENDLY_FALLBACK[code] ||
+        'Something went wrong. Please try again.';
+      throw new ApiError(code, message);
+    }
+    return payload.result as TResponse;
   } catch (error) {
     throw toApiError(error);
   }

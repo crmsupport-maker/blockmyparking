@@ -166,11 +166,8 @@ async function bodyText(page) {
 }
 
 async function loginWithDemo(page, email) {
-  await goto(page, '/login');
-  const demoButton = page.locator('button', { hasText: email }).first();
-  await demoButton.waitFor();
-  await demoButton.click();
-  await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 25000 });
+  // The login page no longer exposes demo quick-fill buttons.
+  await loginWithPassword(page, email, DEMO_PASSWORD);
 }
 
 async function loginWithPassword(page, email, password) {

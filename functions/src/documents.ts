@@ -10,8 +10,9 @@ import {
   sanitizeFileName,
   type SlotType,
 } from './config';
-import { db, Timestamp, defaultBucket } from './firebase';
+import { db, Timestamp } from './firebase';
 import { RATNA_LOGO_BASE64 } from './brandLogo';
+import { downloadFile, saveFile } from './blobStore';
 import { defineCallable } from './https';
 import { getActor, requestContext, requirePermission, type Actor } from './guards';
 import { buildAuditEntry, newAuditRef } from './audit';
@@ -293,7 +294,6 @@ function renderAllotmentLetter(data: LetterData): Promise<Buffer> {
 
     // ── Signature block ─────────────────────────────────────────────────
     ensureSpace(150);
-    const sigW = 250;
     doc
       .fillColor(PDF.muted)
       .font('Helvetica')
@@ -388,13 +388,12 @@ export async function generateLetterForBooking(
   }
   if (!booking.allocationId) throw failedPrecondition('This booking has no allocation record.');
 
-  const [allocationSnap, slotSnap, projectSnap, blockSnap, basementSnap, userSnap, general, notifySettings] = await Promise.all([
+  const [allocationSnap, slotSnap, projectSnap, blockSnap, basementSnap, general, notifySettings] = await Promise.all([
     db.collection('allocations').doc(booking.allocationId).get(),
     db.collection('parkingSlots').doc(booking.slotId).get(),
     db.collection('projects').doc(booking.projectId).get(),
     db.collection('blocks').doc(booking.blockId).get(),
     db.collection('basements').doc(booking.basementId).get(),
-    db.collection('users').doc(booking.userId).get(),
     getGeneralSettings(),
     getNotificationSettings(),
   ]);
@@ -404,7 +403,6 @@ export async function generateLetterForBooking(
   const project = projectSnap.data() as ProjectDoc | undefined;
   const block = blockSnap.data() as BlockDoc | undefined;
   const basement = basementSnap.data() as BasementDoc | undefined;
-  const user = userSnap.data() as UserDoc | undefined;
   if (!allocation || !slot || !project || !block || !basement) {
     throw failedPrecondition('The allocation, slot or project records required for this letter are incomplete.');
   }
@@ -462,10 +460,9 @@ export async function generateLetterForBooking(
 
   const pdfBuffer = await renderAllotmentLetter(letter);
   const storagePath = `documents/${booking.userId}/${bookingId}/allotment-letter-v${version}-${now.toMillis()}.pdf`;
-  await defaultBucket().file(storagePath).save(pdfBuffer, {
+  await saveFile(storagePath, pdfBuffer, {
     contentType: 'application/pdf',
-    resumable: false,
-    metadata: { contentType: 'application/pdf', metadata: { bookingId, docRef, version: String(version) } },
+    metadata: { bookingId, docRef, version: String(version) },
   });
 
   const docId = db.collection('documents').doc().id;
@@ -655,7 +652,7 @@ export const getDocumentDownload = defineCallable<{ documentId: string }, Docume
     }
 
     try {
-      const [buffer] = await defaultBucket().file(document.storagePath).download();
+      const buffer = await downloadFile(document.storagePath);
       return {
         documentId,
         docRef: document.docRef,
@@ -719,10 +716,9 @@ export const uploadCustomerDocument = defineCallable<
   const docRef = `BMP/DOC/${currentYear()}/${String(seq).padStart(5, '0')}`;
   const safeName = sanitizeFileName(fileName) || `document-${docId.slice(0, 6)}`;
   const storagePath = `customerDocuments/${userId}/${docId}-${safeName}`;
-  await defaultBucket().file(storagePath).save(buffer, {
+  await saveFile(storagePath, buffer, {
     contentType,
-    resumable: false,
-    metadata: { contentType, metadata: { userId, docRef } },
+    metadata: { userId, docRef },
   });
 
   const documentDoc: DocumentDoc = {

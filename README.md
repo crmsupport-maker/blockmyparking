@@ -358,3 +358,20 @@ The cloud Firebase project `blockmyparking-3b98a` is **not yet ready for deploym
 Everything needed to finish the cloud rollout once the project owner enables those services is
 documented in [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) and
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). No credentials or environment files are committed.
+
+---
+
+## Deployment modes
+
+BMP supports two backend deployments from the same codebase:
+
+| Mode | Backend | Requirements | Use when |
+| --- | --- | --- | --- |
+| **Firebase mode** | Cloud Functions v2 + Firebase Storage | Blaze plan | You want triggers, 5-minute sweeps and Firebase-native deployment |
+| **Free mode** | Vercel serverless functions (`api/`) + Firestore file storage | Spark plan + Vercel Hobby | You want zero billing; the callables run on Vercel, files are stored in Firestore |
+
+In free mode the frontend posts to `/api/callables` on Vercel with a Firebase ID token; the
+same callable handlers run there with the Admin SDK. A daily Vercel Cron runs the expiry sweep.
+Set `FILE_STORAGE=firestore`, `FIREBASE_SERVICE_ACCOUNT`, `APP_BASE_URL` and `CRON_SECRET` in
+Vercel (see [docs/VERCEL_DEPLOYMENT.md](docs/VERCEL_DEPLOYMENT.md) and
+[docs/ENVIRONMENT_VARIABLES.md](docs/ENVIRONMENT_VARIABLES.md)).

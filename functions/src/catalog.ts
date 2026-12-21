@@ -1,5 +1,6 @@
 import { REGION } from './config';
-import { db, Timestamp, defaultBucket } from './firebase';
+import { db, Timestamp } from './firebase';
+import { deleteFile } from './blobStore';
 import { defineCallable } from './https';
 import { requestContext, requirePermission } from './guards';
 import { buildAuditEntry, newAuditRef } from './audit';
@@ -350,7 +351,7 @@ export const deleteCatalogNode = defineCallable<{ type: CatalogType; id: string 
       }
       const basement = record as BasementDoc;
       if (basement.layoutReference?.path) {
-        await defaultBucket().file(basement.layoutReference.path).delete({ ignoreNotFound: true }).catch(() => undefined);
+        await deleteFile(basement.layoutReference.path).catch(() => undefined);
       }
     }
 

@@ -7,9 +7,10 @@ import {
   sanitizeFileName,
   type SlotType,
 } from './config';
-import { db, Timestamp, defaultBucket } from './firebase';
+import { db, Timestamp } from './firebase';
 import { defineCallable } from './https';
-import { getActor, requestContext, requirePermission, type Actor } from './guards';
+import { deleteFile, downloadFile, saveFile } from './blobStore';
+import { requestContext, requirePermission, type Actor } from './guards';
 import { buildAuditEntry, newAuditRef } from './audit';
 import { getPermissionSettings } from './settings';
 import {
@@ -642,13 +643,12 @@ export const uploadLayoutReference = defineCallable<
   const ext = contentType === 'image/png' ? '.png' : contentType === 'image/webp' ? '.webp' : '.jpg';
   const storagePath = `layoutReferences/${basement.projectId}/${basement.blockId}/${basementId}/${now.toMillis()}-${fileName.replace(/\.[^.]+$/, '')}${ext}`;
 
-  await defaultBucket().file(storagePath).save(buffer, {
+  await saveFile(storagePath, buffer, {
     contentType,
-    resumable: false,
-    metadata: { contentType, cacheControl: 'private, max-age=0' },
+    metadata: { basementId, projectId: basement.projectId, blockId: basement.blockId },
   });
   if (basement.layoutReference?.path && basement.layoutReference.path !== storagePath) {
-    await defaultBucket().file(basement.layoutReference.path).delete({ ignoreNotFound: true }).catch(() => undefined);
+    await deleteFile(basement.layoutReference.path).catch(() => undefined);
   }
 
   const auditRef = newAuditRef();
@@ -692,7 +692,7 @@ export const getLayoutReference = defineCallable<
   const ref = basement.layoutReference;
   if (!ref?.path) return null;
   try {
-    const [buffer] = await defaultBucket().file(ref.path).download();
+    const buffer = await downloadFile(ref.path);
     return { fileName: ref.fileName, contentType: ref.contentType, base64: buffer.toString('base64') };
   } catch {
     return null;

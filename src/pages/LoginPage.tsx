@@ -1,13 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { ArrowRight, Eye, EyeOff, KeyRound, Lock, Mail } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { AuthLayout } from '@/components/AuthLayout';
 import { Button } from '@/components/ui/Button';
 import { Alert, Field } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
-import { auth, USE_EMULATORS } from '@/lib/firebase';
-import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '@/lib/constants';
+import { auth } from '@/lib/firebase';
 import { authErrorMessage, isEmail } from '@/lib/validation';
 
 interface LocationState {
@@ -25,7 +24,6 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
   const [submitting, setSubmitting] = useState(false);
-  const [demoLoading, setDemoLoading] = useState<string | null>(null);
 
   // Once AuthContext resolves the signed-in profile, route by role.
   useEffect(() => {
@@ -61,16 +59,6 @@ export default function LoginPage() {
     setSubmitting(false);
   };
 
-  const handleDemo = async (demoEmail: string) => {
-    setEmail(demoEmail);
-    setPassword(DEMO_PASSWORD);
-    setDemoLoading(demoEmail);
-    await submit(demoEmail, DEMO_PASSWORD);
-    setDemoLoading(null);
-  };
-
-  const busy = submitting || demoLoading !== null;
-
   return (
     <AuthLayout
       title="Welcome back"
@@ -102,7 +90,7 @@ export default function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
               className="field-input pl-10"
-              disabled={busy}
+              disabled={submitting}
             />
           </div>
         </Field>
@@ -118,7 +106,7 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Your password"
               className="field-input pl-10 pr-11"
-              disabled={busy}
+              disabled={submitting}
             />
             <button
               type="button"
@@ -138,40 +126,11 @@ export default function LoginPage() {
           </Link>
         </div>
 
-        <Button type="submit" size="lg" loading={submitting && demoLoading === null} disabled={busy} className="w-full" rightIcon={<ArrowRight className="h-4 w-4" />}>
+        <Button type="submit" size="lg" loading={submitting} disabled={submitting} className="w-full" rightIcon={<ArrowRight className="h-4 w-4" />}>
           Sign in
         </Button>
       </form>
 
-      {USE_EMULATORS ? (
-        <div className="mt-7 border-t border-dashed border-ink/12 pt-6">
-          <div className="mb-3 flex items-center gap-2">
-            <KeyRound className="h-4 w-4 text-sun-600" aria-hidden />
-            <p className="text-[12.5px] font-bold uppercase tracking-[0.12em] text-ink-400">Local emulator demo accounts</p>
-          </div>
-          <p className="mb-3 text-xs leading-relaxed text-ink-400">
-            These seeded accounts exist only in the local Firebase Emulator Suite. Password for all:{' '}
-            <code className="rounded bg-paper px-1.5 py-0.5 font-mono text-[11px] text-ink-600">{DEMO_PASSWORD}</code>
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            {DEMO_ACCOUNTS.filter((account) => account.role !== 'developer').map((account) => (
-              <button
-                key={account.email}
-                type="button"
-                disabled={busy}
-                onClick={() => void handleDemo(account.email)}
-                className="rounded-xl border border-ink/10 bg-paper/50 px-3 py-2.5 text-left transition hover:border-ink/25 hover:bg-paper disabled:opacity-50"
-              >
-                <span className="block text-[12.5px] font-bold text-ink">
-                  {account.name}
-                  {demoLoading === account.email ? ' · signing in…' : ''}
-                </span>
-                <span className="mt-0.5 block truncate text-[11px] text-ink-400">{account.email}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : null}
     </AuthLayout>
   );
 }

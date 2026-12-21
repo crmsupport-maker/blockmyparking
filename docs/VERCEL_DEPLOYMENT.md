@@ -141,3 +141,47 @@ sign-in and data calls will fail. See [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
 | Push to GitHub does not deploy | Git integration not connected, wrong Production Branch, or the GitHub app lacks repo access. |
 | Old bundle after deploy | Hard refresh; hashed assets are immutable, `index.html` is no-store. |
 | Build fails on Node version | Project uses Node 26.x on Vercel; `package.json` requires `>=22`, so 22/24/26 all work. |
+
+---
+
+## 7. Free mode: Firebase Spark + Vercel serverless backend
+
+When the Firebase project stays on the free **Spark** plan (Cloud Functions and Cloud
+Storage are Blaze-only), BMP runs its trusted backend on **Vercel Hobby** instead:
+
+- `api/callables.ts` dispatches the existing callables. The browser posts
+  `{ "name": "approveBooking", "data": { ... } }` to `/api/callables` with its Firebase ID
+  token; the function verifies the token through the Admin SDK and calls the same
+  `firebase-functions` handler. No business logic is duplicated.
+- `api/cron/sweep.ts` runs the expiry sweep + drains queued emails. On Hobby, Vercel Cron is
+  limited to once per day (`0 3 * * *` in `vercel.json`); Admins can still run the sweep on
+  demand from the UI.
+- Private files (allotment letters, customer documents, layout images) are stored chunked in
+  Firestore when `FILE_STORAGE=firestore`. `firestore.rules` denies all client access to the
+  `fileBlobs` collection; files move only through callables.
+- Firestore triggers (`onNotificationCreated`) do not exist on Vercel, so queued notification
+  emails are drained inline after each callable request (and by the cron).
+
+Required Vercel environment variables for this mode:
+
+| Variable | Value |
+| --- | --- |
+| `FIREBASE_SERVICE_ACCOUNT` | Full service-account JSON (Secret; never commit it) |
+| `FILE_STORAGE` | `firestore` |
+| `APP_BASE_URL` | `https://blockmyparking.vercel.app` |
+| `CRON_SECRET` | Random string; Vercel sends it to cron endpoints as a Bearer token |
+| `VITE_USE_EMULATORS` | `false` (must not be `true` in production) |
+| `SMTP_*` | Optional; add when real email delivery is configured |
+
+Deploy:
+
+```bash
+vercel --prod --yes
+```
+
+Limitations of free mode (documented deliberately):
+
+- Vercel Hobby is intended for non-commercial use; review Vercel's terms for a commercial deployment.
+- The scheduled sweep runs daily, not every 5 minutes. Holds also expire lazily and can be swept on demand.
+- Firestore free quotas (50k reads / 20k writes / 1 GiB per day-ish limits) apply to files stored in Firestore.
+- Vercel functions have execution time and size limits; the dispatcher bundles the backend into one function.

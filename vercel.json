@@ -4,5 +4,12 @@
   "buildCommand": "npm run build:app",
   "outputDirectory": "dist",
   "installCommand": "npm install",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "routes": [{ "handle": "filesystem" }, { "src": "/(.*)", "dest": "/index.html" }],
+  "functions": {
+    "api/**/*.ts": {
+      "maxDuration": 60,
+      "memory": 1024
+    }
+  },
+  "crons": [{ "path": "/api/cron/sweep", "schedule": "0 3 * * *" }]
 }

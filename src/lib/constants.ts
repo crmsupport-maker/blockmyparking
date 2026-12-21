@@ -348,12 +348,3 @@ export const CONTACT_SUBJECTS = [
   'Something else',
 ];
 
-// ── Demo credentials (shown on the login screen ONLY in emulator mode) ───────
-
-export const DEMO_PASSWORD = 'BmpDemo#2026';
-export const DEMO_ACCOUNTS: { role: Role; label: string; email: string; name: string }[] = [
-  { role: 'developer', label: 'Developer', email: 'developer@blockmyparking.test', name: 'Aarav Mehta' },
-  { role: 'admin', label: 'Admin', email: 'admin@blockmyparking.test', name: 'Meera Nair' },
-  { role: 'editor', label: 'Editor', email: 'editor@blockmyparking.test', name: 'Rohan Iyer' },
-  { role: 'viewer', label: 'Customer', email: 'resident@blockmyparking.test', name: 'Kavya Reddy' },
-];

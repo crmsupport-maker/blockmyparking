@@ -133,3 +133,29 @@ gcloud run services update <function-name> --region asia-south1 --update-env-var
   are git-ignored. Only `.env.example`, `.env.production` and `functions/.env.example` are
   committed.
 - Rotate SMTP/API keys if they are ever pasted into chat, code or a commit.
+
+---
+
+## 5. Free-mode Vercel backend (Spark plan)
+
+When the backend runs as Vercel serverless functions instead of Firebase Cloud Functions:
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `FIREBASE_SERVICE_ACCOUNT` | Yes | Full service-account JSON used by the Admin SDK. Vercel Secret - never commit or paste it into chat. |
+| `FILE_STORAGE` | Yes | `firestore` to store private files chunked in Firestore (no Cloud Storage on Spark). |
+| `APP_BASE_URL` | Yes | Public site URL used in invitation / verification links. |
+| `CRON_SECRET` | Yes | Random string; Vercel Cron sends it as `Authorization: Bearer <CRON_SECRET>`. |
+| `FIREBASE_PROJECT_ID` | Optional | Defaults to `blockmyparking-3b98a`. |
+
+Add them with the Vercel CLI:
+
+```bash
+vercel env add FIREBASE_SERVICE_ACCOUNT production --type secret   # paste the JSON
+vercel env add FILE_STORAGE production                              # firestore
+vercel env add APP_BASE_URL production                             # https://blockmyparking.vercel.app
+vercel env add CRON_SECRET production                              # random string
+```
+
+`VITE_USE_EMULATORS` must be `false` in production. The frontend then posts callables to
+`/api/callables` on the same origin.
