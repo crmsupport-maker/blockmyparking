@@ -36,6 +36,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { Brand, PoweredByRatna } from '@/components/Brand';
+import { SocialLinks } from '@/components/SocialLinks';
 import { Button } from '@/components/ui/Button';
 import { Alert, Field } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
@@ -905,6 +906,7 @@ export default function LandingPage() {
               <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11.5px] font-medium text-white/60">
                 <ShieldCheck className="h-3.5 w-3.5 text-leaf-400" /> Secured by Firebase & server-side RBAC
               </div>
+              <SocialLinks light className="mt-5" />
             </div>
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/35">Platform</p>

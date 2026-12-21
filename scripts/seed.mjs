@@ -122,6 +122,13 @@ const STAFF_ACCOUNTS = [
     mobile: '+91 98450 10003',
     role: 'editor',
   },
+  {
+    key: 'patel',
+    email: 'patelhet.0507@gmail.com',
+    fullName: 'Het Patel',
+    mobile: '+91 98450 10010',
+    role: 'developer',
+  },
 ];
 
 const CUSTOMER_ACCOUNTS = [
