@@ -250,6 +250,11 @@ export const api = {
   runExpirySweep: () => callApi<Record<string, never>, SweepResult>('runExpirySweep'),
   updateContactMessage: (payload: { messageId: string; status: 'new' | 'resolved' }) =>
     callApi<typeof payload, { message: string }>('updateContactMessage', payload),
+  sendTestEmail: (payload: { to: string }) =>
+    callApi<
+      typeof payload,
+      { delivered: boolean; provider: string; id: string | null; error: string | null; message: string }
+    >('sendTestEmail', payload),
 
   // Permission Management Centre
   getMyPermissions: () =>

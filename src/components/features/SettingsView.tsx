@@ -632,6 +632,9 @@ function NotificationsForm({ settings, scope }: { settings: AllSettings; scope: 
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<number | null>(null);
+  const [testTo, setTestTo] = useState('patelhet.0507@gmail.com');
+  const [testSending, setTestSending] = useState(false);
+  const [testResult, setTestResult] = useState<{ ok: boolean; message: string; detail: string | null } | null>(null);
 
   const set = <K extends keyof NotificationSettings>(key: K, value: NotificationSettings[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -671,6 +674,27 @@ function NotificationsForm({ settings, scope }: { settings: AllSettings; scope: 
   };
 
   const provider = PROVIDER_META[form.emailProvider];
+
+  const sendTest = async () => {
+    setTestSending(true);
+    setTestResult(null);
+    try {
+      const res = await api.sendTestEmail({ to: testTo.trim() });
+      setTestResult({
+        ok: res.delivered,
+        message: res.message,
+        detail: res.error ?? (res.id ? `Message id: ${res.id}` : `Provider: ${res.provider}`),
+      });
+      if (res.delivered) toast.success('Test email sent', res.message);
+      else toast.error('Test email not delivered', res.error ?? res.message);
+    } catch (err) {
+      const message = getErrorMessage(err, 'Could not send the test email.');
+      setTestResult({ ok: false, message, detail: null });
+      toast.error('Test email failed', message);
+    } finally {
+      setTestSending(false);
+    }
+  };
 
   return (
     <form id="settings-notifications-form" onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-5">
@@ -789,6 +813,43 @@ function NotificationsForm({ settings, scope }: { settings: AllSettings; scope: 
         In-app notifications are always recorded for every event above; these switches only control whether an email copy is attempted
         {scope === 'developer' ? '. Delivery results are stored on each notification.' : '.'}
       </p>
+
+      {scope === 'developer' ? (
+        <div className="rounded-2xl border border-dashed border-brand-300 bg-brand-50/40 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="flex items-center gap-2 text-[13px] font-bold text-ink">
+              <Mail className="h-4 w-4 text-brand-700" aria-hidden /> Send test email
+            </p>
+            <span className="text-[10.5px] font-bold uppercase tracking-wider text-brand-700">Temporary diagnostic</span>
+          </div>
+          <p className="mt-1 text-[12px] leading-relaxed text-ink-500">
+            Sends a real message through the configured mail service. SMTP credentials are never displayed.
+          </p>
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+            <input
+              id="test-email-to"
+              type="email"
+              className="field-input flex-1"
+              value={testTo}
+              onChange={(event) => setTestTo(event.target.value)}
+              placeholder="recipient@example.com"
+              aria-label="Test email recipient"
+              disabled={testSending}
+            />
+            <Button type="button" variant="dark" loading={testSending} disabled={!testTo.trim()} onClick={() => void sendTest()}>
+              Send test email
+            </Button>
+          </div>
+          {testResult ? (
+            <div className="mt-3">
+              <Alert tone={testResult.ok ? 'success' : 'error'} title={testResult.ok ? 'Test email delivered' : 'Test email not delivered'}>
+                <p>{testResult.message}</p>
+                {testResult.detail ? <p className="mt-1 font-mono text-[11.5px] opacity-80">{testResult.detail}</p> : null}
+              </Alert>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       <SaveBar
         dirty={dirty}

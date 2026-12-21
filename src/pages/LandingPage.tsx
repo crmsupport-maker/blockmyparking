@@ -4,21 +4,16 @@ import {
   Accessibility,
   ArrowRight,
   ArrowUpRight,
-  BarChart3,
   BellRing,
   Bike,
-  Building2,
   CarFront,
-  Check,
   CheckCircle2,
   ChevronDown,
   ClipboardCheck,
+  ClipboardList,
   Clock,
   FileCheck2,
   FileText,
-  History,
-  Layers,
-  Lock,
   Mail,
   MapPin,
   Menu,
@@ -26,11 +21,8 @@ import {
   Phone,
   Search,
   Send,
-  ShieldCheck,
-  Sparkles,
   Timer,
   Truck,
-  UserCog,
   UserRound,
   X,
   Zap,
@@ -42,9 +34,10 @@ import { Alert, Field } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { api } from '@/lib/api';
-import { CONTACT_SUBJECTS, ROLE_META, SLOT_STATUS_META, SLOT_STATUS_ORDER } from '@/lib/constants';
+import { CONTACT_SUBJECTS, SLOT_STATUS_META, SLOT_STATUS_ORDER } from '@/lib/constants';
 import { cn, getErrorMessage } from '@/lib/utils';
 import { isEmail, validateRequired } from '@/lib/validation';
+import type { SlotStatus } from '@/types';
 
 const HERO_SLOTS: { label: string; type: keyof typeof HERO_ICONS; status: keyof typeof SLOT_STATUS_META }[] = [
   { label: 'A-101', type: 'car', status: 'allocated' },
@@ -73,113 +66,82 @@ const HERO_ICONS = {
 const STEPS = [
   {
     icon: UserRound,
-    title: 'Activate your resident profile',
-    text: 'Use your Ratna Corp. invitation to access BMP. Your project, block, flat and apartment configuration are prefilled by the parking office.',
+    title: 'Register with your flat details',
+    text: 'Sign up with your residential project, block and flat number. Your profile is reviewed by the Ratna Corp. parking office.',
   },
   {
     icon: Search,
-    title: 'Explore the live layout',
-    text: 'See every bay in your basement, colour-coded by real-time status, with zone, slot type and dimensions at a glance.',
+    title: 'Explore available parking',
+    text: 'Open the live parking layout for your basement and see every bay, its type, zone and current status at a glance.',
   },
   {
     icon: MousePointerClick,
     title: 'Hold and request your bay',
-    text: 'Tap an available bay to lock it atomically for a short window, then confirm the terms and submit your request before the hold expires.',
+    text: 'Tap an available bay to hold it for a short time, then confirm the terms and submit your request before the hold expires.',
   },
   {
     icon: FileCheck2,
-    title: 'Get approved, download your letter',
-    text: 'Once the Ratna Corp. parking office approves, a versioned PDF allotment letter is generated automatically and stored privately for you.',
+    title: 'Get confirmed and download',
+    text: 'Once the parking office approves your request, you receive a confirmation and can download your digital allotment letter.',
   },
 ];
 
-const FEATURES = [
-  {
-    icon: Lock,
-    title: 'Atomic slot locking',
-    text: 'Firestore transactions guarantee two residents can never hold the same bay. Expired holds release themselves automatically.',
-  },
-  {
-    icon: ClipboardCheck,
-    title: 'Review that leaves a trail',
-    text: 'Every request moves through submitted → under review → approved, rejected, expired or cancelled, with a visible timeline for residents.',
-  },
-  {
-    icon: FileCheck2,
-    title: 'Versioned allotment letters',
-    text: 'Approval triggers a branded PDF letter with a unique document reference. Reassignments reissue a new version and retire the old one.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Four roles, strict boundaries',
-    text: 'Developer, Admin, Editor and Customer permissions are enforced by custom claims, Security Rules and server-side RBAC — never by the browser.',
-  },
-  {
-    icon: Layers,
-    title: 'Inventory that scales',
-    text: 'Create bays one at a time or import a whole basement from CSV/XLSX, upload your layout reference image and override any slot status.',
-  },
-  {
-    icon: BarChart3,
-    title: 'CRM, reports & audit logs',
-    text: 'Search residents, review allocations, export occupancy reports and inspect a tamper-resistant log of every sensitive action.',
-  },
-];
-
-const ROLE_CARDS = [
-  {
-    role: 'viewer' as const,
-    icon: CarFront,
-    points: ['See live availability in your own block', 'Hold one bay at a time and submit requests', 'Download your own allotment letters & documents'],
-  },
-  {
-    role: 'editor' as const,
-    icon: ClipboardCheck,
-    points: ['Pick up and annotate booking requests', 'Maintain parking inventory within limits', 'Search customer records and view reports'],
-  },
-  {
-    role: 'admin' as const,
-    icon: Building2,
-    points: ['Approve, reject, reassign or revoke allocations', 'Manage projects, blocks, basements and slots', 'Generate letters, run expiry sweeps, message CRM'],
-  },
-  {
-    role: 'developer' as const,
-    icon: UserCog,
-    points: ['Everything an Admin can do, plus:', 'Assign roles & configure Editor permissions', 'Tune booking rules, manage settings, full audit access'],
-  },
+const BENEFITS = [
+  { icon: Clock, title: 'Check availability anytime', text: 'See which parking bays are open before you leave home - no phone calls or office visits.' },
+  { icon: MousePointerClick, title: 'Choose from eligible spaces', text: 'Only bays in your registered block are shown, so every option is relevant to you.' },
+  { icon: FileCheck2, title: 'No unnecessary paperwork', text: 'Your request, approval and allotment letter are handled digitally from start to finish.' },
+  { icon: ClipboardCheck, title: 'Transparent tracking', text: 'Follow your request from submission to approval with a clear, visible status.' },
+  { icon: BellRing, title: 'Updates that reach you', text: 'Get notified when your request is reviewed, approved, rejected or when a hold expires.' },
+  { icon: FileText, title: 'Digital allotment letters', text: 'Download your allotment letter whenever you need it - no printed copies to chase.' },
+  { icon: CarFront, title: 'Your parking, always accessible', text: 'View your allocation details and documents from any device, whenever you need them.' },
 ];
 
 const FAQS = [
   {
-    q: 'What is BMP?',
-    a: 'BMP — Block My Parking is Ratna Corp.’s residential parking management platform. Residents of Ratna Corp. projects use it to view eligible parking, request a bay and track their allocation. Authorized company staff use it to maintain inventory, review requests and issue digital allotment letters.',
+    q: 'How do I register?',
+    a: 'Create your resident profile with your project, block and flat number. Your account starts with customer access, and the Ratna Corp. parking office can help you with any details that need correction.',
   },
   {
-    q: 'How does the temporary hold on a parking space work?',
-    a: 'When you select an available bay it is locked for you using an atomic database transaction, so nobody else can take it while you complete the request. The default hold window is 15 minutes and is configurable by the platform administrator. If you do not submit before it expires, the bay returns to the available pool and you are notified.',
+    q: 'How do I find an available parking space?',
+    a: 'After signing in, open “Find parking”. The live layout shows every bay in your block with a colour for its status - green bays are available and ready for a request.',
   },
   {
-    q: 'What happens after I submit a parking request?',
-    a: 'The bay moves to “Pending approval” and your request enters the review queue. The Ratna Corp. parking office can mark it under review, add internal notes, approve it (allotting the bay and generating your PDF letter), reject it with a reason, or reassign a different bay. Every step appears in your notifications.',
+    q: 'Can I temporarily hold a parking bay?',
+    a: 'Yes. When you choose an available bay it is held for you for a short window (15 minutes by default) while you complete your request. If you do not submit in time, the hold is released and you are notified.',
   },
   {
-    q: 'Who can see my personal details and documents?',
-    a: 'Only you and authorized Ratna Corp. staff can read your profile, requests and documents. Documents live in private storage and are never served directly from the browser — every download is authorized by the backend. Staff capabilities are separated by role, and every sensitive action is written to an audit log.',
+    q: 'What happens after submitting my request?',
+    a: 'Your request enters the review queue and the bay is marked as pending approval. The parking office reviews it and either approves it, rejects it with a reason, or suggests another bay.',
   },
   {
-    q: 'How is existing parking inventory managed?',
-    a: 'Ratna Corp. staff create the project, block and basement records, then add parking bays individually or import them in bulk from Excel or CSV with parking number, type, zone, grid position and dimensions. A ready-to-use template is available inside the import wizard.',
+    q: 'How will I know if my request is approved?',
+    a: 'You receive an in-app notification (and an email when enabled) as soon as a decision is made. Your booking page also shows the latest status and timeline.',
   },
   {
-    q: 'Which services power BMP?',
-    a: 'BMP uses Firebase Authentication and Cloud Firestore for identity and data, private file storage for documents, and server-side functions for trusted operations. Security rules and server-side role checks protect every record, and the client never writes business data directly.',
+    q: 'Where can I download my allotment letter?',
+    a: 'After approval, your allotment letter appears in “My documents” in your resident portal. Open it and choose Download - it is your own private copy.',
+  },
+  {
+    q: 'Who can help if I face an issue?',
+    a: 'Contact the Ratna Corp. resident support team at crmsupport@ratnacorp.com or +91 90169 61474, or use the support form on this page.',
   },
 ];
+
+const STATUS_HELP: Record<SlotStatus, string> = {
+  available: 'Open and ready - choose this bay to start your request.',
+  locked: 'Someone is completing a request right now. It frees up automatically if they do not finish.',
+  pending: 'A request for this bay is waiting for approval.',
+  approved: 'Approved - the allotment letter is being prepared.',
+  allocated: 'This bay has been allotted to a resident.',
+  occupied: 'The allotted vehicle is already parked here.',
+  reserved: 'Kept by Ratna Corp. for visitors, emergencies or staff.',
+  unavailable: 'Not open for parking right now - maintenance or blocked.',
+};
 
 function MiniHeroBoard() {
   return (
     <div className="relative mx-auto w-full max-w-[540px]">
-      <div className="absolute -inset-8 -z-10 rounded-[42px] bg-gradient-to-br from-brand-100 via-sun-50 to-leaf-50 blur-2xl" aria-hidden />
+      <div className="absolute -inset-8 -z-10 rounded-[42px] bg-gradient-to-br from-brand-100 via-navy-50 to-brand-50 blur-2xl" aria-hidden />
       <div className="rounded-[26px] border border-ink/10 bg-white p-4 shadow-ink sm:p-5">
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -233,10 +195,9 @@ function MiniHeroBoard() {
         </div>
       </div>
 
-      {/* Floating hold card */}
       <div className="absolute -right-3 -top-6 hidden w-[218px] animate-float rounded-2xl border border-ink/10 bg-ink p-3.5 text-white shadow-ink sm:block motion-reduce:animate-none">
         <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-sun-200">
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-200">
             <Timer className="h-3.5 w-3.5" /> Hold active
           </span>
           <span className="font-mono text-[12px] font-bold text-white">08:42</span>
@@ -244,11 +205,10 @@ function MiniHeroBoard() {
         <p className="mt-2 text-[13px] font-semibold">Slot A-104 is yours</p>
         <p className="mt-0.5 text-[11px] leading-relaxed text-white/55">Complete the request before the hold expires.</p>
         <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/15">
-          <div className="h-full w-[58%] rounded-full bg-sun-400" />
+          <div className="h-full w-[58%] rounded-full bg-brand-400" />
         </div>
       </div>
 
-      {/* Floating letter card */}
       <div className="absolute -bottom-7 -left-3 hidden w-[236px] animate-float rounded-2xl border border-ink/10 bg-white p-3.5 shadow-pop [animation-delay:1.2s] sm:block motion-reduce:animate-none">
         <div className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -315,10 +275,10 @@ export default function LandingPage() {
 
   const navLinks = [
     { href: '#how-it-works', label: 'How it works' },
-    { href: '#features', label: 'Features' },
-    { href: '#roles', label: 'Roles' },
+    { href: '#availability', label: 'Parking availability' },
+    { href: '#why-bmp', label: 'Why BMP' },
     { href: '#faq', label: 'FAQ' },
-    { href: '#contact', label: 'Contact' },
+    { href: '#contact', label: 'Support' },
   ];
 
   return (
@@ -386,9 +346,9 @@ export default function LandingPage() {
               ) : (
                 <>
                   <Button variant="outline" onClick={() => navigate('/login')}>
-                    Sign in
+                    Resident Sign In
                   </Button>
-                  <Button onClick={() => navigate('/invite')}>Activate account</Button>
+                  <Button onClick={() => navigate('/invite')}>Activate your account</Button>
                 </>
               )}
             </div>
@@ -401,18 +361,20 @@ export default function LandingPage() {
         <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden>
           <div className="grid-paper absolute inset-0 opacity-70 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
           <div className="absolute -right-40 -top-32 h-[480px] w-[480px] rounded-full bg-brand-200/40 blur-3xl" />
-          <div className="absolute -left-32 top-64 h-[360px] w-[360px] rounded-full bg-sun-100/70 blur-3xl" />
+          <div className="absolute -left-32 top-64 h-[360px] w-[360px] rounded-full bg-navy-100/70 blur-3xl" />
         </div>
 
         <div className="mx-auto grid max-w-[1200px] items-center gap-14 px-5 pb-24 pt-12 lg:grid-cols-[1.04fr_0.96fr] lg:gap-10 lg:pb-32 lg:pt-20">
           <div className="animate-fade-up">
             <span className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/80 py-1.5 pl-2.5 pr-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-500 shadow-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-brand-500" />
-              Ratna Corp. · Residential parking platform
+              Ratna Corp. · Resident parking portal
             </span>
 
             <h1 className="mt-5 font-display text-[42px] font-extrabold leading-[1.03] tracking-[-0.035em] text-ink sm:text-[58px] lg:text-[62px]">
-              Parking Management.
+              Your Parking.
+              <br />
+              Your Choice.
               <br />
               <span className="relative inline-block text-brand-600">
                 Simplified.
@@ -428,8 +390,8 @@ export default function LandingPage() {
             </h1>
 
             <p className="mt-7 max-w-xl text-[16px] leading-relaxed text-ink-500 sm:text-[17px]">
-              A smarter way to manage residential parking across Ratna Corp. projects. Explore available spaces, request
-              your preferred eligible bay and track your parking allocation through one secure digital platform.
+              Explore available parking spaces, request your preferred eligible bay and receive your digital allotment
+              letter - all in one simple resident portal.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -448,7 +410,7 @@ export default function LandingPage() {
             </div>
 
             <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-medium text-ink-400">
-              {['2-minute registration', 'No paperwork', 'Instant PDF allotment letter'].map((item) => (
+              {['2-minute registration', 'No paperwork', 'Digital allotment letter'].map((item) => (
                 <span key={item} className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-leaf-600" aria-hidden />
                   {item}
@@ -463,46 +425,24 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Stats band ───────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-[1200px] px-5">
-        <div className="relative overflow-hidden rounded-[28px] bg-ink px-6 py-8 text-white shadow-ink sm:px-10 sm:py-10">
-          <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-brand-600/30 blur-3xl" aria-hidden />
-          <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-leaf-500/15 blur-3xl" aria-hidden />
-          <div className="relative grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { value: '7', label: 'live parking states', sub: 'From available to occupied — always in sync.' },
-              { value: '4', label: 'role-based workspaces', sub: 'Customer, Editor, Admin and Developer.' },
-              { value: '0', label: 'direct client writes', sub: 'Every change is validated server-side.' },
-              { value: 'PDF', label: 'versioned allotment letters', sub: 'Generated on approval, stored privately.' },
-            ].map((stat) => (
-              <div key={stat.label} className="border-l border-white/10 pl-5 first:border-l-0 first:pl-0 sm:first:border-l sm:first:pl-5 lg:first:border-l-0 lg:first:pl-0">
-                <p className="font-display text-[38px] font-extrabold leading-none tracking-tight text-white sm:text-[42px]">
-                  {stat.value}
-                </p>
-                <p className="mt-2 text-sm font-semibold text-white">{stat.label}</p>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-white/50">{stat.sub}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ── How it works ─────────────────────────────────────────────────── */}
       <section id="how-it-works" className="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-20 sm:py-28">
         <div className="mx-auto max-w-2xl text-center">
           <p className="eyebrow">How it works</p>
           <h2 className="mt-3 font-display text-[32px] font-extrabold leading-tight tracking-tight text-ink sm:text-[42px]">
-            From resident profile to allotment letter in four steps.
+            From your flat details to your allotment letter.
           </h2>
           <p className="mt-4 text-[15.5px] leading-relaxed text-ink-400">
-            Residents and authorized Ratna Corp. staff use one platform: residents choose an eligible bay, while the
-            parking office reviews and allots it with a complete digital record.
+            Four simple steps - whether you are requesting your first bay or adding another space for your home.
           </p>
         </div>
 
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((step, index) => (
-            <div key={step.title} className="group relative rounded-2xl border border-ink/8 bg-white p-6 shadow-card transition hover:-translate-y-1 hover:shadow-pop">
+            <div
+              key={step.title}
+              className="group relative rounded-2xl border border-ink/8 bg-white p-6 shadow-card transition hover:-translate-y-1 hover:shadow-pop"
+            >
               <div className="flex items-center justify-between">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-paper text-ink transition group-hover:bg-ink group-hover:text-white">
                   <step.icon className="h-5 w-5" aria-hidden />
@@ -521,182 +461,34 @@ export default function LandingPage() {
               <Clock className="h-5 w-5" aria-hidden />
             </span>
             <p className="text-sm leading-relaxed text-ink-600">
-              <span className="font-semibold text-ink">One active request at a time.</span> A resident can hold one parking
-              space at a time by default — so one household can’t camp on multiple bays while deciding.
+              <span className="font-semibold text-ink">Your hold is temporary.</span> A bay stays yours only while you
+              complete the request - after that it returns to the available pool for your neighbours.
             </p>
           </div>
           <Link
-            to={signedIn ? homePath : '/invite'}
+            to={signedIn ? homePath : '/login'}
             className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-brand-700 underline-offset-4 hover:underline"
           >
-            {signedIn ? 'Open your portal' : 'Activate your account'} <ArrowUpRight className="h-4 w-4" />
+            {signedIn ? 'Open your portal' : 'Sign in to get started'} <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
 
-      {/* ── Features bento ───────────────────────────────────────────────── */}
-      <section id="features" className="scroll-mt-24 border-y border-ink/8 bg-cream py-20 sm:py-28">
-        <div className="mx-auto max-w-[1200px] px-5">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div className="max-w-2xl">
-              <p className="eyebrow">Built for residential parking</p>
-              <h2 className="mt-3 font-display text-[32px] font-extrabold leading-tight tracking-tight text-ink sm:text-[42px]">
-                One calm system for residents and Ratna Corp. staff.
-              </h2>
-            </div>
-            <p className="max-w-md text-[15px] leading-relaxed text-ink-400">
-              Built on Firebase Authentication, Cloud Firestore, Cloud Storage and Cloud Functions — with security rules
-              that keep every write on the server.
-            </p>
-          </div>
-
-          <div className="mt-12 grid gap-4 lg:grid-cols-3">
-            {/* Highlight card */}
-            <div className="relative overflow-hidden rounded-3xl bg-ink p-7 text-white shadow-ink lg:col-span-2 lg:p-9">
-              <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-brand-600/30 blur-3xl" aria-hidden />
-              <div className="relative flex h-full flex-col justify-between gap-8">
-                <div className="max-w-lg">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.13em] text-white/70">
-                    <Sparkles className="h-3.5 w-3.5 text-brand-300" /> Live availability board
-                  </span>
-                  <h3 className="mt-5 font-display text-[26px] font-extrabold leading-tight tracking-tight text-white sm:text-[32px]">
-                    A parking layout your residents can actually read.
-                  </h3>
-                  <p className="mt-3 text-[14.5px] leading-relaxed text-white/60">
-                    Bays are arranged by zone, row and column so the digital layout mirrors your basement. Every status
-                    change — a neighbour’s hold, a pending request, an allotment — appears live, without refreshing the page.
-                  </p>
-                </div>
-                <div className="grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-3 sm:grid-cols-4">
-                  {(['available', 'locked', 'pending', 'allocated'] as const).map((status) => (
-                    <div key={status} className="rounded-xl bg-white/[0.06] p-3">
-                      <span className={cn('inline-block h-2 w-2 rounded-[3px]', SLOT_STATUS_META[status].swatch)} />
-                      <p className="mt-2 text-[12px] font-semibold text-white">{SLOT_STATUS_META[status].short}</p>
-                      <p className="mt-0.5 text-[11px] text-white/45">
-                        {status === 'available'
-                          ? 'Ready to request'
-                          : status === 'locked'
-                            ? 'Short atomic hold'
-                            : status === 'pending'
-                              ? 'Awaiting decision'
-                              : 'Allotted to a resident'}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Bell card */}
-            <div className="flex flex-col justify-between rounded-3xl border border-ink/8 bg-white p-7 shadow-card">
-              <div>
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-sun-50 text-sun-700">
-                  <BellRing className="h-5 w-5" aria-hidden />
-                </span>
-                <h3 className="mt-5 text-[17px] font-bold text-ink">Notifications that keep everyone in the loop</h3>
-                <p className="mt-2 text-[13.5px] leading-relaxed text-ink-400">
-                  Submission, review, approval, rejection, hold expiry and letter readiness all raise in-app notifications
-                  and can be emailed through a configurable provider.
-                </p>
-              </div>
-              <div className="mt-6 space-y-2">
-                {[
-                  { label: 'Booking approved — parking A-104 allotted', tone: 'bg-leaf-50 text-leaf-700' },
-                  { label: 'Your allotment letter is ready', tone: 'bg-brand-50 text-brand-700' },
-                  { label: 'Hold on A-103 expires in 05:00', tone: 'bg-sun-50 text-sun-700' },
-                ].map((n) => (
-                  <div key={n.label} className="flex items-center gap-2.5 rounded-xl border border-ink/8 bg-paper/60 px-3 py-2.5">
-                    <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-lg', n.tone)}>
-                      <BellRing className="h-3.5 w-3.5" />
-                    </span>
-                    <span className="truncate text-[12.5px] font-medium text-ink-600">{n.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {FEATURES.map((feature) => (
-              <div key={feature.title} className="rounded-3xl border border-ink/8 bg-white p-6 shadow-card transition hover:-translate-y-0.5 hover:shadow-pop">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-paper text-ink">
-                  <feature.icon className="h-4.5 w-4.5" aria-hidden />
-                </span>
-                <h3 className="mt-4 text-[15.5px] font-bold text-ink">{feature.title}</h3>
-                <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-400">{feature.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Roles ────────────────────────────────────────────────────────── */}
-      <section id="roles" className="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-20 sm:py-28">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="eyebrow">Role-based access</p>
-          <h2 className="mt-3 font-display text-[32px] font-extrabold leading-tight tracking-tight text-ink sm:text-[42px]">
-            Four roles. Clear boundaries. No grey areas.
-          </h2>
-          <p className="mt-4 text-[15.5px] leading-relaxed text-ink-400">
-            Four roles keep access controlled across Ratna Corp.’s platform. Permissions are stored as custom claims and
-            enforced again on the server: a customer only sees their own records, an Editor cannot approve allotments, and
-            only a Developer can provision privileged accounts.
-          </p>
-        </div>
-
-        <div className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {ROLE_CARDS.map((card, index) => {
-            const meta = ROLE_META[card.role];
-            const dark = index === 3;
-            return (
-              <div
-                key={card.role}
-                className={cn(
-                  'flex flex-col rounded-3xl border p-6 shadow-card transition hover:-translate-y-1',
-                  dark ? 'border-ink bg-ink text-white shadow-ink' : 'border-ink/8 bg-white',
-                )}
-              >
-                <div className="flex items-center justify-between">
-                  <span
-                    className={cn(
-                      'flex h-11 w-11 items-center justify-center rounded-xl',
-                      dark ? 'bg-white/10 text-brand-300' : 'bg-paper text-ink',
-                    )}
-                  >
-                    <card.icon className="h-5 w-5" aria-hidden />
-                  </span>
-                  <span className={cn('rounded-full border px-2.5 py-1 text-[11px] font-semibold', meta.chip)}>{meta.title}</span>
-                </div>
-                <h3 className={cn('mt-5 text-[18px] font-bold', dark ? 'text-white' : 'text-ink')}>{meta.label}</h3>
-                <p className={cn('mt-1.5 text-[13px] leading-relaxed', dark ? 'text-white/55' : 'text-ink-400')}>{meta.blurb}</p>
-                <ul className="mt-5 space-y-2.5">
-                  {card.points.map((point) => (
-                    <li key={point} className={cn('flex items-start gap-2 text-[13px] leading-snug', dark ? 'text-white/80' : 'text-ink-600')}>
-                      <Check className={cn('mt-0.5 h-3.5 w-3.5 shrink-0', dark ? 'text-leaf-400' : 'text-leaf-600')} aria-hidden />
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ── Status legend ────────────────────────────────────────────────── */}
-      <section className="border-y border-ink/8 bg-cream py-20 sm:py-24">
+      {/* ── Live parking availability ────────────────────────────────────── */}
+      <section id="availability" className="scroll-mt-24 border-y border-ink/8 bg-cream py-20 sm:py-24">
         <div className="mx-auto grid max-w-[1200px] gap-10 px-5 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
           <div>
-            <p className="eyebrow">The status colour language</p>
+            <p className="eyebrow">Live parking availability</p>
             <h2 className="mt-3 font-display text-[32px] font-extrabold leading-tight tracking-tight text-ink sm:text-[40px]">
-              Every colour means one thing.
+              Every colour tells you something.
             </h2>
             <p className="mt-4 text-[15px] leading-relaxed text-ink-400">
-              Residents and staff see the same truthful picture of every bay. Colours update in real time from the database
-              — green to request, yellow while someone is deciding, blue while a request awaits approval, red once allotted
-              or blocked and grey when Ratna Corp. has reserved the bay.
+              The parking layout updates in real time, so you always see the truth about each bay before you make a
+              choice. Here is what the colours mean.
             </p>
             <div className="mt-6 inline-flex items-center gap-2.5 rounded-xl border border-ink/10 bg-white px-4 py-3 text-[13px] font-medium text-ink-500 shadow-sm">
-              <History className="h-4 w-4 text-brand-600" aria-hidden />
-              Holds expire on their own — the sweeper releases stale locks and requests every few minutes.
+              <Clock className="h-4 w-4 text-brand-600" aria-hidden />
+              Holds expire on their own - stale holds are released automatically.
             </div>
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2">
@@ -709,11 +501,110 @@ export default function LandingPage() {
                   </span>
                   <div>
                     <p className="text-[13.5px] font-bold text-ink">{meta.label}</p>
-                    <p className="mt-0.5 text-[12px] leading-relaxed text-ink-400">{meta.description}</p>
+                    <p className="mt-0.5 text-[12px] leading-relaxed text-ink-400">{STATUS_HELP[status]}</p>
                   </div>
                 </div>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Why use BMP ──────────────────────────────────────────────────── */}
+      <section id="why-bmp" className="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-20 sm:py-28">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="eyebrow">Why use BMP</p>
+          <h2 className="mt-3 font-display text-[32px] font-extrabold leading-tight tracking-tight text-ink sm:text-[42px]">
+            Parking that works around your day.
+          </h2>
+          <p className="mt-4 text-[15.5px] leading-relaxed text-ink-400">
+            A simpler, more transparent way to handle residential parking for you and your neighbours.
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {BENEFITS.map((benefit) => (
+            <div
+              key={benefit.title}
+              className="rounded-3xl border border-ink/8 bg-white p-6 shadow-card transition hover:-translate-y-0.5 hover:shadow-pop"
+            >
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+                <benefit.icon className="h-4.5 w-4.5" aria-hidden />
+              </span>
+              <h3 className="mt-4 text-[15.5px] font-bold text-ink">{benefit.title}</h3>
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-400">{benefit.text}</p>
+            </div>
+          ))}
+          <div className="flex flex-col justify-between rounded-3xl bg-ink p-6 text-white shadow-ink">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.13em] text-white/70">
+                Resident first
+              </span>
+              <h3 className="mt-4 font-display text-[21px] font-extrabold leading-tight text-white">
+                Ready to find your parking?
+              </h3>
+              <p className="mt-2 text-[13px] leading-relaxed text-white/60">
+                Sign in to see your block's live layout, or activate the account your society invited you to.
+              </p>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Button size="sm" onClick={() => navigate('/login')}>
+                Resident Sign In
+              </Button>
+              <Button size="sm" variant="outline" className="border-white/25 text-white hover:bg-white/10" onClick={() => navigate('/invite')}>
+                Activate account
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Your parking, made simple ────────────────────────────────────── */}
+      <section className="border-y border-ink/8 bg-cream py-20 sm:py-24">
+        <div className="mx-auto max-w-[1200px] px-5">
+          <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+            <div>
+              <p className="eyebrow">Your parking, made simple</p>
+              <h2 className="mt-3 font-display text-[32px] font-extrabold leading-tight tracking-tight text-ink sm:text-[40px]">
+                One place for your requests, allocation and documents.
+              </h2>
+              <p className="mt-4 text-[15px] leading-relaxed text-ink-400">
+                No more visiting the office to ask about your parking. Sign in to see where things stand and keep
+                everything you need in your own account.
+              </p>
+              <Button className="mt-6" onClick={() => navigate('/login')} rightIcon={<ArrowRight className="h-4 w-4" />}>
+                Go to my parking
+              </Button>
+            </div>
+            <div className="space-y-3">
+              {[
+                {
+                  icon: ClipboardList,
+                  title: 'Track your request',
+                  text: 'See the current status and the full timeline of your request - submitted, under review, approved or rejected.',
+                },
+                {
+                  icon: CarFront,
+                  title: 'View your allocation',
+                  text: 'Your bay number, basement, booking reference and allocation details stay available whenever you need them.',
+                },
+                {
+                  icon: FileText,
+                  title: 'Keep your documents',
+                  text: 'Allotment letters and other shared documents live in your private document vault, ready to download.',
+                },
+              ].map((item) => (
+                <div key={item.title} className="flex items-start gap-3.5 rounded-2xl border border-ink/8 bg-white p-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+                    <item.icon className="h-5 w-5" aria-hidden />
+                  </span>
+                  <div>
+                    <p className="text-[14px] font-bold text-ink">{item.title}</p>
+                    <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-400">{item.text}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -724,10 +615,11 @@ export default function LandingPage() {
           <div>
             <p className="eyebrow">Questions, answered</p>
             <h2 className="mt-3 font-display text-[32px] font-extrabold leading-tight tracking-tight text-ink sm:text-[40px]">
-              Everything you might ask before trying BMP.
+              Everything you might ask before getting started.
             </h2>
             <p className="mt-4 text-[15px] leading-relaxed text-ink-400">
-              Still curious about something? Send us a note below and a member of the BMP team will get back to you.
+              Still curious about something? Send a note below and the Ratna Corp. resident support team will get back to
+              you.
             </p>
             <a href="#contact" className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-brand-700 underline-offset-4 hover:underline">
               Ask a question <ArrowRight className="h-4 w-4" />
@@ -737,7 +629,10 @@ export default function LandingPage() {
             {FAQS.map((faq, index) => {
               const open = openFaq === index;
               return (
-                <div key={faq.q} className={cn('overflow-hidden rounded-2xl border bg-white transition', open ? 'border-ink/15 shadow-card' : 'border-ink/8')}>
+                <div
+                  key={faq.q}
+                  className={cn('overflow-hidden rounded-2xl border bg-white transition', open ? 'border-ink/15 shadow-card' : 'border-ink/8')}
+                >
                   <button
                     type="button"
                     onClick={() => setOpenFaq(open ? null : index)}
@@ -757,23 +652,23 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Contact ──────────────────────────────────────────────────────── */}
+      {/* ── Contact support ──────────────────────────────────────────────── */}
       <section id="contact" className="scroll-mt-24 border-t border-ink/8 bg-cream py-20 sm:py-24">
         <div className="mx-auto grid max-w-[1200px] gap-10 px-5 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
-            <p className="eyebrow">Support</p>
+            <p className="eyebrow">Contact support</p>
             <h2 className="mt-3 font-display text-[32px] font-extrabold leading-tight tracking-tight text-ink sm:text-[40px]">
               Need Assistance with Your Parking?
             </h2>
             <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-ink-400">
               Have a question about your parking request, account, allotment or residential project? Contact the Ratna
-              Corp. support team for assistance.
+              Corp. resident support team for assistance.
             </p>
             <div className="mt-8 space-y-3">
               {[
                 { icon: Mail, title: 'Email', value: 'crmsupport@ratnacorp.com', href: 'mailto:crmsupport@ratnacorp.com' },
                 { icon: Phone, title: 'Phone', value: '+91 90169 61474', href: 'tel:+919016961474' },
-                { icon: MapPin, title: 'Coverage', value: 'Ratna Corp. residential projects', href: null },
+                { icon: MapPin, title: 'For residents of', value: 'Ratna Corp. residential projects', href: null },
               ].map((item) => {
                 const content = (
                   <>
@@ -819,7 +714,7 @@ export default function LandingPage() {
             {sent ? (
               <div className="mb-5">
                 <Alert tone="success" title="Message received">
-                  Thanks for reaching out — your support request is with the Ratna Corp. team and we’ll respond as soon as we can.
+                  Thanks for reaching out - your support request is with the Ratna Corp. team and we’ll respond as soon as we can.
                 </Alert>
               </div>
             ) : null}
@@ -899,40 +794,24 @@ export default function LandingPage() {
       {/* ── Footer ───────────────────────────────────────────────────────── */}
       <footer className="bg-ink text-white">
         <div className="mx-auto max-w-[1200px] px-5 py-14">
-          <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.45fr_0.65fr_0.8fr_0.9fr]">
+          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_0.8fr_0.8fr_1fr]">
             <div>
-              <div className="flex flex-wrap items-center gap-4">
-                <Brand light />
-                <span className="hidden h-8 w-px bg-white/15 sm:block" />
-                <RatnaCorpLockup light />
-              </div>
-              <p className="mt-4 max-w-sm text-[13.5px] leading-relaxed text-white/50">
+              <Brand light />
+              <p className="mt-4 max-w-xs text-[13.5px] leading-relaxed text-white/50">
                 A secure digital parking management platform for Ratna Corp. residential projects.
               </p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                {[
-                  { icon: ShieldCheck, label: 'Secure access' },
-                  { icon: UserCog, label: 'Role-based permissions' },
-                  { icon: FileText, label: 'Digital allotment records' },
-                ].map((item) => (
-                  <span
-                    key={item.label}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-white/60"
-                  >
-                    <item.icon className="h-3 w-3 text-brand-300" aria-hidden /> {item.label}
-                  </span>
-                ))}
+              <div className="mt-5">
+                <RatnaCorpLockup light />
               </div>
               <SocialLinks light className="mt-5" />
             </div>
 
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/35">Platform</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/35">Explore</p>
               <ul className="mt-3.5 space-y-2.5 text-[13.5px] text-white/65">
                 <li><a href="#how-it-works" className="transition hover:text-white">How it works</a></li>
-                <li><a href="#features" className="transition hover:text-white">Features</a></li>
-                <li><a href="#roles" className="transition hover:text-white">Roles</a></li>
-                <li><a href="#faq" className="transition hover:text-white">FAQ</a></li>
+                <li><a href="#why-bmp" className="transition hover:text-white">Features</a></li>
+                <li><a href="#faq" className="transition hover:text-white">FAQs</a></li>
               </ul>
             </div>
 
@@ -941,16 +820,12 @@ export default function LandingPage() {
               <ul className="mt-3.5 space-y-2.5 text-[13.5px] text-white/65">
                 <li><Link to="/login" className="transition hover:text-white">Sign In</Link></li>
                 <li><Link to="/invite" className="transition hover:text-white">Activate Account</Link></li>
-                <li><Link to="/forgot-password" className="transition hover:text-white">Forgot Password</Link></li>
               </ul>
             </div>
 
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/35">Support</p>
               <ul className="mt-3.5 space-y-2.5 text-[13.5px] text-white/65">
-                <li>
-                  <a href="#contact" className="transition hover:text-white">Contact Support</a>
-                </li>
                 <li>
                   <a href="mailto:crmsupport@ratnacorp.com" className="flex items-center gap-2 transition hover:text-white">
                     <Mail className="h-3.5 w-3.5 text-white/35" /> crmsupport@ratnacorp.com

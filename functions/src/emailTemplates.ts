@@ -242,3 +242,19 @@ export function senderLine(): string {
   const from = defaultFrom();
   return `${from.name} <${from.email}>`;
 }
+
+/** Plain diagnostic email used by the temporary "Send test email" action. */
+export function testEmail(params: { to: string; sentAt: string; region: string }): EmailContent {
+  const shell = brandShell({
+    preheader: 'BMP SMTP delivery test.',
+    heading: 'BMP email delivery test',
+    intro: 'This is a test message sent from the BMP backend using the configured mail service. No action is required.',
+    rows: [
+      { label: 'Recipient', value: params.to },
+      { label: 'Sent at', value: params.sentAt },
+      { label: 'Backend region', value: params.region },
+    ],
+    note: 'If you received this message, outbound email delivery from BMP is working.',
+  });
+  return { subject: 'BMP test email - delivery check', html: shell.html, text: shell.text };
+}

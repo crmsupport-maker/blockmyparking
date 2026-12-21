@@ -55,7 +55,7 @@ export {
 
 // ── Settings, contact & maintenance ─────────────────────────────────────────
 export { saveSystemSettings } from './settingsFns';
-export { submitContactMessage, updateContactMessage } from './misc';
+export { submitContactMessage, updateContactMessage, sendTestEmail } from './misc';
 export { expireStaleHolds, runExpirySweep } from './triggers';
 
 // ── Permission Management Centre ────────────────────────────────────────────
