@@ -351,7 +351,7 @@ export const deleteCatalogNode = defineCallable<{ type: CatalogType; id: string 
       }
       const basement = record as BasementDoc;
       if (basement.layoutReference?.path) {
-        await deleteFile(basement.layoutReference.path).catch(() => undefined);
+        await deleteFile(basement.layoutReference.path, basement.layoutReference.storageProvider).catch(() => undefined);
       }
     }
 

@@ -159,3 +159,34 @@ vercel env add CRON_SECRET production                              # random stri
 
 `VITE_USE_EMULATORS` must be `false` in production. The frontend then posts callables to
 `/api/callables` on the same origin.
+
+---
+
+## 6. Cloudflare R2 (server only)
+
+Set these in the **Vercel** project (Production/Preview) or in `functions/.env.local` for local work.
+Never prefix them with `VITE_`.
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `FILE_STORAGE` | Yes for R2 | `r2` selects Cloudflare R2 (`firebase` / `firestore` keep the old backends). |
+| `R2_ACCOUNT_ID` | Yes* | Cloudflare account ID (Dashboard → Account Home → Account ID). |
+| `R2_ACCESS_KEY_ID` | Yes | R2 API token access key. |
+| `R2_SECRET_ACCESS_KEY` | Yes | R2 API token secret (set as a Vercel Secret). |
+| `R2_BUCKET_NAME` | Yes | Private BMP bucket name. |
+| `R2_ENDPOINT` | Optional | Defaults to `https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com`. |
+| `R2_PUBLIC_BASE_URL` | Optional | Only for genuinely public assets (e.g. a custom CDN domain). Never used for private documents. |
+
+*`R2_ENDPOINT` can replace `R2_ACCOUNT_ID` when you prefer to set the full endpoint.
+
+```bash
+vercel env add FILE_STORAGE production            # r2
+vercel env add R2_ACCOUNT_ID production
+vercel env add R2_ACCESS_KEY_ID production
+vercel env add R2_SECRET_ACCESS_KEY production --type secret
+vercel env add R2_BUCKET_NAME production
+vercel env add R2_ENDPOINT production             # optional
+vercel --prod --yes
+```
+
+See [R2_STORAGE.md](R2_STORAGE.md) for the Cloudflare bucket, API token and CORS setup.

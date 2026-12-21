@@ -12,7 +12,8 @@ import {
 } from './config';
 import { db, Timestamp } from './firebase';
 import { RATNA_LOGO_BASE64 } from './brandLogo';
-import { downloadFile, saveFile } from './blobStore';
+import { downloadFile, fileMetadata, fileStorageMode, presignDownload, presignUpload, saveFile, storageProviderForMode } from './blobStore';
+import { assertSafeObjectKey } from './r2Storage';
 import { defineCallable } from './https';
 import { getActor, requestContext, requirePermission, type Actor } from './guards';
 import { buildAuditEntry, newAuditRef } from './audit';
@@ -483,6 +484,8 @@ export async function generateLetterForBooking(
     mimeType: 'application/pdf',
     size: pdfBuffer.length,
     storagePath,
+    storageProvider: storageProviderForMode(),
+    uploadStatus: 'completed',
     generatedAt: now,
     generatedBy: actor === 'system' ? 'system' : actor.uid,
     generatedByName: actor === 'system' ? 'BMP Automation' : actor.name,
@@ -620,7 +623,7 @@ export const generateAllotmentLetter = defineCallable<
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// getDocumentDownload — the ONLY way documents leave Storage
+// getDocumentDownload — the ONLY way documents leave private storage
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface DocumentDownload {
@@ -632,27 +635,35 @@ export interface DocumentDownload {
   base64: string;
 }
 
+/**
+ * Loads a document and enforces the same ownership rules for every download
+ * path: Viewers only their own active documents, staff any document.
+ */
+async function loadAuthorizedDocument(actor: Actor, documentId: string): Promise<DocumentDoc> {
+  const snap = await db.collection('documents').doc(documentId).get();
+  if (!snap.exists) throw notFound('Document not found.');
+  const document = snap.data() as DocumentDoc;
+  if (actor.role === 'viewer') {
+    if (document.userId !== actor.uid) throw notFound('Document not found.');
+    if (document.status !== 'active') {
+      throw failedPrecondition(
+        'This document has been revoked or replaced and is no longer available for download. Please contact the society office for assistance.',
+      );
+    }
+  }
+  return document;
+}
+
 export const getDocumentDownload = defineCallable<{ documentId: string }, DocumentDownload>(
   { region: REGION, timeoutSeconds: 60 },
   async (request) => {
     const actor = await getActor(request);
     const payload = asRecord(request.data);
     const documentId = requireId(payload.documentId, 'Document id');
-    const snap = await db.collection('documents').doc(documentId).get();
-    if (!snap.exists) throw notFound('Document not found.');
-    const document = snap.data() as DocumentDoc;
-
-    if (actor.role === 'viewer') {
-      if (document.userId !== actor.uid) throw notFound('Document not found.');
-      if (document.status !== 'active') {
-        throw failedPrecondition(
-          'This document has been revoked or replaced and is no longer available for download. Please contact the society office for assistance.',
-        );
-      }
-    }
+    const document = await loadAuthorizedDocument(actor, documentId);
 
     try {
-      const buffer = await downloadFile(document.storagePath);
+      const buffer = await downloadFile(document.storagePath, document.storageProvider);
       return {
         documentId,
         docRef: document.docRef,
@@ -667,6 +678,22 @@ export const getDocumentDownload = defineCallable<{ documentId: string }, Docume
     }
   },
 );
+
+/** Short-lived direct download URL for the same authorized document (R2 only). */
+export const getDocumentDownloadUrl = defineCallable<
+  { documentId: string },
+  { url: string; expiresInSeconds: number }
+>({ region: REGION, timeoutSeconds: 60 }, async (request) => {
+  const actor = await getActor(request);
+  const payload = asRecord(request.data);
+  const documentId = requireId(payload.documentId, 'Document id');
+  const document = await loadAuthorizedDocument(actor, documentId);
+  if (fileStorageMode() !== 'r2') {
+    throw failedPrecondition('Signed download links are not enabled. Use the standard document download.');
+  }
+  const url = await presignDownload(document.storagePath, 300);
+  return { url, expiresInSeconds: 300 };
+});
 
 // ─────────────────────────────────────────────────────────────────────────────
 // uploadCustomerDocument — staff upload (e.g. KYC, possession letter)
@@ -734,6 +761,8 @@ export const uploadCustomerDocument = defineCallable<
     mimeType: contentType,
     size: buffer.length,
     storagePath,
+    storageProvider: storageProviderForMode(),
+    uploadStatus: 'completed',
     generatedAt: now,
     generatedBy: actor.uid,
     generatedByName: actor.name,
@@ -781,6 +810,178 @@ export const uploadCustomerDocument = defineCallable<
       projectId: customer.projectId ?? undefined,
       summary: `Uploaded "${label}" (${docRef}) for ${customer.fullName}`,
       metadata: { userId, label, fileName, contentType, size: buffer.length },
+      request: requestContext(request),
+    }),
+  );
+  await batch.commit();
+
+  return { documentId: docId, docRef, message: `"${label}" uploaded for ${customer.fullName}.` };
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Direct (presigned) customer document upload - Cloudflare R2
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Mirrors uploadCustomerDocument's Editor toggle check. */
+async function requireDocumentUploadAccess(actor: Actor): Promise<void> {
+  if (actor.role !== 'editor') return;
+  const { getPermissionSettings } = await import('./settings');
+  const perms = await getPermissionSettings();
+  if (!perms.editorCanUploadDocuments) {
+    throw badRequest('Document uploads have been disabled for Editor accounts by the Developer.');
+  }
+}
+
+/**
+ * Step 1 of a direct upload: authorize the staff member, validate the request
+ * and return a short-lived presigned PUT URL. The object key is generated
+ * server-side - the browser never chooses where the file lands.
+ */
+export const createCustomerDocumentUpload = defineCallable<
+  { userId: string; label: string; fileName: string; contentType: string; size: number },
+  { uploadUrl: string; objectKey: string; expiresInSeconds: number }
+>({ region: REGION, timeoutSeconds: 60 }, async (request) => {
+  const actor = await requirePermission(request, 'documents.upload');
+  await requireDocumentUploadAccess(actor);
+  const payload = asRecord(request.data);
+  const userId = requireId(payload.userId, 'Customer');
+  const label = requireString(payload.label, 'Document label', { min: 2, max: 80 });
+  const fileName = requireString(payload.fileName, 'File name', { min: 1, max: 120 }).replace(/[\\/]/g, '_');
+  const contentType = requireEnum(payload.contentType, 'File type', ALLOWED_UPLOAD_MIME);
+  const size = payload.size;
+  if (typeof size !== 'number' || !Number.isFinite(size) || size <= 0) throw badRequest('The selected file is empty.');
+  if (size > MAX_UPLOAD_BYTES) throw badRequest('The file must be 3 MB or smaller.');
+  if (fileStorageMode() !== 'r2') {
+    throw failedPrecondition('Direct uploads are not enabled. Please use the standard document upload.');
+  }
+
+  const userSnap = await db.collection('users').doc(userId).get();
+  if (!userSnap.exists) throw notFound('Customer not found.');
+  const customer = userSnap.data() as UserDoc;
+  if (customer.role !== 'viewer') throw failedPrecondition('Documents can only be attached to customer accounts.');
+
+  const docId = db.collection('documents').doc().id;
+  const safeName = sanitizeFileName(fileName) || `document-${docId.slice(0, 6)}`;
+  const objectKey = assertSafeObjectKey(`customerDocuments/${userId}/${docId}-${safeName}`);
+  const uploadUrl = await presignUpload(objectKey, contentType, 600);
+
+  await newAuditRef()
+    .set(
+      buildAuditEntry({
+        actor,
+        action: 'document.upload_url_created',
+        entityType: 'document',
+        entityId: docId,
+        projectId: customer.projectId ?? undefined,
+        summary: `Authorised direct upload of "${label}" for ${customer.fullName}`,
+        metadata: { userId, label, contentType, size, objectKey, provider: 'cloudflare-r2' },
+        request: requestContext(request),
+      }),
+    )
+    .catch(() => undefined);
+
+  return { uploadUrl, objectKey, expiresInSeconds: 600 };
+});
+
+/**
+ * Step 2: after the browser PUTs the file, verify the object really exists in
+ * R2, validate its real metadata, then create the Firestore document record.
+ * The client cannot claim a size/content type - they are read from storage.
+ */
+export const finalizeCustomerDocumentUpload = defineCallable<
+  { userId: string; objectKey: string; label: string; fileName: string },
+  { documentId: string; docRef: string; message: string }
+>({ region: REGION, timeoutSeconds: 60 }, async (request) => {
+  const actor = await requirePermission(request, 'documents.upload');
+  await requireDocumentUploadAccess(actor);
+  const payload = asRecord(request.data);
+  const userId = requireId(payload.userId, 'Customer');
+  const label = requireString(payload.label, 'Document label', { min: 2, max: 80 });
+  const fileName = requireString(payload.fileName, 'File name', { min: 1, max: 120 }).replace(/[\\/]/g, '_');
+  const objectKey = assertSafeObjectKey(requireString(payload.objectKey, 'Object key', { min: 1, max: 512 }));
+  if (!objectKey.startsWith(`customerDocuments/${userId}/`)) {
+    throw badRequest('The uploaded file does not belong to this customer.');
+  }
+  if (fileStorageMode() !== 'r2') {
+    throw failedPrecondition('Direct uploads are not enabled. Please use the standard document upload.');
+  }
+
+  const userSnap = await db.collection('users').doc(userId).get();
+  if (!userSnap.exists) throw notFound('Customer not found.');
+  const customer = userSnap.data() as UserDoc;
+  if (customer.role !== 'viewer') throw failedPrecondition('Documents can only be attached to customer accounts.');
+
+  const duplicate = await db.collection('documents').where('storagePath', '==', objectKey).limit(1).get();
+  if (!duplicate.empty) throw failedPrecondition('This uploaded file has already been recorded.');
+
+  const meta = await fileMetadata(objectKey);
+  if (!meta) throw notFound('The uploaded file could not be found in storage. Please upload it again.');
+  if (meta.size <= 0) throw badRequest('The uploaded file is empty.');
+  if (meta.size > MAX_UPLOAD_BYTES) throw badRequest('The file must be 3 MB or smaller.');
+  if (!(ALLOWED_UPLOAD_MIME as readonly string[]).includes(meta.contentType)) {
+    throw badRequest('That file type is not allowed. Use PDF, JPG, PNG or WEBP.');
+  }
+
+  const seq = await db.runTransaction(async (tx) => {
+    const counterRef = db.collection('counters').doc('customerDocumentRef');
+    const snap = await tx.get(counterRef);
+    const next = ((snap.exists ? (snap.data()?.seq as number) : 0) || 0) + 1;
+    tx.set(counterRef, { seq: next, updatedAt: Timestamp.now() }, { merge: true });
+    return next;
+  });
+
+  const now = Timestamp.now();
+  const docId = objectKey.split('/')[2]?.split('-')[0] || db.collection('documents').doc().id;
+  const docRef = `BMP/DOC/${currentYear()}/${String(seq).padStart(5, '0')}`;
+  const documentDoc: DocumentDoc = {
+    id: docId,
+    docRef,
+    type: 'customer_document',
+    label,
+    userId,
+    bookingId: null,
+    version: 1,
+    status: 'active',
+    fileName,
+    mimeType: meta.contentType,
+    size: meta.size,
+    storagePath: objectKey,
+    storageProvider: storageProviderForMode(),
+    uploadStatus: 'completed',
+    generatedAt: now,
+    generatedBy: actor.uid,
+    generatedByName: actor.name,
+    createdAt: now,
+  };
+
+  const notifySettings = await getNotificationSettings();
+  const notification = buildNotification(
+    {
+      userId,
+      type: 'document_shared',
+      title: 'New document shared with you',
+      message: `${label} (${docRef}) has been uploaded to your document vault by the society office.`,
+      documentId: docId,
+      emailTo: notifySettings.notifyOnLetter ? customer.preferredEmail || customer.email : null,
+    },
+    now,
+  );
+  const { id: notificationId, ...notificationData } = notification;
+
+  const auditRef = newAuditRef();
+  const batch = db.batch();
+  batch.set(db.collection('documents').doc(docId), documentDoc);
+  batch.set(db.collection('notifications').doc(notificationId), notificationData);
+  batch.set(
+    auditRef,
+    buildAuditEntry({
+      actor,
+      action: 'document.uploaded',
+      entityType: 'document',
+      entityId: docId,
+      projectId: customer.projectId ?? undefined,
+      summary: `Uploaded "${label}" (${docRef}) for ${customer.fullName} via Cloudflare R2`,
+      metadata: { userId, label, fileName, contentType: meta.contentType, size: meta.size, objectKey, provider: 'cloudflare-r2' },
       request: requestContext(request),
     }),
   );

@@ -206,6 +206,21 @@ export const api = {
     ),
   getDocumentDownload: (payload: { documentId: string }) =>
     callApi<typeof payload, DocumentDownload>('getDocumentDownload', payload),
+  getDocumentDownloadUrl: (payload: { documentId: string }) =>
+    callApi<typeof payload, { url: string; expiresInSeconds: number }>('getDocumentDownloadUrl', payload),
+  createCustomerDocumentUpload: (payload: {
+    userId: string;
+    label: string;
+    fileName: string;
+    contentType: string;
+    size: number;
+  }) => callApi<typeof payload, { uploadUrl: string; objectKey: string; expiresInSeconds: number }>('createCustomerDocumentUpload', payload),
+  finalizeCustomerDocumentUpload: (payload: {
+    userId: string;
+    objectKey: string;
+    label: string;
+    fileName: string;
+  }) => callApi<typeof payload, { documentId: string; docRef: string; message: string }>('finalizeCustomerDocumentUpload', payload),
   uploadCustomerDocument: (payload: {
     userId: string;
     label: string;

@@ -21,12 +21,15 @@
     "seed": "node scripts/seed.mjs",
     "demo": "concurrently -k -s first -n emulators,app -c magenta,cyan \"npm:emulators\" \"wait-on tcp:127.0.0.1:8080 tcp:127.0.0.1:9099 tcp:127.0.0.1:5001 tcp:127.0.0.1:9199 && npm run seed && npm run dev\"",
     "set-role": "node scripts/set-role.mjs",
+    "r2:check": "node scripts/r2-check.mjs",
     "functions:build": "npm --prefix functions run build",
     "deploy": "npm run build && npm --prefix functions run build && firebase deploy",
     "deploy:hosting": "npm run build && firebase deploy --only hosting",
     "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes,storage"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1195.0",
+    "@aws-sdk/s3-request-presigner": "^3.1195.0",
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",

@@ -88,6 +88,7 @@ export interface LayoutReference {
   size: number;
   updatedAt: Timestamp;
   updatedBy: string;
+  storageProvider?: 'firebase-storage' | 'firestore' | 'cloudflare-r2';
 }
 
 export interface BasementDoc {
@@ -246,6 +247,8 @@ export interface DocumentDoc {
   mimeType: string;
   size: number;
   storagePath: string;
+  storageProvider?: 'firebase-storage' | 'firestore' | 'cloudflare-r2';
+  uploadStatus?: 'pending' | 'completed' | 'failed';
   generatedAt: Timestamp;
   generatedBy: string;
   generatedByName: string;

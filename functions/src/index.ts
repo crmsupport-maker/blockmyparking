@@ -41,7 +41,10 @@ export {
 export {
   generateAllotmentLetter,
   getDocumentDownload,
+  getDocumentDownloadUrl,
   uploadCustomerDocument,
+  createCustomerDocumentUpload,
+  finalizeCustomerDocumentUpload,
 } from './documents';
 
 // ── Users & registration ────────────────────────────────────────────────────
