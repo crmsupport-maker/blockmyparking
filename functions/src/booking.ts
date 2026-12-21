@@ -430,6 +430,13 @@ export const createBooking = defineCallable<
       { merge: true },
     );
     tx.set(userRef, { activeBookingCount: activeCount + 1, lastLockSlotId: null, updatedAt: now }, { merge: true });
+    if (user.invitationId) {
+      tx.set(
+        db.collection('customerInvitations').doc(user.invitationId),
+        { status: 'booking_submitted', bookingId: bookingDocRef.id, updatedAt: now },
+        { merge: true },
+      );
+    }
 
     const place = `${project.name} · ${block.name} · ${basement.name}`;
     const communicationEmail = user.preferredEmail || user.email;
