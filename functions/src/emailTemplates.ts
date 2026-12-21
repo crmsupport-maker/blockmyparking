@@ -243,6 +243,76 @@ export function senderLine(): string {
   return `${from.name} <${from.email}>`;
 }
 
+// ── Booking decision emails ────────────────────────────────────────────────
+
+export function parkingApprovedEmail(params: {
+  customerName: string;
+  projectName: string;
+  blockName: string;
+  flatNumber: string;
+  parkingNumber: string;
+  basementName?: string | null;
+  bookingRef: string;
+  allocationRef: string;
+  portalPath: string;
+}): EmailContent {
+  const shell = brandShell({
+    preheader: `Parking ${params.parkingNumber} approved for ${params.bookingRef}.`,
+    heading: 'Your parking request is approved',
+    intro: `Dear ${params.customerName}, the Ratna Corp. parking office has approved your request. Parking ${params.parkingNumber} is now allotted to you.`,
+    rows: [
+      { label: 'Project', value: params.projectName },
+      { label: 'Block', value: params.blockName },
+      { label: 'Flat / unit', value: params.flatNumber },
+      { label: 'Allocated parking bay', value: params.parkingNumber },
+      ...(params.basementName ? [{ label: 'Basement', value: params.basementName }] : []),
+      { label: 'Booking reference', value: params.bookingRef },
+      { label: 'Allocation reference', value: params.allocationRef },
+    ],
+    ctaLabel: 'View your allotment & letter',
+    ctaUrl: `${appBaseUrl()}${params.portalPath}`,
+    note: 'Your allotment letter is generated after approval and appears in your document vault, usually within a few moments.',
+  });
+  return {
+    subject: `Parking approved: ${params.parkingNumber} (${params.bookingRef})`,
+    html: shell.html,
+    text: shell.text,
+  };
+}
+
+export function parkingRejectedEmail(params: {
+  customerName: string;
+  projectName: string;
+  blockName: string;
+  flatNumber: string;
+  parkingNumber: string;
+  bookingRef: string;
+  reason?: string | null;
+  portalPath: string;
+}): EmailContent {
+  const shell = brandShell({
+    preheader: `Update on your parking request ${params.bookingRef}.`,
+    heading: 'Your parking request was not approved',
+    intro: `Dear ${params.customerName}, after reviewing your request the Ratna Corp. parking office could not approve it. The parking bay has been released.`,
+    rows: [
+      { label: 'Project', value: params.projectName },
+      { label: 'Block', value: params.blockName },
+      { label: 'Flat / unit', value: params.flatNumber },
+      { label: 'Requested parking', value: params.parkingNumber },
+      { label: 'Booking reference', value: params.bookingRef },
+      ...(params.reason ? [{ label: 'Reason', value: params.reason }] : []),
+    ],
+    ctaLabel: 'View request & choose another bay',
+    ctaUrl: `${appBaseUrl()}${params.portalPath}`,
+    note: 'You can submit a new request for any other available parking bay from your resident portal.',
+  });
+  return {
+    subject: `Parking request ${params.bookingRef} declined`,
+    html: shell.html,
+    text: shell.text,
+  };
+}
+
 /** Plain diagnostic email used by the temporary "Send test email" action. */
 export function testEmail(params: { to: string; sentAt: string; region: string }): EmailContent {
   const shell = brandShell({

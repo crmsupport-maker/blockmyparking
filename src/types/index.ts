@@ -283,10 +283,14 @@ export interface EmailPayload {
   subject: string;
   html: string;
   text: string;
-  status: 'pending' | 'sent' | 'failed' | 'skipped';
+  status: 'pending' | 'sending' | 'sent' | 'failed' | 'skipped';
   provider?: string | null;
   sentAt?: Timestamp | null;
   error?: string | null;
+  attempts?: number;
+  lastAttemptAt?: Timestamp | null;
+  claimedAt?: Timestamp | null;
+  nextRetryAt?: Timestamp | null;
 }
 
 export interface DocumentDoc {

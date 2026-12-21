@@ -26,6 +26,7 @@ import {
   permissionDenied,
 } from './errors';
 import { generateLetterForBooking } from './documents';
+import { parkingApprovedEmail, parkingRejectedEmail } from './emailTemplates';
 import { assertEntitlement, computeEntitlement, projectPolicyOf } from './eligibility';
 import { consumeRateLimit } from './rateLimit';
 import type {
@@ -779,18 +780,17 @@ export const approveBooking = defineCallable<{ bookingId: string; note?: string 
           parkingNumber: booking.parkingNumber,
           emailTo: notifySettings.notifyOnApprove ? communicationEmail(booking) : null,
           email: notifySettings.notifyOnApprove
-            ? {
-                subject: `Approved! Parking ${booking.parkingNumber} allotted — ${booking.bookingRef}`,
-                heading: 'Your parking request has been approved',
-                lines: [
-                  `Dear ${booking.customerName},`,
-                  `Great news — your booking request ${booking.bookingRef} has been approved and parking ${booking.parkingNumber} (${SLOT_TYPE_LABELS[booking.slotType as SlotType] ?? 'Standard Car'}) at ${place} is now allotted to you.`,
-                  `Allocation reference: ${allocationRefStr}`,
-                  'Your parking allotment letter is being generated and will be available in your document vault shortly.',
-                ],
-                ctaLabel: 'View your allotment',
-                ctaPath: `/portal/bookings/${bookingId}`,
-              }
+            ? parkingApprovedEmail({
+                customerName: booking.customerName,
+                projectName: booking.projectName,
+                blockName: booking.blockName,
+                flatNumber: booking.flatNumber,
+                parkingNumber: booking.parkingNumber,
+                basementName: booking.basementName,
+                bookingRef: booking.bookingRef,
+                allocationRef: allocationRefStr,
+                portalPath: `/portal/bookings/${bookingId}`,
+              })
             : null,
         },
         now,
@@ -931,7 +931,6 @@ export const rejectBooking = defineCallable<
       tx.set(userRef, { activeBookingCount: Math.max(0, (customer.activeBookingCount ?? 1) - 1), updatedAt: now }, { merge: true });
     }
 
-    const place = `${booking.projectName} · ${booking.blockName} · ${booking.basementName}`;
     const notification = buildNotification(
       {
         userId: booking.userId,
@@ -943,18 +942,16 @@ export const rejectBooking = defineCallable<
         parkingNumber: booking.parkingNumber,
         emailTo: notifySettings.notifyOnReject ? communicationEmail(booking) : null,
         email: notifySettings.notifyOnReject
-          ? {
-              subject: `Update on booking ${booking.bookingRef} — request declined`,
-              heading: 'Your parking request was not approved',
-              lines: [
-                `Dear ${booking.customerName},`,
-                `We’re sorry to inform you that your request ${booking.bookingRef} for parking ${booking.parkingNumber} (${place}) could not be approved.`,
-                `Reason: ${reason}`,
-                'The slot has been released back to the available pool. You may submit a new request for another available parking space from your portal.',
-              ],
-              ctaLabel: 'Choose another parking space',
-              ctaPath: '/portal/find',
-            }
+          ? parkingRejectedEmail({
+              customerName: booking.customerName,
+              projectName: booking.projectName,
+              blockName: booking.blockName,
+              flatNumber: booking.flatNumber,
+              parkingNumber: booking.parkingNumber,
+              bookingRef: booking.bookingRef,
+              reason,
+              portalPath: `/portal/bookings/${bookingId}`,
+            })
           : null,
       },
       now,

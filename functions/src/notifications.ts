@@ -1,4 +1,5 @@
 import { db, Timestamp } from './firebase';
+import { brandShell } from './emailTemplates';
 import type { EmailPayload, NotificationDoc } from './types';
 
 export type NotificationType =
@@ -30,7 +31,7 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;');
 }
 
-/** Minimal, email-client-safe HTML wrapper for BMP transactional emails. */
+/** Email-client-safe HTML for BMP transactional emails (Ratna Corp. branding). */
 export function renderEmailHtml(opts: {
   heading: string;
   lines: string[];
@@ -38,54 +39,33 @@ export function renderEmailHtml(opts: {
   ctaPath?: string;
   footnote?: string;
 }): string {
-  const brand = '#E11D48';
-  const ink = '#0F172A';
-  const body = opts.lines
-    .map(
-      (line) =>
-        `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#334155;">${escapeHtml(line).replace(/\n/g, '<br/>')}</p>`,
-    )
-    .join('');
-  const cta =
-    opts.ctaLabel && opts.ctaPath
-      ? `<p style="margin:22px 0 6px;"><a href="${escapeHtml(appLink(opts.ctaPath))}" style="display:inline-block;background:${brand};color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 22px;border-radius:10px;">${escapeHtml(opts.ctaLabel)}</a></p>`
-      : '';
-  const footnote = opts.footnote
-    ? `<p style="margin:18px 0 0;font-size:12px;line-height:1.6;color:#94A3B8;">${escapeHtml(opts.footnote)}</p>`
-    : '';
-  return `<!doctype html><html><body style="margin:0;padding:0;background:#F6F5F1;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F5F1;padding:28px 12px;">
-    <tr><td align="center">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #E7E5DF;">
-        <tr><td style="background:${ink};padding:20px 28px;">
-          <span style="display:inline-block;width:10px;height:10px;background:${brand};border-radius:3px;margin-right:8px;"></span>
-          <span style="color:#ffffff;font-size:17px;font-weight:700;letter-spacing:0.02em;">BMP</span>
-          <span style="color:#94A3B8;font-size:12px;margin-left:8px;">Block My Parking</span>
-        </td></tr>
-        <tr><td style="padding:28px 28px 8px;">
-          <h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:${ink};">${escapeHtml(opts.heading)}</h1>
-          ${body}
-          ${cta}
-          ${footnote}
-        </td></tr>
-        <tr><td style="padding:18px 28px 24px;">
-          <div style="border-top:1px solid #E7E5DF;padding-top:14px;font-size:12px;color:#94A3B8;line-height:1.6;">
-            This is an automated message from BMP — Block My Parking. Please do not reply to this email.
-          </div>
-        </td></tr>
-      </table>
-    </td></tr>
-  </table>
-</body></html>`;
+  const [intro, ...rest] = opts.lines;
+  return brandShell({
+    preheader: opts.heading,
+    heading: opts.heading,
+    intro: intro ?? '',
+    bodyHtml: rest
+      .map(
+        (line) =>
+          `<p style="margin:12px 0 0;font-size:14px;line-height:1.7;color:#3F5F7D;">${escapeHtml(line).replace(/\n/g, '<br/>')}</p>`,
+      )
+      .join(''),
+    ctaLabel: opts.ctaLabel,
+    ctaUrl: opts.ctaPath ? appLink(opts.ctaPath) : undefined,
+    note: opts.footnote,
+  }).html;
 }
 
 export interface EmailContent {
   subject: string;
-  heading: string;
-  lines: string[];
+  heading?: string;
+  lines?: string[];
   ctaLabel?: string;
   ctaPath?: string;
   footnote?: string;
+  /** Pre-rendered branded template (takes precedence over heading/lines). */
+  html?: string;
+  text?: string;
 }
 
 export interface NewNotification {
@@ -110,20 +90,25 @@ export interface NewNotification {
 export function buildNotification(input: NewNotification, now: Timestamp = Timestamp.now()): NotificationDoc & { id?: string } {
   let email: EmailPayload | null = null;
   if (input.email && input.emailTo) {
-    const { subject, heading, lines, ctaLabel, ctaPath, footnote } = input.email;
-    const textParts = [heading, '', ...lines];
+    const { subject, heading, lines = [], ctaLabel, ctaPath, footnote, html, text } = input.email;
+    const resolvedHeading = heading ?? subject;
+    const textParts = [resolvedHeading, '', ...lines];
     if (ctaLabel && ctaPath) textParts.push('', `${ctaLabel}: ${appLink(ctaPath)}`);
     if (footnote) textParts.push('', footnote);
-    textParts.push('', '— BMP — Block My Parking (automated message)');
+    textParts.push('', '— BMP — Block My Parking · Ratna Corp. (automated message)');
     email = {
       to: input.emailTo,
       subject,
-      html: renderEmailHtml({ heading, lines, ctaLabel, ctaPath, footnote }),
-      text: textParts.join('\n'),
+      html: html ?? renderEmailHtml({ heading: resolvedHeading, lines, ctaLabel, ctaPath, footnote }),
+      text: text ?? textParts.join('\n'),
       status: 'pending',
       provider: null,
       sentAt: null,
       error: null,
+      attempts: 0,
+      lastAttemptAt: null,
+      claimedAt: null,
+      nextRetryAt: null,
     };
   }
   return {
