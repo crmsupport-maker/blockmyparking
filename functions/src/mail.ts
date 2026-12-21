@@ -56,12 +56,11 @@ export function defaultFrom(): { email: string; name: string } {
 }
 
 export function appBaseUrl(): string {
-  return (
-    process.env.APP_BASE_URL ||
-    process.env.PUBLIC_APP_URL ||
-    process.env.VITE_APP_URL ||
-    'https://blockmyparking.vercel.app'
-  ).replace(/\/+$/, '');
+  const url = process.env.APP_BASE_URL || process.env.PUBLIC_APP_URL || process.env.VITE_APP_URL;
+  if (!url) {
+    throw new Error('APP_BASE_URL must be configured to build links inside emails.');
+  }
+  return url.replace(/\/+$/, '');
 }
 
 function smtpConfigured(): boolean {

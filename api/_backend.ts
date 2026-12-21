@@ -9,7 +9,10 @@ import { cert, getApps, initializeApp } from 'firebase-admin/app';
  * environment variable, never committed).
  */
 
-const projectId = process.env.FIREBASE_PROJECT_ID || 'blockmyparking-3b98a';
+const projectId = process.env.FIREBASE_PROJECT_ID || process.env.VITE_FIREBASE_PROJECT_ID;
+if (!projectId) {
+  throw new Error('FIREBASE_PROJECT_ID (or VITE_FIREBASE_PROJECT_ID) must be configured.');
+}
 const storageBucket =
   process.env.FIREBASE_STORAGE_BUCKET || process.env.VITE_FIREBASE_STORAGE_BUCKET || `${projectId}.firebasestorage.app`;
 

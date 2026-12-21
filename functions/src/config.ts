@@ -1,8 +1,13 @@
 /**
  * Central configuration & defaults for BMP Cloud Functions.
- * Keep REGION in sync with VITE_FUNCTIONS_REGION on the frontend.
+ * REGION comes from the environment (FUNCTIONS_REGION, or VITE_FUNCTIONS_REGION
+ * on the shared runtime) and must stay in sync with the frontend.
  */
-export const REGION = 'asia-south1';
+const configuredRegion = process.env.FUNCTIONS_REGION || process.env.VITE_FUNCTIONS_REGION;
+if (!configuredRegion) {
+  throw new Error('FUNCTIONS_REGION must be configured (for example asia-south1).');
+}
+export const REGION = configuredRegion;
 
 export const ROLES = ['viewer', 'editor', 'admin', 'developer'] as const;
 export type Role = (typeof ROLES)[number];
