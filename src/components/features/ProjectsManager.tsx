@@ -21,6 +21,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { useStaffCatalog } from '@/hooks/useCatalog';
 import { useAllSlots } from '@/hooks/useSlots';
+import { BlockUnitsButton, BlockUnitsModal } from '@/components/features/BlockUnitsModal';
 import { api } from '@/lib/api';
 import {
   BLOCK_CODE_RE,
@@ -65,6 +66,7 @@ export function ProjectsManager({ scope }: { scope: 'admin' | 'developer' }) {
 
   const [selectedProjectId, setSelectedProjectId] = useState('');
   const [modal, setModal] = useState<{ type: CatalogType; node: CatalogNode | null; contextProjectId?: string; contextBlockId?: string } | null>(null);
+  const [unitsBlock, setUnitsBlock] = useState<BlockDoc | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -317,6 +319,7 @@ export function ProjectsManager({ scope }: { scope: 'admin' | 'developer' }) {
                           <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                             {canManage ? (
                               <>
+                                <BlockUnitsButton onClick={() => setUnitsBlock(block)} />
                                 <Button size="sm" variant="outline" leftIcon={<Plus className="h-3.5 w-3.5" />} onClick={() => openCreate('basement', { projectId: selectedProject.id, blockId: block.id })}>
                                   Add basement
                                 </Button>
@@ -368,6 +371,9 @@ export function ProjectsManager({ scope }: { scope: 'admin' | 'developer' }) {
                                           <span className="rounded-md bg-paper px-1.5 py-0.5 font-mono text-[11px] font-bold text-ink-500">{basement.code}</span>
                                           <span className="rounded-full border border-ink/10 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-ink-500">
                                             Level {basement.level}
+                                          </span>
+                                          <span className="rounded-full border border-ink/10 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-ink-500">
+                                            Capacity {basement.capacity ?? 'not set'}
                                           </span>
                                           <StatusChip status={basement.status} />
                                         </div>
@@ -487,6 +493,15 @@ export function ProjectsManager({ scope }: { scope: 'admin' | 'developer' }) {
           </div>
         ) : null}
       </ConfirmDialog>
+
+      {unitsBlock ? (
+        <BlockUnitsModal
+          block={blocks.find((entry) => entry.id === unitsBlock.id) ?? unitsBlock}
+          basements={basements.filter((entry) => entry.blockId === unitsBlock.id)}
+          slots={slots}
+          onClose={() => setUnitsBlock(null)}
+        />
+      ) : null}
     </div>
   );
 }
@@ -530,6 +545,7 @@ function CatalogNodeModal({
   const [address, setAddress] = useState(projectNode?.address ?? '');
   const [city, setCity] = useState(projectNode?.city ?? '');
   const [level, setLevel] = useState(String(basementNode?.level ?? -1));
+  const [capacity, setCapacity] = useState(basementNode?.capacity !== null && basementNode?.capacity !== undefined ? String(basementNode.capacity) : '');
   const [status, setStatus] = useState<'active' | 'inactive'>(node?.status ?? 'active');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -572,6 +588,12 @@ function CatalogNodeModal({
       if (!level.trim() || !Number.isInteger(levelNum) || levelNum < -5 || levelNum > 5) {
         next.level = 'Level must be a whole number between -5 and 5 (e.g. -1 for the first basement).';
       }
+      if (capacity.trim()) {
+        const capacityNum = Number(capacity);
+        if (!Number.isInteger(capacityNum) || capacityNum < 0 || capacityNum > 10000) {
+          next.capacity = 'Capacity must be a whole number between 0 and 10000.';
+        }
+      }
     }
 
     if (type === 'project') {
@@ -607,6 +629,7 @@ function CatalogNodeModal({
           name: name.trim(),
           code: cleanCode,
           level: Number(level),
+          capacity: capacity.trim() === '' ? null : Number(capacity),
           description: description.trim(),
           status,
         };
@@ -778,7 +801,7 @@ function CatalogNodeModal({
         ) : null}
 
         {type === 'basement' ? (
-          <div className="grid gap-4 sm:grid-cols-[0.6fr_1.4fr]">
+          <div className="grid gap-4 sm:grid-cols-[0.5fr_0.6fr_1.4fr]">
             <Field label="Level" htmlFor="node-level" error={errors.level} hint="-1 = first basement, -2 = second…" required>
               <input
                 id="node-level"
@@ -789,6 +812,20 @@ function CatalogNodeModal({
                 value={level}
                 onChange={(e) => setLevel(e.target.value)}
                 className="field-input font-mono"
+                disabled={saving}
+              />
+            </Field>
+            <Field label="Capacity" htmlFor="node-capacity" error={errors.capacity} hint="Max bays">
+              <input
+                id="node-capacity"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={10000}
+                value={capacity}
+                onChange={(e) => setCapacity(e.target.value)}
+                className="field-input font-mono"
+                placeholder="e.g. 40"
                 disabled={saving}
               />
             </Field>

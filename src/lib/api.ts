@@ -113,10 +113,12 @@ import type {
   GeneralSettings,
   InvitationPreview,
   NotificationSettings,
+  ParkingPlan,
   PermissionCentreData,
   PermissionSettings,
   PublicCatalogProject,
   ReassignResult,
+  ResidentialUnitRow,
   Role,
   SettingsSection,
   SweepResult,
@@ -312,6 +314,20 @@ export const api = {
       'saveParkingPolicy',
       payload,
     ),
+
+  // Residential units & automatic parking generation
+  previewBlockParking: (payload: { blockId: string; distribution?: Record<string, number> | null }) =>
+    callApi<typeof payload, ParkingPlan>('previewBlockParking', payload),
+  saveBlockUnitConfig: (payload: { blockId: string; rows: ResidentialUnitRow[] }) =>
+    callApi<typeof payload, { message: string; totalRequired: number; assignedBays: number }>(
+      'saveBlockUnitConfig',
+      payload,
+    ),
+  generateBlockParking: (payload: { blockId: string; distribution?: Record<string, number> | null }) =>
+    callApi<
+      typeof payload,
+      { batchId: string; generated: number; byType: Record<string, number>; byBasement: Record<string, number>; message: string }
+    >('generateBlockParking', payload),
 
   // Customer invitations
   createCustomerInvitation: (payload: {

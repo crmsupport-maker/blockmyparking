@@ -260,6 +260,7 @@ export const saveCatalogNode = defineCallable<SaveCatalogPayload, { id: string; 
       patternMessage: 'Basement code must be 2–8 characters using uppercase letters, numbers or hyphens.',
     });
     const level = optionalNumber(input.level, 'Level', { min: -5, max: 5, integer: true }) ?? -1;
+    const capacityInput = optionalNumber(input.capacity, 'Parking capacity', { min: 0, max: 10000, integer: true });
     const description = requireString(input.description ?? '', 'Description', { min: 0, max: 300 });
     const status = optionalEnum(input.status, 'Status', STATUSES) ?? 'active';
 
@@ -274,6 +275,7 @@ export const saveCatalogNode = defineCallable<SaveCatalogPayload, { id: string; 
     if (existing && (existing.projectId !== projectId || existing.blockId !== blockId)) {
       throw failedPrecondition('A basement cannot be moved to a different block.');
     }
+    const capacity = capacityInput ?? existing?.capacity ?? null;
     const data: Record<string, unknown> = {
       id: ref.id,
       projectId,
@@ -281,6 +283,7 @@ export const saveCatalogNode = defineCallable<SaveCatalogPayload, { id: string; 
       name,
       code,
       level,
+      capacity,
       description,
       status,
       layoutReference: existing?.layoutReference ?? null,
@@ -301,7 +304,7 @@ export const saveCatalogNode = defineCallable<SaveCatalogPayload, { id: string; 
         entityId: ref.id,
         projectId,
         summary: `${id ? 'Updated' : 'Created'} basement "${name}" (${code}) in block "${block.name}"`,
-        metadata: { projectId, blockId, code, level, status },
+        metadata: { projectId, blockId, code, level, capacity, status },
         request: requestContext(request),
       }),
     );

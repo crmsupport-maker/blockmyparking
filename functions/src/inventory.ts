@@ -37,7 +37,7 @@ import type { BasementDoc, BlockDoc, ProjectDoc, SlotDoc } from './types';
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
-interface SlotFields {
+export interface SlotFields {
   parkingNumber: string;
   slotType: SlotType;
   floorOrZone: string;
@@ -126,7 +126,7 @@ async function requireEditorInventoryAccess(actor: Actor): Promise<void> {
   }
 }
 
-function buildNewSlot(
+export function buildNewSlot(
   id: string,
   parkingId: string,
   ids: { projectId: string; blockId: string; basementId: string },

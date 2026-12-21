@@ -75,6 +75,9 @@ export {
 // ── BHK parking eligibility ─────────────────────────────────────────────────
 export { saveParkingPolicy } from './eligibility';
 
+// ── Residential units & automatic parking generation ───────────────────────
+export { previewBlockParking, saveBlockUnitConfig, generateBlockParking } from './units';
+
 // ── Customer invitations ────────────────────────────────────────────────────
 export {
   createCustomerInvitation,

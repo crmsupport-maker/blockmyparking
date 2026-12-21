@@ -75,6 +75,13 @@ export interface BlockDoc {
   code: string;
   description: string;
   status: 'active' | 'inactive';
+  residentialConfig?: ResidentialConfig | null;
+  inventoryGeneration?: {
+    lockedAt?: Timestamp | null;
+    lockedBy?: string | null;
+    lastGeneratedAt?: Timestamp | null;
+    lastBatchId?: string | null;
+  } | null;
   createdAt: Timestamp;
   updatedAt: Timestamp;
   createdBy: string;
@@ -91,6 +98,21 @@ export interface LayoutReference {
   storageProvider?: 'firebase-storage' | 'firestore' | 'cloudflare-r2';
 }
 
+export interface ResidentialUnitRow {
+  id: string;
+  unitType: string;
+  count: number;
+  unitNumbers: string[];
+  parkingPerUnit: number;
+}
+
+export interface ResidentialConfig {
+  rows: ResidentialUnitRow[];
+  updatedAt: Timestamp;
+  updatedBy: string;
+  updatedByName: string;
+}
+
 export interface BasementDoc {
   id: string;
   projectId: string;
@@ -101,6 +123,8 @@ export interface BasementDoc {
   description: string;
   status: 'active' | 'inactive';
   layoutReference?: LayoutReference | null;
+  /** Maximum number of parking bays the basement can hold. */
+  capacity?: number | null;
   createdAt: Timestamp;
   updatedAt: Timestamp;
   createdBy: string;
@@ -135,6 +159,11 @@ export interface SlotDoc {
   statusNote: string | null;
   statusUpdatedAt: Timestamp | null;
   statusUpdatedBy: string | null;
+  /** Set for bays generated from a block residential configuration. */
+  unitType?: string | null;
+  residentialUnitNumber?: string | null;
+  generatedFromConfig?: boolean;
+  generationBatchId?: string | null;
   createdAt: Timestamp;
   updatedAt: Timestamp;
   createdBy: string;

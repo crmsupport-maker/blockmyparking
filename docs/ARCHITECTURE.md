@@ -394,3 +394,27 @@ callable-only write model.
   `customerCommunicationEmail` when present.
 - **3D board** (`src/components/Parking3DView.tsx`): CSS-3D projection of the live slots with
   zoom/rotate/pan and click-to-select, toggled from `ParkingLayout`.
+
+---
+
+## 11. Residential unit configuration & automatic parking generation
+
+- `blocks/{id}.residentialConfig.rows` stores the unit mix:
+  `{ id, unitType, count, unitNumbers[], parkingPerUnit }`. Individual unit numbers are
+  optional; when present they drive `count` and per-unit bay assignment.
+- `basements/{id}.capacity` is the maximum number of bays a basement may hold. It is optional
+  for legacy data but required before a basement can receive generated bays.
+- `parkingSlots/{id}` generated bays carry `unitType`, `residentialUnitNumber`,
+  `generatedFromConfig: true` and a shared `generationBatchId`.
+- Callables (`functions/src/units.ts`):
+  - `previewBlockParking` - read-only plan: requirement per type, already generated, delta,
+    per-basement capacity/remaining and the proposed distribution.
+  - `saveBlockUnitConfig` - validates and stores the configuration; late unit numbers are
+    assigned only to unassigned, available generated bays.
+  - `generateBlockParking` - requires `blocks.update`, takes a 10-minute block lock, recomputes
+    the plan, validates capacity and distribution, then writes bays in batches with
+    deterministic document ids (`gen_<blockId>_<type>_<seq>`) via `batch.create`.
+- `delta = max(0, required - alreadyGenerated)`: reruns generate only what is missing, never
+  duplicate or delete. Manually created bays are untouched. A configuration reduction only
+  produces a warning - existing bays, holds, allocations and letters are preserved.
+- Every configuration change and generation writes an `auditLogs` entry.
