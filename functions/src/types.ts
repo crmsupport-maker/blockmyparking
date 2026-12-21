@@ -1,0 +1,258 @@
+import type { Timestamp } from 'firebase-admin/firestore';
+import type {
+  BookingStatus,
+  EmailProvider,
+  Role,
+  SlotStatus,
+  SlotType,
+} from './config';
+
+export interface UserDoc {
+  uid: string;
+  email: string;
+  fullName: string;
+  mobile: string;
+  customerCode: string | null;
+  role: Role;
+  status: 'active' | 'disabled';
+  projectId: string | null;
+  projectName: string | null;
+  blockId: string | null;
+  blockName: string | null;
+  flatNumber: string | null;
+  activeBookingCount: number;
+  lastLockSlotId: string | null;
+  mustChangePassword?: boolean;
+  disabledReason?: string | null;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  createdBy?: string;
+  updatedBy?: string | null;
+}
+
+export interface ProjectDoc {
+  id: string;
+  name: string;
+  code: string;
+  description: string;
+  address: string;
+  city: string;
+  status: 'active' | 'inactive';
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  createdBy: string;
+  updatedBy: string;
+}
+
+export interface BlockDoc {
+  id: string;
+  projectId: string;
+  name: string;
+  code: string;
+  description: string;
+  status: 'active' | 'inactive';
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  createdBy: string;
+  updatedBy: string;
+}
+
+export interface LayoutReference {
+  path: string;
+  fileName: string;
+  contentType: string;
+  size: number;
+  updatedAt: Timestamp;
+  updatedBy: string;
+}
+
+export interface BasementDoc {
+  id: string;
+  projectId: string;
+  blockId: string;
+  name: string;
+  code: string;
+  level: number;
+  description: string;
+  status: 'active' | 'inactive';
+  layoutReference?: LayoutReference | null;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  createdBy: string;
+  updatedBy: string;
+}
+
+export interface SlotDoc {
+  id: string;
+  parkingId: string;
+  projectId: string;
+  blockId: string;
+  basementId: string;
+  parkingNumber: string;
+  slotType: SlotType;
+  floorOrZone: string;
+  row: number;
+  col: number;
+  dimensions: string;
+  notes: string;
+  status: SlotStatus;
+  isActive: boolean;
+  lockedBy: string | null;
+  lockedAt: Timestamp | null;
+  lockExpiresAt: Timestamp | null;
+  pendingUserId: string | null;
+  pendingExpiresAt: Timestamp | null;
+  activeBookingId: string | null;
+  allocatedTo: string | null;
+  allocatedCustomerName: string | null;
+  allocatedAt: Timestamp | null;
+  allocationId: string | null;
+  statusNote: string | null;
+  statusUpdatedAt: Timestamp | null;
+  statusUpdatedBy: string | null;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  createdBy: string;
+  updatedBy: string;
+}
+
+export interface TimelineEvent {
+  type: string;
+  label: string;
+  note?: string | null;
+  at: Timestamp;
+  byUid: string;
+  byName: string;
+  byRole: string;
+}
+
+export interface BookingDoc {
+  id: string;
+  bookingRef: string;
+  userId: string;
+  customerName: string;
+  customerEmail: string;
+  customerMobile: string;
+  customerCode: string | null;
+  projectId: string;
+  projectName: string;
+  projectCode: string;
+  blockId: string;
+  blockName: string;
+  blockCode: string;
+  basementId: string;
+  basementName: string;
+  basementCode: string;
+  slotId: string;
+  parkingNumber: string;
+  slotType: SlotType;
+  floorOrZone: string;
+  dimensions: string;
+  flatNumber: string;
+  note: string | null;
+  status: BookingStatus;
+  isActive: boolean;
+  allocationId: string | null;
+  allocationRef: string | null;
+  documentId: string | null;
+  documentRef: string | null;
+  rejectionReason: string | null;
+  cancellationReason: string | null;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  submittedAt: Timestamp;
+  expiresAt: Timestamp | null;
+  reviewedAt: Timestamp | null;
+  reviewedBy: string | null;
+  reviewedByName: string | null;
+  approvedAt: Timestamp | null;
+  approvedBy: string | null;
+  approvedByName: string | null;
+  timeline: TimelineEvent[];
+}
+
+export interface AllocationDoc {
+  id: string;
+  allocationRef: string;
+  bookingId: string;
+  bookingRef: string;
+  userId: string;
+  customerName: string;
+  customerCode: string | null;
+  projectId: string;
+  projectName: string;
+  blockId: string;
+  blockName: string;
+  basementId: string;
+  basementName: string;
+  slotId: string;
+  parkingNumber: string;
+  slotType: SlotType;
+  flatNumber: string;
+  status: 'active' | 'revoked' | 'transferred';
+  allocatedAt: Timestamp;
+  allocatedBy: string;
+  allocatedByName: string;
+  releasedAt: Timestamp | null;
+  releasedBy: string | null;
+  releaseReason: string | null;
+  replacedByAllocationId: string | null;
+  supersedesAllocationId: string | null;
+  documentId: string | null;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export interface DocumentDoc {
+  id: string;
+  docRef: string;
+  type: 'allotment_letter' | 'customer_document';
+  label?: string;
+  userId: string;
+  bookingId: string | null;
+  allocationId?: string | null;
+  projectId?: string | null;
+  projectName?: string | null;
+  slotId?: string | null;
+  parkingNumber?: string | null;
+  version: number;
+  status: 'active' | 'superseded' | 'revoked';
+  fileName: string;
+  mimeType: string;
+  size: number;
+  storagePath: string;
+  generatedAt: Timestamp;
+  generatedBy: string;
+  generatedByName: string;
+  supersededAt?: Timestamp | null;
+  revokedAt?: Timestamp | null;
+  revokedReason?: string | null;
+  createdAt: Timestamp;
+}
+
+export interface EmailPayload {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  status: 'pending' | 'sent' | 'failed' | 'skipped';
+  provider?: EmailProvider | string | null;
+  sentAt?: Timestamp | null;
+  error?: string | null;
+}
+
+export interface NotificationDoc {
+  id: string;
+  userId: string;
+  type: string;
+  title: string;
+  message: string;
+  bookingId: string | null;
+  documentId: string | null;
+  slotId: string | null;
+  parkingNumber: string | null;
+  read: boolean;
+  readAt: Timestamp | null;
+  createdAt: Timestamp;
+  email: EmailPayload | null;
+}

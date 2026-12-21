@@ -1,0 +1,20 @@
+rules_version = '2';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BMP — Block My Parking · Cloud Storage Security Rules
+//
+// All files (allotment letters, uploaded customer documents and layout
+// reference images) are stored in private buckets and are NEVER accessed
+// directly by client SDKs. Downloads and uploads are mediated by Cloud
+// Functions (`getDocumentDownload`, `uploadCustomerDocument`,
+// `uploadLayoutReference`, `getLayoutReference`) which verify the caller's
+// role and record ownership before touching Storage.
+// ─────────────────────────────────────────────────────────────────────────────
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

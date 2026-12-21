@@ -1,0 +1,160 @@
+rules_version = '2';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BMP — Block My Parking · Cloud Firestore Security Rules
+//
+// Security model
+//  • Every write to application data is performed by trusted Cloud Functions
+//    using the Admin SDK. Clients never write business data directly.
+//  • Authorization is driven by custom claims (`role`, `status`) that only
+//    Cloud Functions can set. Clients can never promote themselves.
+//  • Reads are scoped so customers only ever see their own bookings,
+//    allocations, documents and notifications.
+//  • The only client-side write allowed anywhere is marking one of the
+//    caller's own notifications as read.
+// ─────────────────────────────────────────────────────────────────────────────
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helpers ───────────────────────────────────────────────────────────
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function role() {
+      return isSignedIn() ? request.auth.token.get('role', '') : '';
+    }
+
+    function isActive() {
+      return isSignedIn() && request.auth.token.get('status', '') == 'active';
+    }
+
+    function isDeveloper() {
+      return isActive() && role() == 'developer';
+    }
+
+    function isAdmin() {
+      return isActive() && role() in ['developer', 'admin'];
+    }
+
+    function isStaff() {
+      return isActive() && role() in ['developer', 'admin', 'editor'];
+    }
+
+    function isViewer() {
+      return isActive() && role() == 'viewer';
+    }
+
+    function isSelf(userId) {
+      return isActive() && request.auth.uid == userId;
+    }
+
+    function owns(resourceData) {
+      return isActive() && resourceData.get('userId', '') == request.auth.uid;
+    }
+
+    // ── Users ─────────────────────────────────────────────────────────────
+    // Profiles are created and mutated exclusively by Cloud Functions.
+    // Staff may read all profiles; a customer may read only their own.
+    match /users/{userId} {
+      allow read: if isStaff() || isSelf(userId);
+      allow write: if false;
+    }
+
+    // ── Catalog: projects → blocks → basements ───────────────────────────
+    // Customers only read active catalog nodes. Staff read everything.
+    // All mutations go through the `saveCatalogNode` callable.
+    match /projects/{projectId} {
+      allow read: if isStaff() || (isActive() && resource.data.get('status', '') == 'active');
+      allow write: if false;
+    }
+
+    match /blocks/{blockId} {
+      allow read: if isStaff() || (isActive() && resource.data.get('status', '') == 'active');
+      allow write: if false;
+    }
+
+    match /basements/{basementId} {
+      allow read: if isStaff() || (isActive() && resource.data.get('status', '') == 'active');
+      allow write: if false;
+    }
+
+    // ── Parking inventory ────────────────────────────────────────────────
+    // Customers may only list active slots (query must include
+    // `where('isActive', '==', true)`), staff can see deactivated slots.
+    match /parkingSlots/{slotId} {
+      allow read: if isStaff() || (isActive() && resource.data.get('isActive', false) == true);
+      allow write: if false;
+    }
+
+    // ── Bookings, allocations & documents ────────────────────────────────
+    // Customers can read only records they own. Staff (editor, admin,
+    // developer) can read all for operational workflows.
+    match /bookings/{bookingId} {
+      allow read: if isStaff() || owns(resource.data);
+      allow write: if false;
+    }
+
+    match /allocations/{allocationId} {
+      allow read: if isStaff() || owns(resource.data);
+      allow write: if false;
+    }
+
+    match /documents/{documentId} {
+      allow read: if isStaff() || owns(resource.data);
+      allow write: if false;
+    }
+
+    // ── Notifications ────────────────────────────────────────────────────
+    // Created by Cloud Functions only. A customer may flip `read`/`readAt`
+    // on their own notifications and nothing else.
+    match /notifications/{notificationId} {
+      allow read: if isActive() && owns(resource.data);
+      allow update: if isActive()
+        && owns(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'readAt'])
+        && request.resource.data.read is bool;
+      allow create, delete: if false;
+    }
+
+    // ── Audit logs ───────────────────────────────────────────────────────
+    // Append-only and written only by Cloud Functions. Admin + Developer can
+    // review them; editors and customers cannot.
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // ── System settings ──────────────────────────────────────────────────
+    // Staff need to read settings (e.g. whether editors may manage
+    // inventory); mutation is restricted to the `saveSystemSettings`
+    // callable which enforces developer/admin permissions per section.
+    match /systemSettings/{section} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
+
+    // ── Contact messages (public contact form) ───────────────────────────
+    match /contactMessages/{messageId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // ── Server-only collections ──────────────────────────────────────────
+    // Counters, rate-limit buckets and anything else not explicitly matched
+    // above are never accessible from client SDKs.
+    match /counters/{counterId} {
+      allow read, write: if false;
+    }
+
+    match /rateLimits/{bucketId} {
+      allow read, write: if false;
+    }
+
+    // Explicit catch-all deny.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
