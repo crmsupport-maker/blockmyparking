@@ -154,7 +154,7 @@ export default function LoginPage() {
             <code className="rounded bg-paper px-1.5 py-0.5 font-mono text-[11px] text-ink-600">{DEMO_PASSWORD}</code>
           </p>
           <div className="grid grid-cols-2 gap-2">
-            {DEMO_ACCOUNTS.map((account) => (
+            {DEMO_ACCOUNTS.filter((account) => account.role !== 'developer').map((account) => (
               <button
                 key={account.email}
                 type="button"
@@ -163,7 +163,7 @@ export default function LoginPage() {
                 className="rounded-xl border border-ink/10 bg-paper/50 px-3 py-2.5 text-left transition hover:border-ink/25 hover:bg-paper disabled:opacity-50"
               >
                 <span className="block text-[12.5px] font-bold text-ink">
-                  {account.label}
+                  {account.name}
                   {demoLoading === account.email ? ' · signing in…' : ''}
                 </span>
                 <span className="mt-0.5 block truncate text-[11px] text-ink-400">{account.email}</span>

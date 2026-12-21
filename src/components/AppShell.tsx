@@ -25,7 +25,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useSettings } from '@/hooks/useAdminData';
-import { ROLE_META } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import type { AllSettings, Role } from '@/types';
 import { Brand } from './Brand';
@@ -161,7 +160,6 @@ function SidebarBody({ nav, onNavigate }: { nav: NavSection[]; onNavigate?: () =
   const { profile, role, signOut, homePath } = useAuth();
   const navigate = useNavigate();
   if (!role || !profile) return null;
-  const meta = ROLE_META[role];
 
   const handleSignOut = async () => {
     onNavigate?.();
@@ -176,9 +174,8 @@ function SidebarBody({ nav, onNavigate }: { nav: NavSection[]; onNavigate?: () =
       </div>
       <div className="mx-5 mb-4 rounded-xl border border-ink/8 bg-white px-3.5 py-2.5">
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink-300">Workspace</p>
-        <div className="mt-1 flex items-center justify-between gap-2">
+        <div className="mt-1">
           <p className="text-[13px] font-semibold text-ink">{WORKSPACE_LABEL[role]}</p>
-          <span className={cn('rounded-full border px-2 py-0.5 text-[10.5px] font-semibold', meta.chip)}>{meta.title}</span>
         </div>
       </div>
 
@@ -344,9 +341,6 @@ export function AppShell() {
                 <div className="px-2.5 pb-2">
                   <p className="truncate text-sm font-semibold text-ink">{profile.fullName}</p>
                   <p className="truncate text-xs text-ink-400">{profile.email}</p>
-                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-ink-300">
-                    {ROLE_META[role].label}
-                  </p>
                 </div>
                 <DropdownMenuSeparator />
                 {role === 'viewer' ? (
