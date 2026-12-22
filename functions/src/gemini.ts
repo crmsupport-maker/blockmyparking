@@ -11,7 +11,11 @@ export interface GeminiResult {
 }
 
 export function geminiModel(): string {
-  return process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = process.env.GEMINI_MODEL;
+  if (!model) {
+    throw failedPrecondition('GEMINI_MODEL is not configured. Set it to a supported Gemini model.');
+  }
+  return model;
 }
 
 export function isGeminiConfigured(): boolean {
@@ -51,6 +55,9 @@ export async function geminiGenerateJson(
   const safe = raw.split(apiKey).join('[redacted]');
   if (!response.ok) {
     if (response.status === 429) throw resourceExhausted('The AI service is busy. Please try again in a minute.');
+    if (response.status === 404) {
+      throw failedPrecondition('The configured AI model is not available. Set GEMINI_MODEL to a supported model.');
+    }
     throw internalError(`The AI service returned an error (${response.status}). ${safe.slice(0, 200)}`);
   }
 
