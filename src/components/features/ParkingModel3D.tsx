@@ -8,7 +8,7 @@ import { ConfirmDialog } from '@/components/ui/Dialog';
 import { Alert, Badge } from '@/components/ui/primitives';
 import { useToast } from '@/context/ToastContext';
 import { api } from '@/lib/api';
-import { SLOT_STATUS_META } from '@/lib/constants';
+import { SLOT_STATUS_META, SLOT_STATUS_ORDER } from '@/lib/constants';
 import { cn, formatBytes, formatDateTime, getErrorMessage } from '@/lib/utils';
 import type { BasementDoc, SlotDoc } from '@/types';
 
@@ -26,6 +26,8 @@ interface NodeInfo {
   x: number;
   y: number;
   z: number;
+  meshCount: number;
+  vertexCount: number;
 }
 
 interface SceneRefs {
@@ -45,6 +47,28 @@ function fileToBase64(file: File): Promise<string> {
     reader.onerror = () => reject(new Error('Could not read the selected file.'));
     reader.readAsDataURL(file);
   });
+}
+
+/** Billboard label used to show the selected parking ID in the 3D scene. */
+function makeLabelSprite(text: string): THREE.Sprite {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = 'rgba(6, 75, 135, 0.94)';
+    ctx.fillRect(4, 10, 248, 44);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text.slice(0, 14), 128, 33);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+  const sprite = new THREE.Sprite(material);
+  sprite.scale.set(2.8, 0.7, 1);
+  return sprite;
 }
 
 /**
@@ -77,7 +101,9 @@ export function ParkingModel3D({
   const [anchors, setAnchors] = useState<Record<string, Anchor>>({});
   const [saving, setSaving] = useState(false);
   const [geminiLoading, setGeminiLoading] = useState(false);
-  const [suggestions, setSuggestions] = useState<{ parkingNumber: string; nodeName: string; confidence: number }[] | null>(null);
+  const [suggestions, setSuggestions] = useState<
+    { parkingNumber: string; nodeName: string; confidence: number; selected: boolean }[] | null
+  >(null);
   const initializedFor = useRef<string | null>(null);
 
   const slotsById = useMemo(() => new Map(slots.map((slot) => [slot.id, slot])), [slots]);
@@ -184,7 +210,23 @@ export function ParkingModel3D({
           seen.add(child.name);
           const position = new THREE.Vector3();
           child.getWorldPosition(position);
-          collected.push({ name: child.name, x: position.x, y: position.y, z: position.z });
+          let meshCount = 0;
+          let vertexCount = 0;
+          child.traverse((descendant) => {
+            const mesh = descendant as THREE.Mesh;
+            if (mesh.isMesh) {
+              meshCount += 1;
+              vertexCount += mesh.geometry?.attributes?.position?.count ?? 0;
+            }
+          });
+          collected.push({
+            name: child.name,
+            x: Math.round(position.x * 1000) / 1000,
+            y: Math.round(position.y * 1000) / 1000,
+            z: Math.round(position.z * 1000) / 1000,
+            meshCount,
+            vertexCount,
+          });
         });
         setNodes(collected);
         refs.current = { scene, camera, renderer, controls, markers, raycaster, modelRoot: root };
@@ -275,15 +317,16 @@ export function ParkingModel3D({
     };
   }, [model]);
 
-  // Refresh the 3D markers whenever anchors or bay statuses change.
+  // Refresh the 3D markers whenever anchors, selections or bay statuses change.
   useEffect(() => {
     const current = refs.current;
     if (!current) return;
     for (const child of [...current.markers.children]) {
       current.markers.remove(child);
-      const mesh = child as THREE.Mesh;
-      mesh.geometry?.dispose();
-      (mesh.material as THREE.Material | undefined)?.dispose();
+      const object = child as THREE.Mesh & { material?: THREE.Material & { map?: THREE.Texture } };
+      object.geometry?.dispose();
+      object.material?.map?.dispose();
+      object.material?.dispose();
     }
     for (const [slotId, anchor] of Object.entries(anchors)) {
       const slot = slotsById.get(slotId);
@@ -297,7 +340,14 @@ export function ParkingModel3D({
       marker.userData.slotId = slotId;
       current.markers.add(marker);
     }
-  }, [anchors, slotsById, sceneReady]);
+    const selectedAnchor = selectedSlotId ? anchors[selectedSlotId] : undefined;
+    if (selectedSlotId && selectedAnchor) {
+      const label = makeLabelSprite(slotsById.get(selectedSlotId)?.parkingNumber ?? '');
+      label.position.set(selectedAnchor.x, selectedAnchor.y + 1.25, selectedAnchor.z);
+      label.userData.slotId = selectedSlotId;
+      current.markers.add(label);
+    }
+  }, [anchors, slotsById, sceneReady, selectedSlotId]);
 
   const handleUpload = async (file: File) => {
     if (!file.name.toLowerCase().endsWith('.glb')) {
@@ -351,10 +401,17 @@ export function ParkingModel3D({
     try {
       const res = await api.suggestParking3DMapping({
         basementId: basement.id,
-        nodeNames: nodes.slice(0, 500).map((node) => node.name),
+        nodes: nodes.slice(0, 500).map(({ name, x, y, z, meshCount, vertexCount }) => ({
+          name,
+          x,
+          y,
+          z,
+          meshCount,
+          vertexCount,
+        })),
         parkingNumbers: unmappedNumbers.slice(0, 500),
       });
-      setSuggestions(res.matches);
+      setSuggestions(res.matches.map((match) => ({ ...match, selected: true })));
       toast.success('AI suggestions ready', res.message);
     } catch (err) {
       toast.error('AI mapping failed', getErrorMessage(err));
@@ -365,9 +422,10 @@ export function ParkingModel3D({
 
   const applySuggestions = () => {
     if (!suggestions) return;
+    const chosen = suggestions.filter((suggestion) => suggestion.selected);
     setAnchors((prev) => {
       const next = { ...prev };
-      for (const suggestion of suggestions) {
+      for (const suggestion of chosen) {
         const slot = slots.find((entry) => entry.parkingNumber === suggestion.parkingNumber);
         const node = nodes.find((entry) => entry.name === suggestion.nodeName);
         if (slot && node) next[slot.id] = { x: node.x, y: node.y, z: node.z, nodeName: node.name };
@@ -375,7 +433,7 @@ export function ParkingModel3D({
       return next;
     });
     setSuggestions(null);
-    toast.success('Suggestions applied', 'Review the anchors, then save the mapping.');
+    toast.success('Suggestions applied', `${chosen.length} anchor(s) added. Review them, then save the mapping.`);
   };
 
   const saveMapping = async () => {
@@ -476,6 +534,14 @@ export function ParkingModel3D({
         <div className="mt-3 grid gap-3 lg:grid-cols-[1.45fr_0.85fr]">
           <div>
             <div ref={containerRef} className="h-[380px] w-full overflow-hidden rounded-xl border border-ink/10 bg-navy-50" />
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+              {SLOT_STATUS_ORDER.map((status) => (
+                <span key={status} className="inline-flex items-center gap-1 text-[10.5px] font-medium text-ink-400">
+                  <span className="h-2 w-2 rounded-[2px]" style={{ background: SLOT_STATUS_META[status].hex }} />
+                  {SLOT_STATUS_META[status].short}
+                </span>
+              ))}
+            </div>
             <p className="mt-1.5 text-[11px] text-ink-400">
               Drag to orbit · scroll to zoom · click a bay marker to select it
               {selectedSlot ? ` · click the model to place ${selectedSlot.parkingNumber}` : ' · select a bay to start mapping'}
@@ -529,7 +595,10 @@ export function ParkingModel3D({
                     )}
                   >
                     <span className="font-mono">{slot.parkingNumber}</span>
-                    {anchors[slot.id] ? <Check className="h-3 w-3 text-leaf-600" /> : <Crosshair className="h-3 w-3 text-ink-300" />}
+                    <span className="flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-[2px]" style={{ background: SLOT_STATUS_META[slot.status].hex }} />
+                      {anchors[slot.id] ? <Check className="h-3 w-3 text-leaf-600" /> : <Crosshair className="h-3 w-3 text-ink-300" />}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -557,15 +626,51 @@ export function ParkingModel3D({
                 suggestions.length === 0 ? (
                   <p className="mt-2 text-[11.5px] text-ink-400">No confident matches were found.</p>
                 ) : (
-                  <div className="mt-2 space-y-1.5">
-                    {suggestions.map((suggestion) => (
-                      <p key={suggestion.parkingNumber} className="text-[11.5px] text-ink-600">
-                        <span className="font-mono font-bold">{suggestion.parkingNumber}</span> → {suggestion.nodeName}{' '}
-                        <span className="text-ink-300">({Math.round(suggestion.confidence * 100)}%)</span>
-                      </p>
-                    ))}
-                    <Button size="sm" onClick={applySuggestions} leftIcon={<Check className="h-3.5 w-3.5" />}>
-                      Apply {suggestions.length} suggestion(s)
+                  <div className="mt-2 space-y-2">
+                    <div className="scroll-thin max-h-52 space-y-1.5 overflow-y-auto">
+                      {suggestions.map((suggestion, index) => (
+                        <div key={suggestion.parkingNumber} className="rounded-lg border border-ink/8 bg-white p-1.5">
+                          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-ink-600">
+                            <input
+                              type="checkbox"
+                              className="h-3.5 w-3.5 accent-[#0e9fa1]"
+                              checked={suggestion.selected}
+                              onChange={(event) =>
+                                setSuggestions((prev) =>
+                                  prev?.map((entry, i) => (i === index ? { ...entry, selected: event.target.checked } : entry)) ?? null,
+                                )
+                              }
+                              aria-label={`Accept mapping for ${suggestion.parkingNumber}`}
+                            />
+                            <span className="font-mono">{suggestion.parkingNumber}</span>
+                            <span className="ml-auto text-ink-300">{Math.round(suggestion.confidence * 100)}%</span>
+                          </label>
+                          <select
+                            aria-label={`Model node for ${suggestion.parkingNumber}`}
+                            className="field-select mt-1 h-7 text-[11px]"
+                            value={suggestion.nodeName}
+                            onChange={(event) =>
+                              setSuggestions((prev) =>
+                                prev?.map((entry, i) => (i === index ? { ...entry, nodeName: event.target.value } : entry)) ?? null,
+                              )
+                            }
+                          >
+                            {nodes.map((node) => (
+                              <option key={node.name} value={node.name}>
+                                {node.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      ))}
+                    </div>
+                    <Button
+                      size="sm"
+                      onClick={applySuggestions}
+                      disabled={suggestions.filter((entry) => entry.selected).length === 0}
+                      leftIcon={<Check className="h-3.5 w-3.5" />}
+                    >
+                      Apply {suggestions.filter((entry) => entry.selected).length} selected
                     </Button>
                   </div>
                 )

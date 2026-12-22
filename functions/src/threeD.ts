@@ -8,6 +8,7 @@ import { deleteFile, downloadFile, saveFile, storageProviderForMode } from './bl
 import { requireEditorInventoryAccess } from './inventory';
 import { consumeRateLimit } from './rateLimit';
 import { geminiGenerateJson, parseGeminiJson } from './gemini';
+import { buildMappingPrompt, parseMappingNodes, parseParkingNumbers, type MappingNode } from './threeDMapping';
 import { asRecord, decodeBase64, requireId, requireString } from './validate';
 import { badRequest, notFound } from './errors';
 import type { BasementDoc } from './types';
@@ -63,20 +64,6 @@ export function validateAnchor(raw: unknown): ModelAnchor | null {
       ? record.nodeName.trim().slice(0, 120)
       : null;
   return { x: coordinate(record.x), y: coordinate(record.y), z: coordinate(record.z), nodeName };
-}
-
-/** De-duplicated, bounded list of strings from untrusted input. */
-export function parseStringList(raw: unknown, label: string, maxItems: number, maxLength: number): string[] {
-  if (!Array.isArray(raw)) throw badRequest(`${label} must be a list.`);
-  const out = [
-    ...new Set(
-      raw
-        .map((entry) => requireString(entry, label, { min: 1, max: maxLength }).trim())
-        .filter(Boolean),
-    ),
-  ];
-  if (out.length > maxItems) throw badRequest(`${label} can contain at most ${maxItems} entries.`);
-  return out;
 }
 
 async function loadBasement(basementId: string): Promise<BasementDoc> {
@@ -285,33 +272,23 @@ export interface MappingSuggestion {
 }
 
 export const suggestParking3DMapping = defineCallable<
-  { basementId: string; nodeNames: string[]; parkingNumbers: string[] },
+  { basementId: string; nodes: MappingNode[]; parkingNumbers: string[] },
   { matches: MappingSuggestion[]; model: string; message: string }
 >({ region: REGION, timeoutSeconds: 60 }, async (request) => {
   const actor = await requirePermission(request, 'parking_layouts.manage');
   await consumeRateLimit(actor.uid, 'suggestParking3DMapping', 10, 3600);
   const payload = asRecord(request.data);
   const basementId = requireId(payload.basementId, 'Basement');
-  const nodeNames = parseStringList(payload.nodeNames, 'Node names', 500, 120);
-  const parkingNumbers = parseStringList(payload.parkingNumbers, 'Parking numbers', 500, 60);
-  if (nodeNames.length === 0 || parkingNumbers.length === 0) {
-    throw badRequest('Load the 3D model and provide parking bays before asking for suggestions.');
-  }
+  const nodes = parseMappingNodes(payload.nodes);
+  const parkingNumbers = parseParkingNumbers(payload.parkingNumbers);
   await loadBasement(basementId);
 
-  const prompt = [
-    'You match residential parking bay numbers to named nodes of a 3D parking model.',
-    'Use only exact values from the two lists below. Omit a parking number when no node is a plausible match.',
-    'Return JSON exactly in this shape: {"matches":[{"parkingNumber":"A-101","nodeName":"node_name","confidence":0.9}]}',
-    'confidence is a number between 0 and 1. Never invent names.',
-    `Parking numbers: ${JSON.stringify(parkingNumbers)}`,
-    `Node names: ${JSON.stringify(nodeNames)}`,
-  ].join('\n');
+  const prompt = buildMappingPrompt(parkingNumbers, nodes);
 
   const { text, model } = await geminiGenerateJson(prompt);
   const parsed = parseGeminiJson<{ matches?: unknown }>(text);
   const rawMatches = Array.isArray(parsed.matches) ? parsed.matches : [];
-  const nodeSet = new Set(nodeNames);
+  const nodeSet = new Set(nodes.map((node) => node.name));
   const parkingSet = new Set(parkingNumbers);
   const usedNodes = new Set<string>();
   const matches: MappingSuggestion[] = [];

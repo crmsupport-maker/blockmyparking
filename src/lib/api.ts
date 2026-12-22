@@ -173,7 +173,11 @@ export const api = {
     callApi<typeof payload, { message: string }>('delete3DModel', payload),
   saveParking3DMapping: (payload: { basementId: string; mapping: Record<string, unknown> }) =>
     callApi<typeof payload, { updated: number; cleared: number; message: string }>('saveParking3DMapping', payload),
-  suggestParking3DMapping: (payload: { basementId: string; nodeNames: string[]; parkingNumbers: string[] }) =>
+  suggestParking3DMapping: (payload: {
+    basementId: string;
+    nodes: { name: string; x?: number; y?: number; z?: number; meshCount?: number; vertexCount?: number }[];
+    parkingNumbers: string[];
+  }) =>
     callApi<
       typeof payload,
       { matches: { parkingNumber: string; nodeName: string; confidence: number }[]; model: string; message: string }
