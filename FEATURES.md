@@ -19,7 +19,7 @@ Status legend:
 ---
 
 ## 1. Platform Overview
-
+  
 ### Purpose
 BMP lets residents of Ratna Corp. residential projects see live parking availability in their
 block, temporarily hold a bay, submit a parking request and receive a digital allotment letter.
