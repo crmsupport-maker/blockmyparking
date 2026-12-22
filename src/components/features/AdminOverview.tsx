@@ -340,7 +340,7 @@ export function AdminOverview({ scope }: { scope: 'admin' | 'developer' }) {
               />
             </div>
           ) : (
-            <div className="scroll-thin overflow-x-auto" tabIndex={0} aria-label="Booking activity table, scrollable">
+            <div className="scroll-thin overflow-x-auto" role="region" tabIndex={0} aria-label="Booking activity table, scrollable">
               <table className="w-full min-w-[680px] text-left text-[13px]">
                 <thead className="border-b border-ink/8 bg-paper/30 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-400">
                   <tr>

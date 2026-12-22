@@ -243,10 +243,10 @@ function SidebarBody({ nav, onNavigate, collapsed = false }: { nav: NavSection[]
                       onClick={onNavigate}
                       className={({ isActive }) =>
                         cn(
-                          'group flex items-center rounded-xl text-[13.5px] font-semibold transition-all',
-                          collapsed ? 'justify-center px-0 py-3' : 'gap-2.5 px-2.5 py-2.5',
+                          'group relative flex items-center rounded-lg text-[13px] font-semibold transition-colors',
+                          collapsed ? 'mx-auto h-10 w-10 justify-center' : 'gap-2.5 px-2.5 py-2',
                           isActive
-                            ? 'bg-ink text-white shadow-[0_6px_16px_-8px_rgba(11,18,32,0.6)]'
+                            ? 'bg-brand-50 text-brand-900 ring-1 ring-brand-200/70'
                             : 'text-ink-500 hover:bg-ink/[0.05] hover:text-ink',
                         )
                       }
@@ -256,7 +256,7 @@ function SidebarBody({ nav, onNavigate, collapsed = false }: { nav: NavSection[]
                           <item.icon
                             className={cn(
                               'h-4.5 w-4.5 shrink-0 transition-colors',
-                              isActive ? 'text-white' : 'text-ink-400 group-hover:text-ink',
+                              isActive ? 'text-brand-700' : 'text-ink-400 group-hover:text-ink',
                             )}
                             aria-hidden
                           />
