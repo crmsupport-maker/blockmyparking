@@ -7,7 +7,7 @@ type Size = 'sm' | 'md' | 'lg' | 'icon' | 'icon-sm';
 
 const VARIANT: Record<Variant, string> = {
   primary:
-    'bg-brand-600 text-white shadow-[0_8px_20px_-8px_rgba(225,29,72,0.65)] hover:bg-brand-700 active:bg-brand-800',
+    'bg-brand-600 text-white shadow-[0_8px_20px_-8px_rgba(11,127,130,0.55)] hover:bg-brand-700 active:bg-brand-800',
   dark: 'bg-ink text-white shadow-[0_8px_20px_-10px_rgba(11,18,32,0.6)] hover:bg-ink-700 active:bg-ink',
   outline: 'border border-ink/15 bg-white text-ink hover:border-ink/25 hover:bg-paper/70',
   ghost: 'text-ink-500 hover:bg-ink/[0.06] hover:text-ink',

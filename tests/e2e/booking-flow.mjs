@@ -211,11 +211,11 @@ async function registerResident(page, { fullName, mobile, customerCode, flatNumb
  */
 async function holdAndSubmit(page, note) {
   await goto(page, '/portal/find');
-  const availableTile = page.locator('button[role="listitem"][aria-label*="· Available ·"]').first();
+  const availableTile = page.locator('div[role="listitem"] button[aria-label*="Available"]').first();
   await availableTile.waitFor({ timeout: 25000 });
   const label = await availableTile.getAttribute('aria-label');
   assert.ok(label, 'available bay tile should expose an aria-label');
-  const parkingNumber = label.split(' · ')[0].trim();
+  const parkingNumber = label.split(' ')[0].trim();
   log(`  holding bay ${parkingNumber}`);
 
   await availableTile.click();
@@ -471,11 +471,11 @@ try {
   pass('Resident sees the rejection reason; cancel action is gone');
 
   await goto(rejectPage, '/portal/find');
-  await rejectPage.locator('button[role="listitem"]').first().waitFor({ timeout: 25000 });
-  const releasedTile = rejectPage.locator(`button[role="listitem"][aria-label^="${second.parkingNumber} · "]`);
+  await rejectPage.locator('div[role="listitem"] button').first().waitFor({ timeout: 25000 });
+  const releasedTile = rejectPage.locator(`div[role="listitem"] button[aria-label^="${second.parkingNumber} "][aria-label*="Available"]`);
   await releasedTile.waitFor({ timeout: 20000 });
   const releasedLabel = await releasedTile.getAttribute('aria-label');
-  assert.match(releasedLabel ?? '', /· Available ·/, `bay ${second.parkingNumber} should be available again after rejection`);
+  assert.match(releasedLabel ?? '', /Available/, `bay ${second.parkingNumber} should be available again after rejection`);
   pass(`Bay ${second.parkingNumber} was automatically released back to Available`);
 
   step('Admin audit log captures the workflow');

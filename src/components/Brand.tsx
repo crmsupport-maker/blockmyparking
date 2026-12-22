@@ -43,7 +43,7 @@ export function Brand({
     <Link
       to={to}
       className={cn('group inline-flex items-center gap-2.5', className)}
-      aria-label="BMP — Block My Parking, a Ratna Corp. platform"
+      aria-label={compact ? 'BMP — Block My Parking' : undefined}
     >
       <LogoMark className="h-10 w-10 transition-transform duration-300 group-hover:-rotate-3" />
       {compact ? null : (

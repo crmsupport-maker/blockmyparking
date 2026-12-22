@@ -116,11 +116,11 @@ export function SlotTile({ slot, now, mode, currentUserId, selected = false, onS
         ) : showType ? (
           <Icon className="h-3.5 w-3.5 shrink-0 opacity-65" aria-hidden />
         ) : null}
-      </span>
+      </span>{' '}
       <span className="flex items-center gap-1.5 text-[10px] font-semibold leading-none">
         <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', meta.dot)} aria-hidden />
         <span className="truncate">{statusLine}</span>
-      </span>
+      </span>{' '}
       {lockedByMe && lockLabel ? (
         <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-sun-500 px-1.5 py-0.5 font-mono text-[9.5px] font-bold leading-none text-white shadow-sm">
           {lockLabel}
@@ -145,11 +145,11 @@ export function SlotTile({ slot, now, mode, currentUserId, selected = false, onS
     className,
   );
 
-  const tooltip = `${slot.parkingNumber} · ${typeMeta.label} · ${meta.label}${slot.dimensions ? ` · ${slot.dimensions}` : ''}${isMine ? ' · Yours' : ''}`;
+  const accessibleName = `${slot.parkingNumber} ${statusLine}${lockLabel ? ` ${lockLabel}` : ''}${isMine && !lockedByMe ? ' Yours' : ''} · ${typeMeta.label}${slot.dimensions ? ` · ${slot.dimensions}` : ''}`;
 
   if (!clickable) {
     return (
-      <div className={baseClass} title={tooltip} aria-label={tooltip} role="listitem">
+      <div className={baseClass} title={accessibleName} aria-label={accessibleName}>
         {content}
       </div>
     );
@@ -160,10 +160,9 @@ export function SlotTile({ slot, now, mode, currentUserId, selected = false, onS
       type="button"
       className={baseClass}
       onClick={() => onSelect?.(slot)}
-      aria-label={tooltip}
+      aria-label={accessibleName}
       aria-pressed={selected}
-      title={tooltip}
-      role="listitem"
+      title={accessibleName}
     >
       {content}
     </button>

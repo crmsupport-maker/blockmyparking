@@ -432,12 +432,12 @@ export function AppShell() {
                 <button
                   type="button"
                   className="flex h-10 items-center gap-2 rounded-xl border border-ink/10 bg-white pl-1.5 pr-2.5 text-ink-600 transition hover:border-ink/20"
-                  aria-label="Account menu"
                 >
                   <Avatar name={profile.fullName} tone={role === 'viewer' ? 'brand' : 'ink'} className="h-7 w-7 rounded-lg text-[10px]" />
                   <span className="hidden max-w-[120px] truncate text-[13px] font-semibold text-ink md:block">
                     {profile.fullName.split(' ')[0]}
                   </span>
+                  <span className="sr-only">Account menu</span>
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-60">

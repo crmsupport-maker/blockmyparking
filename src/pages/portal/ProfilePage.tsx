@@ -275,7 +275,7 @@ export default function ProfilePage() {
                 <RolePill role={profile.role} />
               </div>
             </div>
-            <dl className="divide-y divide-ink/6 px-5">
+            <div className="divide-y divide-ink/6 px-5">
               <ReadOnlyRow icon={<Mail />} label="Email address" value={profile.email} />
               <ReadOnlyRow icon={<ShieldCheck />} label="Customer ID" value={profile.customerCode ?? 'Not assigned'} mono />
               <ReadOnlyRow icon={<Building2 />} label="Project" value={profile.projectName ?? '—'} />
@@ -283,7 +283,7 @@ export default function ProfilePage() {
               <ReadOnlyRow icon={<MapPin />} label="Flat / unit" value={profile.flatNumber ?? '—'} />
               <ReadOnlyRow icon={<Building2 />} label="Apartment configuration" value={profile.bhkType ?? 'Not set'} />
               <ReadOnlyRow icon={<CheckCircle2 />} label="Registered on" value={formatDateTime(profile.createdAt)} />
-            </dl>
+            </div>
           </section>
 
           <div className="rounded-2xl border border-brand-100 bg-brand-50/70 p-4 text-[12.5px] leading-relaxed text-ink-600">
@@ -304,8 +304,8 @@ function ReadOnlyRow({ icon, label, value, mono }: { icon: React.ReactElement; l
     <div className="flex items-center gap-3 py-3.5">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-paper text-ink-400 [&>svg]:h-3.5 [&>svg]:w-3.5">{icon}</span>
       <div className="min-w-0 flex-1">
-        <dt className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-300">{label}</dt>
-        <dd className={`mt-0.5 truncate text-[13px] font-semibold text-ink ${mono ? 'font-mono text-[12px]' : ''}`}>{value}</dd>
+        <span className="block text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-300">{label}</span>
+        <span className={`mt-0.5 block truncate text-[13px] font-semibold text-ink ${mono ? 'font-mono text-[12px]' : ''}`}>{value}</span>
       </div>
     </div>
   );

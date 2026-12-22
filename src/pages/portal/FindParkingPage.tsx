@@ -297,7 +297,7 @@ export default function FindParkingPage() {
               ).map((stat) => (
                 <div key={stat.label} className={cn('rounded-xl border px-3 py-2.5', stat.tone)}>
                   <p className="font-display text-[22px] font-extrabold leading-none">{stat.value}</p>
-                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider opacity-75">{stat.label}</p>
+                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider">{stat.label}</p>
                 </div>
               ))}
             </div>

@@ -237,7 +237,7 @@ export function ParkingLayout({
                   {available} available
                 </span>
               </header>
-              <div className="scroll-thin overflow-x-auto p-3 sm:p-4">
+              <div className="scroll-thin overflow-x-auto p-3 sm:p-4" tabIndex={0} aria-label={`${zone} parking layout, scrollable`}>
                 <div
                   className="grid min-w-max gap-2.5 rounded-xl bg-paper/70 p-3"
                   style={{ gridTemplateColumns: `repeat(${Math.min(maxCol, 14)}, minmax(88px, 1fr))` }}
@@ -245,7 +245,7 @@ export function ParkingLayout({
                   aria-label={`${zone} parking layout`}
                 >
                   {items.map((slot) => (
-                    <div key={slot.id} style={{ gridColumn: slot.col, gridRow: slot.row }}>
+                    <div key={slot.id} role="listitem" style={{ gridColumn: slot.col, gridRow: slot.row }}>
                       <SlotTile
                         slot={slot}
                         now={now}

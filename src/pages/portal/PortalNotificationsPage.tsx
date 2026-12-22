@@ -112,56 +112,61 @@ export default function PortalNotificationsPage() {
             const Icon = style.icon;
             const clickable = Boolean(item.bookingId || item.documentId) || !item.read;
             return (
-              <button
+              <div
                 key={item.id}
-                type="button"
-                onClick={() => void openNotification(item)}
-                disabled={!clickable}
                 className={cn(
-                  'flex w-full items-start gap-4 px-5 py-4 text-left transition',
+                  'flex items-start gap-4 px-5 py-4 transition',
                   item.read ? 'bg-white hover:bg-paper/50' : 'bg-brand-50/40 hover:bg-brand-50/70',
-                  !clickable && 'cursor-default',
                 )}
               >
                 <span className={cn('mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', style.className)}>
                   <Icon className="h-4.5 w-4.5" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-                    <p className={cn('text-[14px] leading-snug', item.read ? 'font-medium text-ink-600' : 'font-bold text-ink')}>
-                      {item.title}
-                      {!item.read ? <span className="ml-2 inline-block h-2 w-2 rounded-full bg-brand-600 align-middle" aria-label="Unread" /> : null}
-                    </p>
-                    <span className="shrink-0 text-[11.5px] font-medium text-ink-400" title={formatDateTime(item.createdAt)}>
-                      {formatRelative(item.createdAt)}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[13px] leading-relaxed text-ink-500">{item.message}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-3 text-[11.5px]">
+                  <button
+                    type="button"
+                    onClick={() => void openNotification(item)}
+                    disabled={!clickable}
+                    className={cn('block w-full text-left', clickable ? 'cursor-pointer' : 'cursor-default')}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+                      <p className={cn('text-[14px] leading-snug', item.read ? 'font-medium text-ink-600' : 'font-bold text-ink')}>
+                        {item.title}
+                        {!item.read ? <span className="ml-2 inline-block h-2 w-2 rounded-full bg-brand-600 align-middle" aria-label="Unread" /> : null}
+                      </p>
+                      <span className="shrink-0 text-[11.5px] font-medium text-ink-400" title={formatDateTime(item.createdAt)}>
+                        {formatRelative(item.createdAt)}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[13px] leading-relaxed text-ink-500">{item.message}</p>
                     {item.parkingNumber ? (
-                      <span className="rounded-full bg-paper px-2 py-0.5 font-mono font-semibold text-ink-500">Parking {item.parkingNumber}</span>
+                      <span className="mt-2 inline-block rounded-full bg-paper px-2 py-0.5 font-mono text-[11.5px] font-semibold text-ink-500">
+                        Parking {item.parkingNumber}
+                      </span>
                     ) : null}
-                    {item.bookingId ? (
-                      <Link
-                        to={`/portal/bookings/${item.bookingId}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="font-bold text-brand-700 underline-offset-4 hover:underline"
-                      >
-                        Open request →
-                      </Link>
-                    ) : null}
-                    {item.documentId && !item.bookingId ? (
-                      <Link
-                        to="/portal/documents"
-                        onClick={(e) => e.stopPropagation()}
-                        className="font-bold text-brand-700 underline-offset-4 hover:underline"
-                      >
-                        Open documents →
-                      </Link>
-                    ) : null}
-                  </div>
+                  </button>
+                  {item.bookingId || item.documentId ? (
+                    <div className="mt-2 flex flex-wrap items-center gap-3 text-[11.5px]">
+                      {item.bookingId ? (
+                        <Link
+                          to={`/portal/bookings/${item.bookingId}`}
+                          className="inline-flex min-h-6 items-center font-bold text-brand-700 underline-offset-4 hover:underline"
+                        >
+                          Open request →
+                        </Link>
+                      ) : null}
+                      {item.documentId && !item.bookingId ? (
+                        <Link
+                          to="/portal/documents"
+                          className="inline-flex min-h-6 items-center font-bold text-brand-700 underline-offset-4 hover:underline"
+                        >
+                          Open documents →
+                        </Link>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </div>
-              </button>
+              </div>
             );
           })}
         </div>
