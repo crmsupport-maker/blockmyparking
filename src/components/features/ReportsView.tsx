@@ -199,17 +199,17 @@ export function ReportsView({ scope, eyebrow, title, description }: ReportsViewP
   const exportSlots = (format: 'xlsx' | 'csv') => {
     const rows = slotsToRows(scopedSlots);
     if (format === 'csv') exportRowsToCsv(`${exportBase}-parking-slots.csv`, rows);
-    else exportRowsToXlsx(`${exportBase}-parking-slots.xlsx`, 'Parking slots', rows);
+    else void exportRowsToXlsx(`${exportBase}-parking-slots.xlsx`, 'Parking slots', rows);
   };
   const exportBookings = (format: 'xlsx' | 'csv') => {
     const rows = bookingsToRows(scopedBookings);
     if (format === 'csv') exportRowsToCsv(`${exportBase}-booking-requests.csv`, rows);
-    else exportRowsToXlsx(`${exportBase}-booking-requests.xlsx`, 'Booking requests', rows);
+    else void exportRowsToXlsx(`${exportBase}-booking-requests.xlsx`, 'Booking requests', rows);
   };
   const exportCustomers = (format: 'xlsx' | 'csv') => {
     const rows = customersToRows(scopedCustomers);
     if (format === 'csv') exportRowsToCsv(`${exportBase}-customers.csv`, rows);
-    else exportRowsToXlsx(`${exportBase}-customers.xlsx`, 'Customers', rows);
+    else void exportRowsToXlsx(`${exportBase}-customers.xlsx`, 'Customers', rows);
   };
 
   const editorReportsDisabled = role === 'editor' && !settings.permissions.editorCanViewReports;

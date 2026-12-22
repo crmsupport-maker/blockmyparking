@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import * as XLSX from 'xlsx';
 import {
   BOOKING_STATUS_ORDER,
   CUSTOMER_LEGEND,
@@ -13,6 +12,7 @@ import {
   buildInventoryTemplateRows,
   bookingsToRows,
   customersToRows,
+  parseCsv,
   parseInventoryFile,
   parseInventoryRowsForApi,
   slotStatusChartData,
@@ -101,17 +101,24 @@ describe('status colour language', () => {
 });
 
 describe('inventory import parsing', () => {
-  function makeWorkbookFile(rows: Record<string, unknown>[], sheetName = 'Inventory'): File {
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(rows), sheetName);
-    const data = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
-    return new File([data], 'inventory.xlsx', {
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    });
+  function makeCsvFile(rows: Record<string, unknown>[], fileName = 'Inventory.csv'): File {
+    const header = Object.keys(rows[0]);
+    const lines = [
+      header.join(','),
+      ...rows.map((row) => header.map((key) => `"${String(row[key] ?? '').replace(/"/g, '""')}"`).join(',')),
+    ];
+    return new File([lines.join('\r\n')], fileName, { type: 'text/csv' });
   }
 
+  it('parses quoted CSV values', () => {
+    expect(parseCsv('a,b\r\n"x,1","he said ""hi"""')).toEqual([
+      ['a', 'b'],
+      ['x,1', 'he said "hi"'],
+    ]);
+  });
+
   it('parses alias headers, trims values and numbers row/column', async () => {
-    const file = makeWorkbookFile([
+    const file = makeCsvFile([
       {
         'Parking No': ' A-101 ',
         Type: 'EV',
@@ -150,15 +157,12 @@ describe('inventory import parsing', () => {
   });
 
   it('fails when required columns are missing', async () => {
-    const file = makeWorkbookFile([{ 'Parking Number': 'A-101', Notes: 'no row or col' }]);
+    const file = makeCsvFile([{ 'Parking Number': 'A-101', Notes: 'no row or col' }]);
     await expect(parseInventoryFile(file)).rejects.toThrow(/Required column/);
   });
 
   it('fails on an empty data sheet', async () => {
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([['Parking Number', 'Row', 'Column']]), 'Empty');
-    const data = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
-    const file = new File([data], 'empty.xlsx');
+    const file = new File(['Parking Number,Row,Column'], 'empty.csv', { type: 'text/csv' });
     await expect(parseInventoryFile(file)).rejects.toThrow(/no data rows/);
   });
 

@@ -1,28 +1,117 @@
-import * as XLSX from 'xlsx';
+import { readSheet } from 'read-excel-file/browser';
+import writeXlsxFile from 'write-excel-file/browser';
 import type { BookingDoc, SlotDoc, UserDoc } from '@/types';
 import { downloadBlob, formatDateTime, tsToMillis } from './utils';
 import { BOOKING_STATUS_META, SLOT_STATUS_META, SLOT_TYPE_META } from './constants';
 
-// ── Generic spreadsheet export ───────────────────────────────────────────────
+// ── Generic spreadsheet helpers ─────────────────────────────────────────────
 
-export function exportRowsToXlsx(fileName: string, sheetName: string, rows: Record<string, unknown>[]): void {
-  const workbook = XLSX.utils.book_new();
-  const sheet = XLSX.utils.json_to_sheet(rows.length ? rows : [{ Note: 'No data available' }]);
-  const header = Object.keys(rows[0] ?? { Note: '' });
-  sheet['!cols'] = header.map((key) => ({ wch: Math.min(42, Math.max(14, key.length + 4)) }));
-  XLSX.utils.book_append_sheet(workbook, sheet, sheetName.slice(0, 31));
-  const data = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
-  downloadBlob(
-    new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
-    fileName.endsWith('.xlsx') ? fileName : `${fileName}.xlsx`,
+type SheetCell = string | number | boolean | null;
+type SheetRow = SheetCell[];
+
+function rowsToSheet(rows: Record<string, unknown>[]): { header: string[]; data: SheetRow[] } {
+  const source = rows.length ? rows : [{ Note: 'No data available' }];
+  const header = Object.keys(source[0]);
+  const data = source.map((row) =>
+    header.map((key): SheetCell => {
+      const value = row[key];
+      if (typeof value === 'number') return value;
+      if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+      if (value === null || value === undefined) return '';
+      return String(value);
+    }),
   );
+  return { header, data };
+}
+
+/** Excel export. Async because the browser writer returns a download handle. */
+export async function exportRowsToXlsx(
+  fileName: string,
+  sheetName: string,
+  rows: Record<string, unknown>[],
+): Promise<void> {
+  const { header, data } = rowsToSheet(rows);
+  const sheet: SheetRow[] = [header, ...data];
+  const columns = header.map((key) => ({ width: Math.min(42, Math.max(14, key.length + 4)) }));
+  const file = writeXlsxFile(sheet, { sheet: sheetName.slice(0, 31), columns });
+  await file.toFile(fileName.endsWith('.xlsx') ? fileName : `${fileName}.xlsx`);
+}
+
+function csvCell(value: unknown): string {
+  const text = value === null || value === undefined ? '' : String(value);
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
 export function exportRowsToCsv(fileName: string, rows: Record<string, unknown>[]): void {
-  const sheet = XLSX.utils.json_to_sheet(rows.length ? rows : [{ Note: 'No data available' }]);
-  const csv = XLSX.utils.sheet_to_csv(sheet);
-  downloadBlob(new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8' }), fileName.endsWith('.csv') ? fileName : `${fileName}.csv`);
+  const { header, data } = rowsToSheet(rows);
+  const csv = [header, ...data].map((row) => row.map(csvCell).join(',')).join('\r\n');
+  downloadBlob(
+    new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8' }),
+    fileName.endsWith('.csv') ? fileName : `${fileName}.csv`,
+  );
 }
+
+/** Small RFC-4180 style CSV parser (quoted fields, escaped quotes, CRLF). */
+export function parseCsv(text: string): string[][] {
+  const input = text.replace(/^\uFEFF/, '');
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let quoted = false;
+  for (let index = 0; index < input.length; index += 1) {
+    const char = input[index];
+    if (quoted) {
+      if (char === '"') {
+        if (input[index + 1] === '"') {
+          cell += '"';
+          index += 1;
+        } else quoted = false;
+      } else cell += char;
+    } else if (char === '"') {
+      quoted = true;
+    } else if (char === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (char === '\n') {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else if (char !== '\r') {
+      cell += char;
+    }
+  }
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows.filter((entry) => entry.some((value) => value.trim() !== ''));
+}
+
+export interface SpreadsheetData {
+  headers: string[];
+  rows: Record<string, unknown>[];
+  sheetName: string;
+}
+
+/** Reads CSV or XLSX/XLS through the maintained browser libraries. */
+export async function parseSpreadsheetFile(file: File): Promise<SpreadsheetData> {
+  const lower = file.name.toLowerCase();
+  let matrix: unknown[][];
+  if (lower.endsWith('.csv') || file.type === 'text/csv') {
+    matrix = parseCsv(await file.text());
+  } else {
+    matrix = await readSheet(file);
+  }
+  if (!matrix.length) throw new Error('The file is empty.');
+  const headers = (matrix[0] ?? []).map((header) => String(header ?? '').trim());
+  const rows = matrix
+    .slice(1)
+    .filter((row) => row.some((cell) => String(cell ?? '').trim() !== ''))
+    .map((row) => Object.fromEntries(headers.map((header, index) => [header, row[index] ?? ''])));
+  return { headers, rows, sheetName: file.name.replace(/\.[^.]+$/, '').slice(0, 31) || 'Sheet1' };
+}
+
 
 export function slotsToRows(slots: SlotDoc[]): Record<string, unknown>[] {
   return slots.map((s) => ({
@@ -127,16 +216,10 @@ function normalizeHeader(value: string): string {
 }
 
 export async function parseInventoryFile(file: File): Promise<ImportParseResult> {
-  const data = await file.arrayBuffer();
-  const workbook = XLSX.read(data, { type: 'array' });
-  const sheetName = workbook.SheetNames[0];
-  if (!sheetName) throw new Error('The file does not contain any sheets.');
-  const sheet = workbook.Sheets[sheetName];
-  const raw = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '', raw: false });
+  const { rows: raw, sheetName, headers } = await parseSpreadsheetFile(file);
   if (raw.length === 0) throw new Error('The file has a header row but no data rows.');
   if (raw.length > 2000) throw new Error('A single import can contain at most 2,000 rows. Split the file and try again.');
 
-  const headers = Object.keys(raw[0]);
   const mapping = new Map<string, keyof Omit<ParsedImportRow, 'rowNumber'>>();
   for (const header of headers) {
     const key = HEADER_ALIASES[normalizeHeader(header)];
@@ -193,7 +276,7 @@ export function buildInventoryTemplateRows(): Record<string, unknown>[] {
 export function downloadInventoryTemplate(format: 'xlsx' | 'csv'): void {
   const rows = buildInventoryTemplateRows();
   if (format === 'csv') exportRowsToCsv('bmp-inventory-import-template.csv', rows);
-  else exportRowsToXlsx('bmp-inventory-import-template.xlsx', 'Template', rows);
+  else void exportRowsToXlsx('bmp-inventory-import-template.xlsx', 'Template', rows);
 }
 
 // ── Misc helpers ─────────────────────────────────────────────────────────────

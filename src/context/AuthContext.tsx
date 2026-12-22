@@ -115,9 +115,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // The Firestore profile is the UI source of truth. If custom claims have
       // drifted (e.g. a role change just processed), force-refresh the ID
       // token once so Security Rules evaluate with the right role/status.
-      const claims = tokenResult.claims as { role?: string; status?: string };
-      if ((claims.role !== nextProfile.role || claims.status !== nextProfile.status) && claimSyncAttempted.current !== `${nextUser.uid}:${nextProfile.role}:${nextProfile.status}`) {
-        claimSyncAttempted.current = `${nextUser.uid}:${nextProfile.role}:${nextProfile.status}`;
+      const claims = tokenResult.claims as { role?: string; status?: string; projectId?: string; blockId?: string };
+      const scopeMismatch =
+        nextProfile.role === 'viewer' &&
+        (claims.projectId !== (nextProfile.projectId ?? '') || claims.blockId !== (nextProfile.blockId ?? ''));
+      const claimsKey = `${nextUser.uid}:${nextProfile.role}:${nextProfile.status}:${nextProfile.projectId ?? ''}:${nextProfile.blockId ?? ''}`;
+      if ((claims.role !== nextProfile.role || claims.status !== nextProfile.status || scopeMismatch) && claimSyncAttempted.current !== claimsKey) {
+        claimSyncAttempted.current = claimsKey;
         try {
           await nextUser.getIdToken(true);
           if (run !== seq.current) return;

@@ -306,7 +306,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
     const rows = slotsToRows(filteredSlots);
     const base = `bmp-inventory-${(selectedBasement?.code ?? 'basement').toLowerCase()}-${new Date().toISOString().slice(0, 10)}`;
     if (format === 'csv') exportRowsToCsv(`${base}.csv`, rows);
-    else exportRowsToXlsx(`${base}.xlsx`, 'Parking slots', rows);
+    else void exportRowsToXlsx(`${base}.xlsx`, 'Parking slots', rows);
     toast.success('Inventory exported', `${filteredSlots.length} bays exported as ${format.toUpperCase()}.`);
   };
 

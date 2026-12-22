@@ -32,6 +32,7 @@ import {
   badRequest,
   failedPrecondition,
   notFound,
+  permissionDenied,
 } from './errors';
 import type {
   AllocationDoc,
@@ -657,6 +658,12 @@ async function loadAuthorizedDocument(actor: Actor, documentId: string): Promise
         'This document has been revoked or replaced and is no longer available for download. Please contact the society office for assistance.',
       );
     }
+  }
+  // Editors are operational uploaders, not document administrators: they may
+  // only download files they uploaded themselves. Admins and Developers keep
+  // full access for legitimate administrative workflows.
+  if (actor.role === 'editor' && document.generatedBy !== actor.uid) {
+    throw permissionDenied('Editors can only download documents they uploaded. Please ask an Admin for access.');
   }
   return document;
 }

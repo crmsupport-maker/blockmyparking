@@ -134,3 +134,68 @@ order:
 
 This audit does not certify the application as fully secure: live R2, static hosting headers and
 the remaining dependency advisories still require the manual actions above.
+
+---
+
+# Phase 2 remediation (22 December 2026)
+
+This section supersedes the affected findings in sections B–D above.
+
+## Fixed
+
+### 1. Viewer parking-slot isolation (was D-8, Medium)
+- Viewers now carry `projectId` and `blockId` as trusted custom claims set by the backend from their Firestore profile (`functions/src/claims.ts`). Claims are written on registration, invitation activation, project/block changes and role changes.
+- `firestore.rules` allows a Viewer to read a parking slot only when it is active **and** its `projectId`/`blockId` equal the token claims. Unscoped or cross-project queries fail closed.
+- `AuthContext` force-refreshes the token when the claims are missing or stale.
+- Safe migration: `scripts/backfill-claims.mjs` (dry-run supported) rewrites only differing claims and never touches Firestore data. Run it **before** deploying the rules:
+  `npm run backfill-claims -- --service-account <key.json>`
+- Verified: emulator claim-drift repair (cleared claims were restored), rules tests for own-project success and cross-project/unscoped denial, and a normal resident login under the emulator.
+
+### 2. Editor private-document access (was D-9, Medium)
+- `loadAuthorizedDocument` now lets an Editor download only documents they uploaded (`generatedBy == actor.uid`). Admins and Developers keep full access.
+- Applies to both `getDocumentDownload` and `getDocumentDownloadUrl`, so signed URLs cannot bypass it.
+- Verified live in the emulator: Editor blocked from an Admin-uploaded KYC PDF and its signed URL, allowed for their own upload, Admin still allowed.
+
+### 3. Spreadsheet dependency (was D-10, High advisory)
+- Removed `xlsx@0.18.5`; replaced with the maintained browser libraries `read-excel-file` and `write-excel-file`.
+- `src/lib/importExport.ts` now provides the same API plus `parseCsv`/`parseSpreadsheetFile`; inventory import, report/audit exports and invitation bulk import use it. CSV parsing is implemented locally with quoted-field support.
+- Verified: unit tests (CSV parsing, alias headers, empty sheet, exports) and a real-browser round-trip (download the generated Excel template, re-import it: 5 rows recognised).
+
+### 4. Frontend security headers (was D-11, Medium)
+- A production policy was defined: CSP (self, Firebase Auth/Firestore endpoints, R2 endpoint, no objects, no framing), `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `HSTS`.
+- `vercel.json` uses `routes`, which Vercel does not allow to be combined with `headers`; rather than risk production routing, the exact dashboard configuration is documented in `docs/VERCEL_SECURITY_HEADERS.md`.
+- The CSP was verified against the running application with the header injected on every response: landing page, Firebase sign-in, and `/admin`, `/admin/bookings`, `/admin/inventory`, `/admin/customers`, `/admin/settings` all rendered with **zero CSP violations**. The production build contains only external module scripts (`script-src 'self'`).
+- **Still manual:** applying the headers in Vercel Project Settings.
+
+### 5. Dependency vulnerabilities (was D-14, Moderate/High)
+- Updated `@vercel/node` to 43.0.0.
+- Added scoped npm `overrides`: `undici@5 → 5.29.0`, `path-to-regexp@6 → 6.3.0`.
+- Root audit went from 23 (17 moderate, 6 high) to **21 (18 moderate, 3 high)**; the application-runtime `xlsx` high finding is gone.
+- Remaining high advisories are dev/build-tooling only: `@fastify/busboy` (via `undici@5` in `@vercel/node`), `undici`, and `tar` (via `@mapbox/node-pre-gyp` in `@vercel/nft`). They are not part of the deployed runtime bundle. Forcing major overrides would risk the local Vercel tooling without improving production.
+- `uuid@9` via `firebase-admin` remains a moderate advisory (buffer-bounds in v3/v5/v6); upgrading requires firebase-admin 14, which reintroduces an ESM-only `jose` that the current Vercel CommonJS runtime cannot load.
+
+## Remaining
+
+| Issue | Severity | Why | Next action |
+| --- | --- | --- | --- |
+| Static security headers not applied in Vercel | Medium | Dashboard-only with the current routing config | Apply `docs/VERCEL_SECURITY_HEADERS.md` values in Vercel Project Settings → Headers |
+| Dev-tooling advisories (`tar`, `busboy`, `undici`) | High advisory | Only in local build tooling, patched versions require breaking overrides | Track upstream releases; re-audit on updates |
+| `uuid` via firebase-admin | Moderate | Blocked by the Vercel ESM/CJS constraint | Revisit when the Vercel runtime supports `jose` v6 ESM |
+| R2 not configured in production | Operational | No bucket/API token | `docs/R2_STORAGE.md` |
+| Preview deployment origins | Low | `ALLOWED_ORIGINS` lists production origins only | Add preview origin when needed |
+| `sendTestEmail` diagnostic | Low | Kept as a temporary tool | Remove when no longer needed |
+
+## Test results (Phase 2)
+
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` | ✅ Pass |
+| `npm run build:app` | ✅ Pass |
+| `npm test` | ✅ 69 passing (10 files) |
+| Firestore rules tests | ✅ 22 passing, including new cross-project Viewer cases |
+| Full E2E | ✅ The pending Phase-1 run completed: ALL PASSED in 58.1s |
+| Claim backfill migration | ✅ Verified in emulator (drift repaired); not run against production |
+| Editor document access | ✅ Live emulator test passed |
+| Spreadsheet round-trip | ✅ Browser test passed (XLSX template → re-import) |
+| CSP | ✅ Locally verified with zero violations; production application pending |
+| `npm audit` | ⚠️ 21 advisories remain (18 moderate, 3 high), documented above |

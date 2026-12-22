@@ -10,6 +10,7 @@ import { consumeRateLimit } from './rateLimit';
 import { sendMail, appBaseUrl, SMTP_PASS_SECRET } from './mail';
 import { invitationEmail } from './emailTemplates';
 import { DEFAULT_BHK_ENTITLEMENTS, normalizeBhk } from './eligibility';
+import { claimsForUser } from './claims';
 import { asRecord, normalizeEmail, normalizeMobile, optionalString, requireId, requireString } from './validate';
 import { alreadyExists, badRequest, failedPrecondition, notFound } from './errors';
 import type { BasementDoc, BlockDoc, ProjectDoc, UserDoc } from './types';
@@ -487,7 +488,7 @@ export const activateCustomerInvitation = defineCallable<
     }
   }
 
-  await auth.setCustomUserClaims(uid, { role: 'viewer', status: 'active' });
+  await auth.setCustomUserClaims(uid, claimsForUser({ role: 'viewer', status: 'active', projectId: doc.projectId, blockId: doc.blockId }));
   const now = Timestamp.now();
   const userRef = db.collection('users').doc(uid);
 

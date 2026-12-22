@@ -46,6 +46,22 @@ service cloud.firestore {
       return isActive() && role() == 'viewer';
     }
 
+    function isEditor() {
+      return isActive() && role() == 'editor';
+    }
+
+    /**
+     * Customers may only read active bays in their own project/block. The
+     * scope comes from custom claims set by the backend from the user's
+     * profile - never from the request.
+     */
+    function viewerSlotScope(resourceData) {
+      return isViewer()
+        && resourceData.get('isActive', false) == true
+        && resourceData.get('projectId', '') == request.auth.token.get('projectId', '')
+        && resourceData.get('blockId', '') == request.auth.token.get('blockId', '');
+    }
+
     function isSelf(userId) {
       return isActive() && request.auth.uid == userId;
     }
@@ -84,7 +100,7 @@ service cloud.firestore {
     // Customers may only list active slots (query must include
     // `where('isActive', '==', true)`), staff can see deactivated slots.
     match /parkingSlots/{slotId} {
-      allow read: if isStaff() || (isActive() && resource.data.get('isActive', false) == true);
+      allow read: if isStaff() || viewerSlotScope(resource.data);
       allow write: if false;
     }
 

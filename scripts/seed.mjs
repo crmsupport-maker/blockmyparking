@@ -577,7 +577,7 @@ async function wipeEmulatorData() {
 
 // ── Account provisioning ────────────────────────────────────────────────────
 
-async function ensureAuthAccount({ email, fullName, role }) {
+async function ensureAuthAccount({ email, fullName, role, projectId, blockId }) {
   let uid;
   try {
     const existing = await adminAuth.getUserByEmail(email);
@@ -599,7 +599,11 @@ async function ensureAuthAccount({ email, fullName, role }) {
     });
     uid = created.uid;
   }
-  await adminAuth.setCustomUserClaims(uid, { role, status: 'active' });
+  await adminAuth.setCustomUserClaims(uid, {
+    role,
+    status: 'active',
+    ...(role === 'viewer' ? { projectId: projectId ?? '', blockId: blockId ?? '' } : {}),
+  });
   return uid;
 }
 

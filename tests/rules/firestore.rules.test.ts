@@ -35,8 +35,8 @@ const ADMIN_1 = 'admin-1';
 const DEV_1 = 'dev-1';
 
 const claims = {
-  viewer1: { role: 'viewer', status: 'active' },
-  viewer2: { role: 'viewer', status: 'active' },
+  viewer1: { role: 'viewer', status: 'active', projectId: 'project-active', blockId: 'block-active' },
+  viewer2: { role: 'viewer', status: 'active', projectId: 'project-other', blockId: 'block-other' },
   editor: { role: 'editor', status: 'active' },
   admin: { role: 'admin', status: 'active' },
   developer: { role: 'developer', status: 'active' },
@@ -67,6 +67,7 @@ const seed = {
   parkingSlots: {
     'slot-active': { projectId: 'project-active', blockId: 'block-active', basementId: 'basement-active', isActive: true, status: 'available' },
     'slot-deactivated': { projectId: 'project-active', blockId: 'block-active', basementId: 'basement-active', isActive: false, status: 'available' },
+    'slot-other': { projectId: 'project-other', blockId: 'block-other', basementId: 'basement-other', isActive: true, status: 'available' },
   },
   bookings: {
     'bk-1': { userId: VIEWER_1, bookingRef: 'BMP-2026-000001', status: 'submitted' },
@@ -197,9 +198,11 @@ describe('viewer reads', () => {
     await assertFails(getDoc(doc(db, 'blocks', 'block-inactive')));
     await assertFails(getDoc(doc(db, 'basements', 'basement-inactive')));
     await assertFails(getDoc(doc(db, 'parkingSlots', 'slot-deactivated')));
+    // Another project/block is out of scope even though the slot is active.
+    await assertFails(getDoc(doc(db, 'parkingSlots', 'slot-other')));
   });
 
-  it('can list active slots only when the query filters on isActive == true', async () => {
+  it('can list active slots only when the query is scoped to their project and block', async () => {
     const db = viewer1();
     await assertSucceeds(
       getDocs(
@@ -211,7 +214,18 @@ describe('viewer reads', () => {
         ),
       ),
     );
-    await assertSucceeds(getDocs(query(collection(db, 'parkingSlots'), where('isActive', '==', true))));
+    // Unscoped or cross-project queries must fail closed.
+    await assertFails(getDocs(query(collection(db, 'parkingSlots'), where('isActive', '==', true))));
+    await assertFails(
+      getDocs(
+        query(
+          collection(db, 'parkingSlots'),
+          where('projectId', '==', 'project-other'),
+          where('blockId', '==', 'block-other'),
+          where('isActive', '==', true),
+        ),
+      ),
+    );
     await assertFails(getDocs(collection(db, 'parkingSlots')));
     await assertFails(getDocs(query(collection(db, 'parkingSlots'), where('isActive', '==', false))));
   });

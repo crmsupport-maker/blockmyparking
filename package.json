@@ -21,6 +21,7 @@
     "seed": "node scripts/seed.mjs",
     "demo": "concurrently -k -s first -n emulators,app -c magenta,cyan \"npm:emulators\" \"wait-on tcp:127.0.0.1:8080 tcp:127.0.0.1:9099 tcp:127.0.0.1:5001 tcp:127.0.0.1:9199 && npm run seed && npm run dev\"",
     "set-role": "node scripts/set-role.mjs",
+    "backfill-claims": "node scripts/backfill-claims.mjs",
     "r2:check": "node scripts/r2-check.mjs",
     "functions:build": "npm --prefix functions run build",
     "deploy": "npm run build && npm --prefix functions run build && firebase deploy",
@@ -48,11 +49,12 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",
+    "read-excel-file": "^9.3.31",
     "recharts": "^3.11.3",
     "simple-icons": "^16.41.0",
     "tailwind-merge": "^3.7.3",
     "three": "^0.188.0",
-    "xlsx": "^0.18.5"
+    "write-excel-file": "^4.1.21"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",
@@ -63,7 +65,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.188.0",
-    "@vercel/node": "^42.0.2",
+    "@vercel/node": "^43.0.0",
     "@vitejs/plugin-react": "^6.3.1",
     "concurrently": "^10.1.0",
     "firebase-admin": "^13.10.0",
@@ -74,5 +76,9 @@
     "vite": "^8.4.5",
     "vitest": "^5.1.2",
     "wait-on": "^9.5.1"
+  },
+  "overrides": {
+    "undici@5": "5.29.0",
+    "path-to-regexp@6": "6.3.0"
   }
 }

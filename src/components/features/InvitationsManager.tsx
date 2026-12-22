@@ -5,7 +5,6 @@ import {
   orderBy,
   query,
 } from 'firebase/firestore';
-import * as XLSX from 'xlsx';
 import {
   Copy,
   FileUp,
@@ -22,6 +21,7 @@ import { ConfirmDialog, Modal } from '@/components/ui/Dialog';
 import { Alert, Badge, EmptyState, Field, PageHeader } from '@/components/ui/primitives';
 import { useToast } from '@/context/ToastContext';
 import { useStaffCatalog } from '@/hooks/useCatalog';
+import { parseSpreadsheetFile } from '@/lib/importExport';
 import { api } from '@/lib/api';
 import { db } from '@/lib/firebase';
 import { BHK_OPTIONS } from '@/lib/eligibility';
@@ -260,10 +260,7 @@ export function InvitationsManager() {
     setImporting(true);
     setImportReport(null);
     try {
-      const buffer = await file.arrayBuffer();
-      const workbook = XLSX.read(buffer, { type: 'array' });
-      const sheet = workbook.Sheets[workbook.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json<Record<string, string>>(sheet, { defval: '' });
+      const { rows } = await parseSpreadsheetFile(file);
       const failures: { row: number; message: string }[] = [];
       let added = 0;
       for (let index = 0; index < rows.length; index += 1) {

@@ -8,6 +8,7 @@ import { buildNotification } from './notifications';
 import { consumeRateLimit } from './rateLimit';
 import { assignableRoles, canManageUser } from './permissions';
 import { normalizeBhk } from './eligibility';
+import { claimsForUser } from './claims';
 import {
   asRecord,
   normalizeEmail,
@@ -116,7 +117,7 @@ export const registerCustomer = defineCallable<
   // Custom claims are set before the profile is created. Only the non-privileged
   // Viewer role can ever be self-assigned — privileged roles are provisioned by
   // staff-only callables or the operator script.
-  await auth.setCustomUserClaims(uid, { role: 'viewer', status: 'active' });
+  await auth.setCustomUserClaims(uid, claimsForUser({ role: 'viewer', status: 'active', projectId, blockId }));
   await auth.updateUser(uid, { displayName: fullName }).catch(() => undefined);
 
   const now = Timestamp.now();
@@ -278,7 +279,7 @@ export const createStaffUser = defineCallable<
   }
 
   try {
-    await auth.setCustomUserClaims(createdUid, { role, status: 'active' });
+    await auth.setCustomUserClaims(createdUid, claimsForUser({ role, status: 'active' }));
     const now = Timestamp.now();
     const notifySettings = await getNotificationSettings();
     const ref = db.collection('users').doc(createdUid);
@@ -511,14 +512,23 @@ export const updateUser = defineCallable<Record<string, unknown>, { message: str
     }
 
     // Sync Firebase Auth (claims + disabled flag) first so access is revoked promptly.
-    if (roleChanged || statusChanged) {
+    const orgChanged = 'projectId' in updates || 'blockId' in updates;
+    if (roleChanged || statusChanged || orgChanged) {
       if (statusChanged && nextStatus === 'active') {
         // Re-enable the Auth account before writing claims.
         await auth.updateUser(userId, { disabled: false }).catch((err) => {
           if ((err as { code?: string })?.code !== 'auth/user-not-found') throw err;
         });
       }
-      await auth.setCustomUserClaims(userId, { role: nextRole, status: nextStatus });
+      await auth.setCustomUserClaims(
+        userId,
+        claimsForUser({
+          role: nextRole,
+          status: nextStatus,
+          projectId: (updates.projectId as string | undefined) ?? target.projectId,
+          blockId: (updates.blockId as string | undefined) ?? target.blockId,
+        }),
+      );
       if (statusChanged) {
         await auth.updateUser(userId, { disabled: nextStatus === 'disabled' }).catch((err) => {
           if ((err as { code?: string })?.code !== 'auth/user-not-found') throw err;

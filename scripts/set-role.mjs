@@ -218,7 +218,12 @@ async function main() {
     );
   }
 
-  await auth.setCustomUserClaims(uid, { ...existingClaims, role: nextRole, status: nextStatus });
+  const scopedClaims = { role: nextRole, status: nextStatus };
+  if (nextRole === 'viewer') {
+    scopedClaims.projectId = existing?.projectId ?? existingClaims.projectId ?? '';
+    scopedClaims.blockId = existing?.blockId ?? existingClaims.blockId ?? '';
+  }
+  await auth.setCustomUserClaims(uid, scopedClaims);
   if (nextStatus === 'disabled') {
     await auth.revokeRefreshTokens(uid);
   } else {
