@@ -24,7 +24,7 @@ import {
   UserRound,
   X,
 } from 'lucide-react';
-import { Brand, RatnaCorpLockup } from '@/components/Brand';
+import { Brand } from '@/components/Brand';
 import { SocialLinks } from '@/components/SocialLinks';
 import { Button } from '@/components/ui/Button';
 import { Alert, Field } from '@/components/ui/primitives';
@@ -1256,9 +1256,6 @@ export default function LandingPage() {
               <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-white/50">
                 A secure digital parking management platform for Ratna Corp. residential projects.
               </p>
-              <div className="mt-5">
-                <RatnaCorpLockup light />
-              </div>
               <SocialLinks light className="mt-5" />
             </div>
             <div>

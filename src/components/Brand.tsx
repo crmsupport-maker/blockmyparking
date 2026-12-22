@@ -45,19 +45,11 @@ export function Brand({
       className={cn('group inline-flex items-center gap-2.5', className)}
       aria-label={compact ? 'BMP — Block My Parking' : undefined}
     >
-      <LogoMark className="h-10 w-10 transition-transform duration-300 group-hover:-rotate-3" />
+      <RatnaMark className="h-10 w-10 shrink-0 rounded-xl transition-transform duration-300 group-hover:-rotate-3" />
       {compact ? null : (
         <span className="flex flex-col leading-none">
           <span className={cn('font-display text-[19px] font-extrabold tracking-tight', light ? 'text-white' : 'text-ink')}>
-            BMP
-          </span>
-          <span
-            className={cn(
-              'mt-1 text-[8.5px] font-bold uppercase tracking-[0.19em]',
-              light ? 'text-white/55' : 'text-ink-400',
-            )}
-          >
-            Block My Parking
+            Ratna Corp.
           </span>
         </span>
       )}

@@ -72,7 +72,7 @@ function Breadcrumbs({ nav, role, homePath }: { nav: NavSection[]; role: Role; h
 
   const workspace = { label: WORKSPACE_LABEL[role], to: homePath };
   const page = match ? [{ label: match.label, to: match.to }] : [];
-  const crumbs = [{ label: 'BMP', to: '/' }, workspace, ...page].filter(
+  const crumbs = [{ label: 'Ratna Corp.', to: '/' }, workspace, ...page].filter(
     (crumb, index, all) => all.findIndex((entry) => entry.to === crumb.to && entry.label === crumb.label) === index,
   );
 
