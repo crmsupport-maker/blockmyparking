@@ -146,12 +146,12 @@ export const registerCustomer = defineCallable<
     {
       userId: uid,
       type: 'account_welcome',
-      title: 'Welcome to BMP — Block My Parking',
+      title: 'Welcome to Ratna Corp.',
       message: `Your customer profile is ready. You are registered to ${project.name}, ${block.name}, Flat ${flatNumber}. Explore available parking spaces in your block and submit your first request.`,
       emailTo: notifySettings.notifyOnSubmit ? email : null,
       email: notifySettings.notifyOnSubmit
         ? {
-            subject: 'Welcome to BMP — Block My Parking',
+            subject: 'Welcome to Ratna Corp.',
             heading: `Welcome to BMP, ${fullName}!`,
             lines: [
               `Your customer profile has been created for ${project.name} · ${block.name} · Flat / Unit ${flatNumber}.`,
@@ -315,7 +315,7 @@ export const createStaffUser = defineCallable<
               subject: `Your Ratna Corp. ${ROLE_LABELS[role]} account has been created`,
               heading: `Welcome to the BMP team, ${fullName}`,
               lines: [
-                `${actor.name} has created your ${ROLE_LABELS[role]} account on BMP — Block My Parking.`,
+                `${actor.name} has created your ${ROLE_LABELS[role]} account on Ratna Corp..`,
                 'Sign in using your email address and the initial password shared with you by your administrator. For security, change your password after your first sign-in.',
               ],
               ctaLabel: 'Sign in to BMP',
