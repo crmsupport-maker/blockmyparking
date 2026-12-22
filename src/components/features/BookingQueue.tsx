@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Ban,
   CheckCircle2,
@@ -21,6 +21,7 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Dialog';
 import { Alert, EmptyState, ListSkeleton, PageHeader } from '@/components/ui/primitives';
+import { Pagination } from '@/components/ui/Pagination';
 import { BookingStatusPill, SlotTypePill } from '@/components/StatusPills';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -57,6 +58,7 @@ export function BookingQueuePage({
 
   const [filter, setFilter] = useState<QueueFilter>('pending');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [action, setAction] = useState<ActionKind | null>(null);
   const [actionText, setActionText] = useState('');
@@ -96,6 +98,15 @@ export function BookingQueuePage({
       return true;
     });
   }, [bookings, filter, search]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [filter, search]);
+
+  const BOOKING_PAGE_SIZE = 10;
+  const totalPages = Math.max(1, Math.ceil(visible.length / BOOKING_PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagedBookings = visible.slice((currentPage - 1) * BOOKING_PAGE_SIZE, currentPage * BOOKING_PAGE_SIZE);
 
   const closeModal = () => {
     if (busy) return;
@@ -332,7 +343,7 @@ export function BookingQueuePage({
                 </tr>
               </thead>
               <tbody className="divide-y divide-ink/6">
-                {visible.map((booking) => (
+                {pagedBookings.map((booking) => (
                   <tr key={booking.id} className="group align-middle transition hover:bg-paper/40">
                     <td className="px-5 py-3.5">
                       <p className="font-mono text-[12.5px] font-bold text-ink">{booking.bookingRef}</p>
@@ -374,9 +385,7 @@ export function BookingQueuePage({
             </table>
           </div>
           <div className="flex items-center justify-between border-t border-ink/8 bg-paper/30 px-5 py-2.5 text-[11.5px] text-ink-400">
-            <span>
-              Showing {visible.length} of {bookings.length} recent requests
-            </span>
+            <Pagination page={currentPage} pageSize={BOOKING_PAGE_SIZE} total={visible.length} onPageChange={setPage} />
             <span>Times shown in IST</span>
           </div>
         </div>

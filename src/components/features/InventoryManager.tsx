@@ -37,6 +37,7 @@ import {
 } from '@/components/ui/controls';
 import { ConfirmDialog, Modal } from '@/components/ui/Dialog';
 import { Alert, EmptyState, Field, ListSkeleton, PageHeader } from '@/components/ui/primitives';
+import { Pagination } from '@/components/ui/Pagination';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { useSettings } from '@/hooks/useAdminData';
@@ -174,6 +175,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
+  const [page, setPage] = useState(1);
 
   const basementSlots = useMemo(
     () => (basementId ? slots.filter((s) => s.basementId === basementId) : []),
@@ -186,8 +188,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
     return counts;
   }, [basementSlots]);
 
-  const filteredSlots = useMemo(() => {
-    const needle = search.trim().toLowerCase();
+  const filteredSlots = useMemo(() => {    const needle = search.trim().toLowerCase();
     return basementSlots.filter((slot) => {
       if (statusFilter !== 'all' && slot.status !== statusFilter) return false;
       if (typeFilter !== 'all' && slot.slotType !== typeFilter) return false;
@@ -202,6 +203,15 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
       return true;
     });
   }, [basementSlots, search, statusFilter, typeFilter]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, statusFilter, typeFilter, basementId]);
+
+  const INVENTORY_PAGE_SIZE = 10;
+  const totalPages = Math.max(1, Math.ceil(filteredSlots.length / INVENTORY_PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagedSlots = filteredSlots.slice((currentPage - 1) * INVENTORY_PAGE_SIZE, currentPage * INVENTORY_PAGE_SIZE);
 
   const typesPresent = useMemo(
     () => SLOT_TYPE_ORDER.filter((t) => basementSlots.some((s) => s.slotType === t)),
@@ -779,7 +789,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-ink/6">
-                          {filteredSlots.map((slot) => (
+                          {pagedSlots.map((slot) => (
                             <SlotRow
                               key={slot.id}
                               slot={slot}
@@ -801,9 +811,9 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
                   {basementSlots.length > 0 ? (
                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/8 bg-paper/30 px-5 py-3 text-[12px] text-ink-400">
                       <span>
-                        Showing <span className="font-semibold text-ink-600">{filteredSlots.length}</span> of {basementSlots.length} bays in{' '}
-                        {selectedBasement.name}
+                        {basementSlots.length} bays in {selectedBasement.name}
                       </span>
+                      <Pagination page={currentPage} pageSize={INVENTORY_PAGE_SIZE} total={filteredSlots.length} onPageChange={setPage} />
                       <span className="hidden items-center gap-1.5 sm:inline-flex">
                         <Lock className="h-3.5 w-3.5" aria-hidden /> Staff view includes deactivated bays
                       </span>
