@@ -10,6 +10,7 @@ import {
 import { db, Timestamp } from './firebase';
 import { defineCallable } from './https';
 import { deleteFile, downloadFile, saveFile, storageProviderForMode } from './blobStore';
+import { assertFileSignature } from './fileSignatures';
 import { requestContext, requirePermission, type Actor } from './guards';
 import { buildAuditEntry, newAuditRef } from './audit';
 import { getPermissionSettings } from './settings';
@@ -634,6 +635,7 @@ export const uploadLayoutReference = defineCallable<
   const buffer = decodeBase64(payload.base64, 'Image');
   if (buffer.length === 0) throw badRequest('The uploaded image is empty.');
   if (buffer.length > MAX_LAYOUT_IMAGE_BYTES) throw badRequest('The layout reference image must be 2 MB or smaller.');
+  assertFileSignature(buffer, contentType, 'layout image');
 
   const basementRef = db.collection('basements').doc(basementId);
   const snap = await basementRef.get();

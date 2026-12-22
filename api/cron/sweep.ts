@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { timingSafeEqual } from 'node:crypto';
 import { applyExpressShims, resolveModuleExports } from '../_backend';
 import * as triggersModule from '../../functions/src/triggers';
 import * as emailQueueModule from '../../functions/src/emailQueue';
@@ -9,6 +10,12 @@ type EmailQueue = { processPendingEmails?: (limit: number) => Promise<{ sent: nu
 const runSweep = resolveModuleExports<SweepRunner>(triggersModule).runSweep;
 const processPendingEmails = resolveModuleExports<EmailQueue>(emailQueueModule).processPendingEmails;
 
+function safeEqual(a: string, b: string): boolean {
+  const left = Buffer.from(a);
+  const right = Buffer.from(b);
+  return left.length === right.length && timingSafeEqual(left, right);
+}
+
 /**
  * Daily maintenance endpoint (Vercel Cron on Hobby is limited to once/day).
  * Releases expired holds, expires unreviewed requests, retries missing letters
@@ -18,7 +25,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   applyExpressShims(req, res);
 
   const secret = process.env.CRON_SECRET;
-  if (secret && req.headers.authorization !== `Bearer ${secret}`) {
+  if (req.method !== 'GET') {
+    res.status(405).json({ error: 'Use GET.' });
+    return;
+  }
+  if (!secret) {
+    // Never expose a maintenance endpoint just because the secret is missing.
+    res.status(503).json({ error: 'CRON_SECRET is not configured.' });
+    return;
+  }
+  if (!safeEqual(req.headers.authorization ?? '', `Bearer ${secret}`)) {
     res.status(401).json({ error: 'Unauthorized' });
     return;
   }

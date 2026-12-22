@@ -6,7 +6,25 @@ import * as emailQueueModule from '../functions/src/emailQueue';
 type CallableHandler = (req: VercelRequest, res: VercelResponse) => Promise<void>;
 type EmailQueue = { processPendingEmails?: (limit: number) => Promise<{ sent: number; failed: number }> };
 
-const callables = resolveModuleExports<Record<string, CallableHandler>>(callablesModule);
+interface EndpointShape {
+  callableTrigger?: unknown;
+  eventTrigger?: unknown;
+}
+
+/**
+ * Only genuine callable endpoints may be dispatched. This is derived from the
+ * firebase-functions endpoint metadata, not from a hand-maintained name list,
+ * so a newly exported helper or trigger can never become publicly invokable.
+ */
+function isCallableHandler(handler: unknown): handler is CallableHandler {
+  return (
+    typeof handler === 'function' &&
+    Boolean((handler as { __endpoint?: EndpointShape }).__endpoint?.callableTrigger) &&
+    !(handler as { __endpoint?: EndpointShape }).__endpoint?.eventTrigger
+  );
+}
+
+const callables = resolveModuleExports<Record<string, unknown>>(callablesModule);
 const emailQueue = resolveModuleExports<EmailQueue>(emailQueueModule);
 const processPendingEmails = emailQueue.processPendingEmails;
 
@@ -28,7 +46,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   const body = (req.body ?? {}) as { name?: string; data?: unknown };
   const name = typeof body.name === 'string' ? body.name : '';
   const callable = name ? callables[name] : undefined;
-  if (!name || !callable || NON_CALLABLE_EXPORTS.has(name)) {
+  if (!name || !callable || !isCallableHandler(callable) || NON_CALLABLE_EXPORTS.has(name)) {
     res.status(404).json({ error: { status: 'NOT_FOUND', message: 'Unknown callable.' } });
     return;
   }

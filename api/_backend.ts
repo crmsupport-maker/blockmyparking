@@ -67,6 +67,9 @@ interface ExpressLikeRequest {
 export function applyExpressShims(rawReq: unknown, rawRes: unknown): void {
   const req = rawReq as ExpressLikeRequest;
   const res = rawRes as Record<string, unknown>;
+  const headerWriter = (res as { setHeader?: (key: string, value: string) => void }).setHeader;
+  headerWriter?.('X-Content-Type-Options', 'nosniff');
+  headerWriter?.('Cache-Control', 'no-store');
   if (!req.header) {
     req.header = (name: string) => {
       const value = req.headers[String(name).toLowerCase()];

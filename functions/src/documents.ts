@@ -14,6 +14,7 @@ import { db, Timestamp } from './firebase';
 import { RATNA_LOGO_BASE64 } from './brandLogo';
 import { downloadFile, fileMetadata, fileStorageMode, presignDownload, presignUpload, saveFile, storageProviderForMode } from './blobStore';
 import { assertSafeObjectKey } from './r2Storage';
+import { assertFileSignature } from './fileSignatures';
 import { defineCallable } from './https';
 import { getActor, requestContext, requirePermission, type Actor } from './guards';
 import { buildAuditEntry, newAuditRef } from './audit';
@@ -694,6 +695,9 @@ export const getDocumentDownloadUrl = defineCallable<
   const payload = asRecord(request.data);
   const documentId = requireId(payload.documentId, 'Document id');
   const document = await loadAuthorizedDocument(actor, documentId);
+  if (document.storageProvider && document.storageProvider !== 'cloudflare-r2') {
+    throw failedPrecondition('This document is not stored in Cloudflare R2. Use the standard document download.');
+  }
   if (fileStorageMode() !== 'r2') {
     throw failedPrecondition('Signed download links are not enabled. Use the standard document download.');
   }
@@ -730,6 +734,7 @@ export const uploadCustomerDocument = defineCallable<
   const buffer = decodeBase64(payload.base64, 'File');
   if (buffer.length === 0) throw badRequest('The uploaded file is empty.');
   if (buffer.length > MAX_UPLOAD_BYTES) throw badRequest('The file must be 3 MB or smaller.');
+  assertFileSignature(buffer, contentType, 'document');
 
   const userSnap = await db.collection('users').doc(userId).get();
   if (!userSnap.exists) throw notFound('Customer not found.');
@@ -922,11 +927,13 @@ export const finalizeCustomerDocumentUpload = defineCallable<
 
   const meta = await fileMetadata(objectKey);
   if (!meta) throw notFound('The uploaded file could not be found in storage. Please upload it again.');
-  if (meta.size <= 0) throw badRequest('The uploaded file is empty.');
-  if (meta.size > MAX_UPLOAD_BYTES) throw badRequest('The file must be 3 MB or smaller.');
+  const uploaded = await downloadFile(objectKey);
+  if (uploaded.length <= 0) throw badRequest('The uploaded file is empty.');
+  if (uploaded.length > MAX_UPLOAD_BYTES) throw badRequest('The file must be 3 MB or smaller.');
   if (!(ALLOWED_UPLOAD_MIME as readonly string[]).includes(meta.contentType)) {
     throw badRequest('That file type is not allowed. Use PDF, JPG, PNG or WEBP.');
   }
+  assertFileSignature(uploaded, meta.contentType, 'document');
 
   const seq = await db.runTransaction(async (tx) => {
     const counterRef = db.collection('counters').doc('customerDocumentRef');
@@ -950,7 +957,7 @@ export const finalizeCustomerDocumentUpload = defineCallable<
     status: 'active',
     fileName,
     mimeType: meta.contentType,
-    size: meta.size,
+    size: uploaded.length,
     storagePath: objectKey,
     storageProvider: storageProviderForMode(),
     uploadStatus: 'completed',
@@ -987,7 +994,7 @@ export const finalizeCustomerDocumentUpload = defineCallable<
       entityId: docId,
       projectId: customer.projectId ?? undefined,
       summary: `Uploaded "${label}" (${docRef}) for ${customer.fullName} via Cloudflare R2`,
-      metadata: { userId, label, fileName, contentType: meta.contentType, size: meta.size, objectKey, provider: 'cloudflare-r2' },
+      metadata: { userId, label, fileName, contentType: meta.contentType, size: uploaded.length, objectKey, provider: 'cloudflare-r2' },
       request: requestContext(request),
     }),
   );
