@@ -60,7 +60,6 @@ Open (see the audit report for severity and exact remediation):
 1. Static CSP/security headers not yet applied in Vercel.
 2. Dev/build-tooling dependency advisories (`tar`, `@fastify/busboy`, `undici`).
 3. `uuid@9` moderate advisory via `firebase-admin` (blocked by the Vercel ESM/CJS constraint).
-4. `sendTestEmail` diagnostic callable still present.
 5. Preview deployments are not in `ALLOWED_ORIGINS` unless added.
 
 Fixed: viewer project/block scoping (code + rules + tests), Editor document downloads,
@@ -90,6 +89,7 @@ signature validation, presigned provider checks, prompt-injection guards, API re
 
 - **Firebase:** Blaze (for Functions/Storage), or use the Vercel backend; Auth email templates.
 - **Vercel:** apply security headers; confirm `ALLOWED_ORIGINS`, `CRON_SECRET`, SMTP, Gemini, R2.
+- **Firestore backups:** PITR is DISABLED, no backup schedules exist, delete protection is DISABLED and version retention is 1 hour (verified 22 Dec 2026). Enable PITR + a daily backup schedule + delete protection and test a restore.
 - **Cloudflare:** R2 bucket + API token (+ CORS) if R2 is enabled.
 - **Backups:** Firestore exports/PITR, file mirroring, Auth export (`docs/BACKUP_RECOVERY.md`).
 - **SMTP:** provider credentials and verified sender domain.
@@ -98,11 +98,11 @@ signature validation, presigned provider checks, prompt-injection guards, API re
 ## Recommended next tasks
 1. Apply security headers in Vercel and verify the production CSP.
 2. Run the claims backfill, deploy the scoped rules, then remove the old permissive rule.
-3. Activate R2 and run `npm run r2:check`.
-4. Configure Firestore backups + PITR and test a restore.
+3. Configure Firestore backups + PITR + delete protection and test a restore.
+4. Activate R2 and run `npm run r2:check`.
 5. Replace the remaining dev-tool dependency risks when upstream patches land.
 6. Add route-level code splitting and Firestore pagination.
-7. Remove `sendTestEmail` once SMTP is fully confirmed.
-8. Add hostile-file test fixtures for the importer (malformed DXF/GLTF/PDF).
-9. Split the largest backend/frontend modules.
-10. Build the async layout-processing queue.
+7. Add hostile-file test fixtures for the importer (malformed DXF/GLTF/PDF).
+8. Split the largest backend/frontend modules.
+9. Build the async layout-processing queue.
+10. Add multi-residency support (one account per flat today).

@@ -5,8 +5,6 @@ import { defineCallable } from './https';
 import { requirePermission } from './guards';
 import { buildAuditEntry, newAuditRef } from './audit';
 import { consumeRateLimit } from './rateLimit';
-import { sendMail, SMTP_PASS_SECRET } from './mail';
-import { testEmail } from './emailTemplates';
 import {
   asRecord,
   normalizeEmail,
@@ -121,50 +119,6 @@ export const updateContactMessage = defineCallable<
   );
   await batch.commit();
   return { message: status === 'resolved' ? 'Message marked as resolved.' : 'Message re-opened.' };
-});
-
-// ── Temporary SMTP delivery test ───────────────────────────────────────────
-
-export const sendTestEmail = defineCallable<
-  { to: string },
-  { delivered: boolean; provider: string; id: string | null; error: string | null; message: string }
->({ region: REGION, timeoutSeconds: 60, secrets: [SMTP_PASS_SECRET] }, async (request) => {
-  const actor = await requirePermission(request, 'email_management.manage');
-  const payload = asRecord(request.data);
-  const to = normalizeEmail(payload.to, 'Recipient email');
-  await consumeRateLimit(actor.uid, 'sendTestEmail', 5, 600);
-
-  const content = testEmail({ to, sentAt: new Date().toISOString(), region: REGION });
-  const result = await sendMail({ to, ...content });
-  const delivered = result.ok && result.provider !== 'console';
-  const error = result.ok
-    ? result.provider === 'console'
-      ? 'SMTP is not configured in this environment, so the message was only logged to the console.'
-      : null
-    : (result.error ?? 'The mail service did not accept the message.');
-
-  await newAuditRef()
-    .set(
-      buildAuditEntry({
-        actor,
-        action: 'email.test_sent',
-        entityType: 'email',
-        entityId: to,
-        summary: `Sent test email to ${to} via ${result.provider}${delivered ? '' : ' (not delivered)'}`,
-        metadata: { to, provider: result.provider, delivered, error },
-      }),
-    )
-    .catch(() => undefined);
-
-  return {
-    delivered,
-    provider: result.provider,
-    id: result.id ?? null,
-    error,
-    message: delivered
-      ? `Test email accepted by ${result.provider} for ${to}.`
-      : `Test email was not delivered: ${error}`,
-  };
 });
 
 // Keep optional helper referenced.

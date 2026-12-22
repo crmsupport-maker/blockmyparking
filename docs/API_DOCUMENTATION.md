@@ -139,7 +139,6 @@ permission from `functions/src/permissionRegistry.ts`.
 | --- | --- | --- | --- |
 | `submitContactMessage` | `public` (rate limited) | `name, email, phone?, subject, message` | `{ id, message }` |
 | `updateContactMessage` | `perm:contact_messages.update` | `messageId, status('new'\|'resolved')` | `{ message }` |
-| `sendTestEmail` | `perm:email_management.manage` | `to` | `{ delivered, provider, id, error, message }` |
 | `runExpirySweep` | `perm:maintenance.run` | – | `SweepResult & { message }` |
 | `getSystemHealth` | `perm:security.read` (Developer only by default) | – | `SystemHealth` |
 

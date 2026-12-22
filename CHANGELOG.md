@@ -12,6 +12,9 @@ hashes refer to `main`.
 - **Environment validation** script (`npm run check:env`) that prints variable names/status only.
 - Documentation set completed: `API_DOCUMENTATION.md`, `DATABASE_SCHEMA.md`,
   `BACKUP_RECOVERY.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`.
+- Production readiness gate: removed the temporary `sendTestEmail` diagnostic; verified CSP on
+  Admin and Developer pages; added the claims migration checklist; recorded Firestore backup/PITR
+  status (disabled) and R2 status (not configured).
 
 ## Security remediation phase 2 (`a6c08c5`)
 - Viewer parking reads scoped to the resident's project/block via trusted custom claims,

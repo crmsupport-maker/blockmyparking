@@ -199,3 +199,46 @@ This section supersedes the affected findings in sections B–D above.
 | Spreadsheet round-trip | ✅ Browser test passed (XLSX template → re-import) |
 | CSP | ✅ Locally verified with zero violations; production application pending |
 | `npm audit` | ⚠️ 21 advisories remain (18 moderate, 3 high), documented above |
+
+---
+
+# Production readiness gate (22 December 2026)
+
+Reviewed commits `6cd05b1`, `a6c08c5`, `437fb9c` and the current `main`.
+
+## Completed
+
+- **`sendTestEmail` removed.** The temporary diagnostic callable, its Developer settings card and its email template were deleted. Verified by typecheck and the unit suite. The SMTP path remains covered by the notification email queue.
+- **CSP verified.** The policy documented in `docs/VERCEL_SECURITY_HEADERS.md` was injected on every response in Chrome and the landing page, Firebase sign-in and the Admin pages *and* the Developer pages (`/developer`, `/developer/health`, `/developer/permissions`, `/developer/audit-logs`) rendered with **zero CSP violations**. The production build contains only external module scripts.
+- **Claims migration checklist added** (`docs/CLAIMS_MIGRATION_CHECKLIST.md`): dry-run, expected output, scope review, apply, re-verify (0 changes), rules deployment order, post-deploy checks and rollback.
+- **Multi-project access:** verified live in the emulator that moving a resident from project A to project B updates their token claims (`project-river`/`block-river-wa`) through the real `updateUser` callable, so legitimate users keep access to their new project. Single-residence limitation documented; staff are unscoped.
+- **Secrets/environment review:** tracked-file scan found only documented placeholders in `.env.example` files; `.env.local` and `functions/.env.local` remain git-ignored; Vercel production has the expected variable names (Firebase web config, service account, SMTP, Gemini, R2/Storage mode, CRON_SECRET, ALLOWED_ORIGINS).
+
+## Blockers found (not authorized to change)
+
+| Blocker | Verified state | Severity | Exact action |
+| --- | --- | --- | --- |
+| Firestore backups | PITR **DISABLED**; no backup schedules; delete protection **DISABLED**; version retention 1 hour | High (data loss) | Firebase Console → Firestore → Backups: enable PITR, add a daily schedule (14-day retention) and delete protection; then test a restore to a scratch project (`docs/BACKUP_RECOVERY.md`) |
+| Static security headers | Policy verified but not applied in Vercel | Medium | Vercel → Project → Settings → Headers, values in `docs/VERCEL_SECURITY_HEADERS.md` |
+| Claims/rules deployment | Backfill not run against production; scoped rules not deployed | Medium | Follow `docs/CLAIMS_MIGRATION_CHECKLIST.md` with authorization |
+| Cloudflare R2 | Not configured (`R2_*` absent); `npm run r2:check` exits with “R2 is not configured” | Operational | Create the private bucket/token, add Vercel env, run the check (`docs/R2_STORAGE.md`) |
+| Dependency advisories | 21 remain (3 high, dev/build tooling) | Moderate | Track upstream; no safe major override yet |
+
+## Final test results
+
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` | ✅ Pass |
+| `npm run functions:build` | ✅ Pass |
+| `npm run build:app` | ✅ Pass |
+| `npm test` | ✅ 69 passing (10 files) |
+| Firestore rules tests | ✅ 22 passing |
+| Full E2E | ✅ Last completed run passed; gate re-run result recorded in the deployment report |
+| CSP injection test | ✅ No violations |
+| Claim propagation test | ✅ Passed |
+| R2 integration check | ⛔ Not run - not configured |
+| Backup restore test | ⛔ Not possible - no backups exist |
+
+## Verdict
+
+**NO-GO for the claims/scoped-rules migration and for production sign-off until backups are enabled and the security headers are applied.** The currently deployed application can keep running, but it should not be treated as production-ready without those two fixes. No production data, credentials or deployment configuration was changed during this gate.

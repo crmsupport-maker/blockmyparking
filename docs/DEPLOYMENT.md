@@ -187,3 +187,47 @@ additional staff are managed from **Developer → Users & roles** / **Admin → 
 - Functions v2 requires the **Blaze** plan; confirm billing before deploying.
 
 Once those are resolved, `npm run deploy` is the single command that ships the full stack.
+
+---
+
+## 9. Production readiness gate & rollback
+
+Do not deploy the pending scoped-rules migration without completing this gate.
+Current gate verdict: **NO-GO** until backups and security headers are in place
+(`docs/SECURITY_AUDIT_REPORT.md`, `PROJECT_STATUS.md`).
+
+### Pre-deployment checklist
+- [ ] Firestore PITR enabled + a recent export/backup exists, and a restore was tested
+      (`docs/BACKUP_RECOVERY.md`).
+- [ ] Security headers configured in Vercel (`docs/VERCEL_SECURITY_HEADERS.md`) and the
+      production CSP smoke-tested on a preview deployment.
+- [ ] `npm run typecheck && npm test && npm run build:app && npm run test:rules` pass.
+- [ ] Full E2E passed on the final commit.
+- [ ] `npm run backfill-claims -- --service-account <key> --dry-run` reviewed.
+- [ ] Current Firestore rules version noted; current Vercel deployment URL saved.
+- [ ] R2 (if used) configured and `npm run r2:check` passed.
+
+### Recommended deployment order (requires authorization)
+1. **Backup first** - export Firestore; note the rules version.
+2. **Vercel headers** - apply in Project Settings; smoke-test on a preview deployment.
+3. **Claims backfill** - `npm run backfill-claims -- --service-account <key>` (see checklist).
+4. **Frontend** - `vercel --prod --yes` (contains the claim-refresh logic).
+5. **Rules** - `npx firebase-tools deploy --only firestore:rules --project blockmyparking-3b98a`.
+6. **Verify** - resident board, cross-project denial, admin inventory, booking hold/submit,
+   invitation activation, document download, email send.
+
+### Rollback
+- **Rules:** Firebase Console → Firestore → Rules → version history → restore the previous
+  version (or `git show <prev>:firestore.rules` and deploy). Takes effect immediately.
+- **Frontend:** Vercel → Deployments → previous deployment → **Promote / Instant Rollback**.
+- **Functions/API:** redeploy the previous git commit (`vercel --prod` after checking it out, or
+  Vercel rollback).
+- **Claims:** extra claims are harmless; if an account is wrong, re-run
+  `npm run set-role -- --email <email> --service-account <key>` or the backfill.
+- **Environment variables:** restore from the password manager; never from chat history.
+- **Data:** do not overwrite production data during a rollback; restore to a scratch project
+  first.
+
+### Emergency stop
+If residents lose access after the rules deploy: roll back the rules immediately (step above),
+then investigate claims before redeploying.
