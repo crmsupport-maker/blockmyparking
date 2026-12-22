@@ -329,6 +329,11 @@ export const api = {
   runExpirySweep: () => callApi<Record<string, never>, SweepResult>('runExpirySweep'),
   updateContactMessage: (payload: { messageId: string; status: 'new' | 'resolved' }) =>
     callApi<typeof payload, { message: string }>('updateContactMessage', payload),
+  replyToContactMessage: (payload: { messageId: string; subject?: string; body: string }) =>
+    callApi<typeof payload, { sent: boolean; provider: string; error: string | null; message: string }>(
+      'replyToContactMessage',
+      payload,
+    ),
 
   // Permission Management Centre
   getMyPermissions: () =>

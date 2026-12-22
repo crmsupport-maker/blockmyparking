@@ -1,10 +1,12 @@
 import { createHash } from 'node:crypto';
 import { REGION } from './config';
-import { db, Timestamp } from './firebase';
+import { db, FieldValue, Timestamp } from './firebase';
 import { defineCallable } from './https';
 import { requirePermission } from './guards';
 import { buildAuditEntry, newAuditRef } from './audit';
 import { consumeRateLimit } from './rateLimit';
+import { sendMail, SMTP_PASS_SECRET } from './mail';
+import { brandShell, escapeHtml } from './emailTemplates';
 import {
   asRecord,
   normalizeEmail,
@@ -119,6 +121,89 @@ export const updateContactMessage = defineCallable<
   );
   await batch.commit();
   return { message: status === 'resolved' ? 'Message marked as resolved.' : 'Message re-opened.' };
+});
+
+// ── Reply to a support message ─────────────────────────────────────────────
+
+/**
+ * Sends a reply to the address stored on the contact message. The recipient is
+ * derived server-side from the message id - the browser can never choose it -
+ * and the delivery result is recorded on the message and in the audit log.
+ */
+export const replyToContactMessage = defineCallable<
+  { messageId: string; subject?: string; body: string },
+  { sent: boolean; provider: string; error: string | null; message: string }
+>({ region: REGION, timeoutSeconds: 60, secrets: [SMTP_PASS_SECRET] }, async (request) => {
+  const actor = await requirePermission(request, 'contact_messages.update');
+  const payload = asRecord(request.data);
+  const messageId = requireId(payload.messageId, 'Message id');
+  const bodyText = requireString(payload.body, 'Reply message', { min: 2, max: 3000 });
+  const subjectInput = optionalString(payload.subject, 'Subject', { max: 120 });
+  await consumeRateLimit(actor.uid, 'replyToContactMessage', 20, 3600);
+
+  const ref = db.collection('contactMessages').doc(messageId);
+  const snap = await ref.get();
+  if (!snap.exists) throw notFound('Message not found.');
+  const original = snap.data() ?? {};
+  const to = normalizeEmail(original.email, 'Recipient email');
+  const subject = (subjectInput?.trim() || `Re: ${String(original.subject ?? 'Your message to Ratna Corp.')}`).slice(0, 120);
+
+  const shell = brandShell({
+    preheader: 'Reply from Ratna Corp. support',
+    heading: 'Reply from Ratna Corp. support',
+    intro: `Hello ${String(original.name ?? 'there')}, thank you for contacting us. Here is our reply:`,
+    bodyHtml: `<div style="margin-top:18px;padding:14px 16px;border-left:3px solid #20BFC0;background:#F7FBFD;font-size:14px;line-height:1.7;color:#17324D;white-space:pre-wrap;">${escapeHtml(bodyText)}</div>
+      <p style="margin:18px 0 0;font-size:12px;color:#5B7691;">Your original message: “${escapeHtml(String(original.message ?? '').slice(0, 300))}”</p>`,
+    note: 'You can reply to this email or contact Ratna Corp. support again through the BMP portal.',
+  });
+
+  const result = await sendMail({ to, subject, html: shell.html, text: shell.text });
+  const delivered = result.ok && result.provider !== 'console';
+  const error = result.ok
+    ? result.provider === 'console'
+      ? 'SMTP is not configured here; the reply was only logged to the console.'
+      : null
+    : (result.error ?? 'The mail service did not accept the message.');
+
+  const now = Timestamp.now();
+  await ref
+    .set(
+      {
+        replies: FieldValue.arrayUnion({
+          at: now,
+          byUid: actor.uid,
+          byName: actor.name,
+          subject,
+          status: delivered ? 'sent' : 'failed',
+          provider: result.provider,
+          error,
+        }),
+        lastReplyAt: now,
+        updatedAt: now,
+      },
+      { merge: true },
+    )
+    .catch(() => undefined);
+
+  await newAuditRef()
+    .set(
+      buildAuditEntry({
+        actor,
+        action: 'contact.message_replied',
+        entityType: 'contactMessage',
+        entityId: messageId,
+        summary: `Replied by email to ${String(original.name ?? 'visitor')} (${result.provider}${delivered ? '' : ', not delivered'})`,
+        metadata: { provider: result.provider, delivered, error },
+      }),
+    )
+    .catch(() => undefined);
+
+  return {
+    sent: delivered,
+    provider: result.provider,
+    error,
+    message: delivered ? `Reply sent to ${to}.` : `Reply not delivered: ${error}`,
+  };
 });
 
 // Keep optional helper referenced.

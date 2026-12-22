@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   CheckCircle2,
   Clock,
@@ -9,6 +9,7 @@ import {
   Reply,
   RotateCcw,
   Search,
+  Send,
   UserRound,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -30,6 +31,11 @@ export function MessagesView({ scope }: { scope: 'admin' | 'developer' }) {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [replyOpen, setReplyOpen] = useState(false);
+  const [replySubject, setReplySubject] = useState('');
+  const [replyBody, setReplyBody] = useState('');
+  const [replyBusy, setReplyBusy] = useState(false);
+  const [replyResult, setReplyResult] = useState<{ ok: boolean; message: string } | null>(null);
 
   const selected = selectedId ? (messages.find((m) => m.id === selectedId) ?? null) : null;
 
@@ -55,6 +61,40 @@ export function MessagesView({ scope }: { scope: 'admin' | 'developer' }) {
   const resetFilters = () => {
     setSearch('');
     setStatusFilter('all');
+  };
+
+  useEffect(() => {
+    setReplyOpen(false);
+    setReplySubject('');
+    setReplyBody('');
+    setReplyResult(null);
+  }, [selectedId]);
+
+  const sendReply = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!selected) return;
+    setReplyBusy(true);
+    setReplyResult(null);
+    try {
+      const res = await api.replyToContactMessage({
+        messageId: selected.id,
+        subject: replySubject.trim() || undefined,
+        body: replyBody.trim(),
+      });
+      setReplyResult({ ok: res.sent, message: res.message });
+      if (res.sent) {
+        toast.success('Reply sent', res.message);
+        setReplyBody('');
+      } else {
+        toast.error('Reply not delivered', res.error ?? res.message);
+      }
+    } catch (err) {
+      const message = getErrorMessage(err, 'Could not send the reply.');
+      setReplyResult({ ok: false, message });
+      toast.error('Reply failed', message);
+    } finally {
+      setReplyBusy(false);
+    }
   };
 
   const setStatus = async (message: ContactMessageDoc, status: 'new' | 'resolved') => {
@@ -252,7 +292,8 @@ export function MessagesView({ scope }: { scope: 'admin' | 'developer' }) {
               <Button
                 variant="outline"
                 onClick={() => {
-                  window.location.href = `mailto:${selected.email}?subject=${encodeURIComponent(`Re: ${selected.subject} — BMP`)}`;
+                  setReplySubject(`Re: ${selected.subject}`);
+                  setReplyOpen(true);
                 }}
                 leftIcon={<Reply className="h-4 w-4" />}
               >
@@ -283,6 +324,29 @@ export function MessagesView({ scope }: { scope: 'admin' | 'developer' }) {
       >
         {selected ? (
           <div className="space-y-4">
+            {replyOpen ? (
+              <form onSubmit={(event) => void sendReply(event)} className="rounded-2xl border border-brand-200 bg-brand-50/40 p-4">
+                <p className="text-[13px] font-bold text-ink">Reply to {selected.email}</p>
+                <p className="mt-0.5 text-[11.5px] text-ink-400">
+                  Sent by the BMP backend to the address recorded on this enquiry.
+                </p>
+                <label className="field-label mt-3" htmlFor="reply-subject">Subject</label>
+                <input id="reply-subject" className="field-input" value={replySubject} onChange={(event) => setReplySubject(event.target.value)} maxLength={120} />
+                <label className="field-label mt-3" htmlFor="reply-body">Message</label>
+                <textarea id="reply-body" rows={5} className="field-textarea" value={replyBody} onChange={(event) => setReplyBody(event.target.value)} maxLength={3000} placeholder="Write your reply to the resident…" />
+                {replyResult ? (
+                  <div className="mt-2">
+                    <Alert tone={replyResult.ok ? 'success' : 'error'}>{replyResult.message}</Alert>
+                  </div>
+                ) : null}
+                <div className="mt-3 flex justify-end gap-2">
+                  <Button type="button" variant="ghost" onClick={() => setReplyOpen(false)}>Cancel</Button>
+                  <Button type="submit" loading={replyBusy} disabled={replyBody.trim().length < 2} leftIcon={<Send className="h-4 w-4" />}>
+                    Send reply
+                  </Button>
+                </div>
+              </form>
+            ) : null}
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={cn(
