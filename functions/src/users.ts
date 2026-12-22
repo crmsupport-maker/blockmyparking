@@ -312,7 +312,7 @@ export const createStaffUser = defineCallable<
         emailTo: notifySettings.notifyOnSubmit ? email : null,
         email: notifySettings.notifyOnSubmit
           ? {
-              subject: `Your BMP ${ROLE_LABELS[role]} account has been created`,
+              subject: `Your Ratna Corp. ${ROLE_LABELS[role]} account has been created`,
               heading: `Welcome to the BMP team, ${fullName}`,
               lines: [
                 `${actor.name} has created your ${ROLE_LABELS[role]} account on BMP — Block My Parking.`,
@@ -556,7 +556,7 @@ export const updateUser = defineCallable<Record<string, unknown>, { message: str
               email:
                 nextStatus === 'active'
                   ? {
-                      subject: `Your BMP role is now ${ROLE_LABELS[nextRole]}`,
+                      subject: `Your Ratna Corp. role is now ${ROLE_LABELS[nextRole]}`,
                       heading: 'Your account role was updated',
                       lines: [
                         `Dear ${target.fullName},`,

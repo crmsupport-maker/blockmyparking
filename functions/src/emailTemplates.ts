@@ -78,7 +78,7 @@ export function brandShell(options: ShellOptions): { html: string; text: string 
             <tr>
               <td style="padding:22px 28px;background:${BLUE};">
                 <img src="${logoUrl()}" alt="Ratna Corp." width="52" height="52" style="display:block;border-radius:10px;background:#FFFFFF;object-fit:contain;" />
-                <p style="margin:10px 0 0;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.7);">BMP - Block My Parking</p>
+                <p style="margin:10px 0 0;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.7);">Ratna Corp.</p>
               </td>
             </tr>
             <tr>
@@ -102,7 +102,7 @@ export function brandShell(options: ShellOptions): { html: string; text: string 
             <tr>
               <td style="padding:22px 28px 28px;">
                 <p style="margin:0;font-size:11.5px;line-height:1.7;color:#8AA2B8;">
-                  This is an automated message from BMP - Block My Parking, a Ratna Corp. platform.
+                  This is an automated message from Ratna Corp. Residential Parking.
                   For help, reply to this email or contact your society office.
                 </p>
               </td>
@@ -125,7 +125,7 @@ export function brandShell(options: ShellOptions): { html: string; text: string 
     ...(options.ctaLabel && options.ctaUrl ? ['', `${options.ctaLabel}: ${options.ctaUrl}`] : []),
     ...(options.note ? ['', options.note] : []),
     '',
-    'BMP - Block My Parking | Ratna Corp.',
+    'Ratna Corp. - Residential Parking',
   ];
   return { html, text: textLines.join('\n') };
 }
@@ -158,7 +158,7 @@ export function invitationEmail(params: {
     note: 'This invitation link can be used only once. If it has expired, ask your society office for a fresh invitation.',
   });
   return {
-    subject: 'Your BMP Parking Allocation Invitation',
+    subject: 'Your Ratna Corp. Parking Allocation Invitation',
     html: shell.html,
     text: shell.text,
   };
@@ -182,7 +182,7 @@ export function emailChangeVerificationEmail(params: {
     ctaUrl: params.verifyUrl,
     note: 'If you did not request this change, ignore this email - nothing will change.',
   });
-  return { subject: 'Verify your new BMP email address', html: shell.html, text: shell.text };
+  return { subject: 'Verify your new Ratna Corp. email address', html: shell.html, text: shell.text };
 }
 
 export function emailChangeNoticeEmail(params: {
@@ -195,7 +195,7 @@ export function emailChangeNoticeEmail(params: {
     intro: `Hello ${params.customerName}, a request was made to change your BMP communication email to ${params.newEmail}. The new address will only be used after it is verified.`,
     note: 'If this was not you, contact your society office immediately. Your Customer ID never changes.',
   });
-  return { subject: 'BMP email change requested', html: shell.html, text: shell.text };
+  return { subject: 'Ratna Corp. email change requested', html: shell.html, text: shell.text };
 }
 
 export function bookingConfirmationEmail(params: {
@@ -232,7 +232,7 @@ export function bookingConfirmationEmail(params: {
     note: 'Parking is only allotted after the society office approves your request.',
   });
   return {
-    subject: 'Your BMP Parking Selection Confirmation',
+    subject: 'Your Ratna Corp. Parking Selection Confirmation',
     html: shell.html,
     text: shell.text,
   };

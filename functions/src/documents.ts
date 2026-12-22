@@ -107,7 +107,7 @@ function renderAllotmentLetter(data: LetterData): Promise<Buffer> {
         Title: `Parking Allotment Letter — ${data.bookingRef}`,
         Author: data.orgName,
         Subject: data.docRef,
-        Creator: 'BMP — Block My Parking',
+        Creator: 'Ratna Corp. - Residential Parking',
       },
     });
     const chunks: Buffer[] = [];
@@ -127,17 +127,12 @@ function renderAllotmentLetter(data: LetterData): Promise<Buffer> {
     // Official Ratna Corp. mark on a white chip (original proportions).
     doc.roundedRect(lx, ly - 4, 44, 44, 8).fill(PDF.white);
     doc.image(Buffer.from(RATNA_LOGO_BASE64, 'base64'), lx + 4, ly, { fit: [36, 32] });
-    doc.fillColor(PDF.white).font('Helvetica-Bold').fontSize(19).text('BMP', lx + 52, 55);
-    doc
-      .fillColor('#94A3B8')
-      .font('Helvetica-Bold')
-      .fontSize(6.8)
-      .text('BLOCK MY PARKING', lx + 53, 79, { characterSpacing: 1.1 });
+    doc.fillColor(PDF.white).font('Helvetica-Bold').fontSize(17).text('Ratna Corp.', lx + 52, 58);
     doc
       .fillColor('#7FB0DD')
       .font('Helvetica-Bold')
-      .fontSize(5.6)
-      .text('RATNA CORP. RESIDENTIAL PARKING', lx + 53, 89, { characterSpacing: 0.6 });
+      .fontSize(6.2)
+      .text('RESIDENTIAL PARKING', lx + 53, 80, { characterSpacing: 1.1 });
     doc
       .fillColor(PDF.white)
       .font('Helvetica-Bold')
