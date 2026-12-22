@@ -19,7 +19,7 @@ Status legend:
 ---
 
 ## 1. Platform Overview
-  
+
 ### Purpose
 BMP lets residents of Ratna Corp. residential projects see live parking availability in their
 block, temporarily hold a bay, submit a parking request and receive a digital allotment letter.
@@ -115,7 +115,7 @@ business write goes through an authorized backend operation.
 - **What:** Lists active allotment letters and documents shared by the office; downloads a private copy.
 - **How:** Live `documents` listener; download via the authorized `getDocumentDownload` callable.
 - **Components:** `src/pages/portal/PortalDocumentsPage.tsx`, `functions/src/documents.ts`.
-
+  
 ### Notifications
 - **Status:** Implemented
 - **Who:** All signed-in users (own notifications).
