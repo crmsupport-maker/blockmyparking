@@ -188,8 +188,9 @@ describe('AI recognition validation', () => {
 
   it('builds a strict multimodal prompt', () => {
     const prompt = buildDrawingPrompt();
+    expect(prompt).toContain('DETECT_LAYOUT');
     expect(prompt).toContain('"levels"');
-    expect(prompt).toContain('Never invent a bay');
-    expect(prompt).toContain('use 0 for width/depth');
+    expect(prompt).toContain('Never invent bays');
+    expect(prompt).toContain('scale_known');
   });
 });
