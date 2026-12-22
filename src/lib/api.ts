@@ -218,6 +218,14 @@ export const api = {
     >('listLayoutImports', payload),
   getLayoutImport: (payload: { importId: string }) =>
     callApi<typeof payload, LayoutImportRecord | null>('getLayoutImport', payload),
+  readLayoutLabels: (payload: { basementId: string; fileName: string; mimeType: string; base64: string }) =>
+    callApi<
+      typeof payload,
+      {
+        labels: { text: string; kind: string; x: number; z: number; confidence: number; note: string | null }[];
+        warnings: string[];
+      }
+    >('readLayoutLabels', payload),
   saveLayoutImportEdits: (payload: { importId: string; levels: DetectedLevel[] }) =>
     callApi<typeof payload, { message: string; levels: number; bays: number }>('saveLayoutImportEdits', payload),
   publishLayoutImport: (payload: { importId: string; mappings: Record<string, string | null> }) =>

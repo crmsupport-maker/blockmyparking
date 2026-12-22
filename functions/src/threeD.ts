@@ -7,7 +7,8 @@ import { buildAuditEntry, newAuditRef } from './audit';
 import { deleteFile, downloadFile, saveFile, storageProviderForMode } from './blobStore';
 import { requireEditorInventoryAccess } from './inventory';
 import { consumeRateLimit } from './rateLimit';
-import { geminiGenerateJson, parseGeminiJson } from './gemini';
+import { geminiGenerateJson } from './gemini';
+import { parseEngineResponse } from './layoutEngine';
 import { buildMappingPrompt, parseMappingNodes, parseParkingNumbers, type MappingNode } from './threeDMapping';
 import { asRecord, decodeBase64, requireId, requireString } from './validate';
 import { badRequest, notFound } from './errors';
@@ -286,7 +287,13 @@ export const suggestParking3DMapping = defineCallable<
   const prompt = buildMappingPrompt(parkingNumbers, nodes);
 
   const { text, model } = await geminiGenerateJson(prompt);
-  const parsed = parseGeminiJson<{ matches?: unknown }>(text);
+  const engine = parseEngineResponse('MAP_SUGGEST', text, { parkingNumbers, nodeNames: nodes.map((node) => node.name) });
+  if (!engine.ok) {
+    throw badRequest(
+      `The AI mapping response was rejected: ${engine.errors.slice(0, 3).map((error) => `${error.path} ${error.message}`).join('; ')}`,
+    );
+  }
+  const parsed = engine.value as { matches?: unknown };
   const rawMatches = Array.isArray(parsed.matches) ? parsed.matches : [];
   const nodeSet = new Set(nodes.map((node) => node.name));
   const parkingSet = new Set(parkingNumbers);

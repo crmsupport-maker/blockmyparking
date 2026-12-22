@@ -647,3 +647,44 @@ export function validateAiLayout(raw: unknown): AiLayoutResult {
 export function buildDrawingPrompt(): string {
   return buildLayoutPrompt('DETECT_LAYOUT');
 }
+
+// ── Central input routing ──────────────────────────────────────────────────
+
+export type ExtractionMethod = 'vector' | 'raster' | 'dxf' | 'mesh';
+
+export interface LayoutRoute {
+  format: LayoutFormat;
+  extractionMethod: ExtractionMethod;
+  mode: 'DETECT_LAYOUT';
+}
+
+/** Thrown for formats the application genuinely cannot process. */
+export class LayoutRoutingError extends Error {}
+
+const MESH_FORMATS: LayoutFormat[] = ['glb', 'gltf', 'obj', 'stl'];
+const RASTER_FORMATS: LayoutFormat[] = ['png', 'jpg', 'webp'];
+
+/**
+ * The single routing decision for layout inputs. The application passes the
+ * resulting mode and extraction method explicitly to the AI call - the model
+ * never chooses them.
+ */
+export function routeLayoutInput(fileName: string, mimeType: string, buffer: Buffer): LayoutRoute {
+  if (!Buffer.isBuffer(buffer) || buffer.length === 0) throw new LayoutRoutingError('The file is empty.');
+  const detected = detectFormat(fileName, mimeType, buffer);
+  if (detected.format === 'unsupported') {
+    throw new LayoutRoutingError(detected.hint ?? 'Unsupported file format.');
+  }
+  const format = detected.format;
+  if (format === 'dxf') return { format, extractionMethod: 'dxf', mode: 'DETECT_LAYOUT' };
+  if (format === 'svg') return { format, extractionMethod: 'vector', mode: 'DETECT_LAYOUT' };
+  if (format === 'pdf') {
+    // A PDF with fonts/text operators is treated as vector; otherwise raster.
+    const head = buffer.toString('latin1');
+    const vector = /\/Font|\bBT\b/.test(head);
+    return { format, extractionMethod: vector ? 'vector' : 'raster', mode: 'DETECT_LAYOUT' };
+  }
+  if (RASTER_FORMATS.includes(format)) return { format, extractionMethod: 'raster', mode: 'DETECT_LAYOUT' };
+  if (MESH_FORMATS.includes(format)) return { format, extractionMethod: 'mesh', mode: 'DETECT_LAYOUT' };
+  throw new LayoutRoutingError(`The ${format} format is not supported for layout extraction.`);
+}

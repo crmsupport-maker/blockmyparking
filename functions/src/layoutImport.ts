@@ -7,12 +7,13 @@ import { buildAuditEntry, newAuditRef } from './audit';
 import { saveFile, storageProviderForMode } from './blobStore';
 import { requireEditorInventoryAccess } from './inventory';
 import { consumeRateLimit } from './rateLimit';
-import { geminiGenerateJsonParts, parseGeminiJson } from './gemini';
+import { geminiGenerateJsonParts } from './gemini';
+import { buildLayoutPrompt, parseEngineResponse } from './layoutEngine';
 import { asRecord, decodeBase64, requireId, requireString } from './validate';
 import { badRequest, notFound } from './errors';
 import {
   buildDrawingPrompt,
-  detectFormat,
+  routeLayoutInput,
   parseDxf,
   parseGlb,
   parseGltf,
@@ -99,10 +100,7 @@ export const createLayoutImport = defineCallable<
   if (buffer.length === 0) throw badRequest('The drawing file is empty.');
   if (buffer.length > MAX_LAYOUT_IMPORT_BYTES) throw badRequest('The drawing must be 3 MB or smaller.');
 
-  const detected = detectFormat(fileName, mimeType, buffer);
-  if (detected.format === 'unsupported') {
-    throw badRequest(detected.hint ?? 'Unsupported drawing format.');
-  }
+  const route = routeLayoutInput(fileName, mimeType, buffer);
   const basement = await loadBasement(basementId);
   const now = Timestamp.now();
   const storagePath = `layoutImports/${basement.projectId}/${basement.blockId}/${basementId}/${now.toMillis()}-${fileName}`;
@@ -131,8 +129,8 @@ export const createLayoutImport = defineCallable<
   let scaleNote: string | null = null;
   let aiModel: string | null = null;
   try {
-    if (AI_FORMATS.has(detected.format)) {
-      const aiMime = AI_MIME[detected.format];
+    if (AI_FORMATS.has(route.format)) {
+      const aiMime = AI_MIME[route.format];
       if (!aiMime) throw badRequest('This image type cannot be analysed.');
       const result = await geminiGenerateJsonParts(
         [
@@ -141,9 +139,15 @@ export const createLayoutImport = defineCallable<
         ],
         { timeoutMs: 60_000 },
       );
-      const validated = validateAiLayout(parseGeminiJson(result.text));
+      const engine = parseEngineResponse('DETECT_LAYOUT', result.text);
+      if (!engine.ok) {
+        throw badRequest(
+          `The AI layout response was rejected: ${engine.errors.slice(0, 3).map((error) => `${error.path} ${error.message}`).join('; ')}`,
+        );
+      }
+      const validated = validateAiLayout(engine.value);
       parsed = {
-        format: detected.format,
+        format: route.format,
         parser: 'ai',
         levels: validated.levels,
         warnings: validated.warnings,
@@ -153,14 +157,14 @@ export const createLayoutImport = defineCallable<
       scaleNote = validated.scaleNote;
       aiModel = result.model;
     } else {
-      parsed = parseByFormat(detected.format, buffer);
+      parsed = parseByFormat(route.format, buffer);
     }
   } catch (error) {
     // Keep the original for diagnosis but record the failure.
     await db
       .collection('layoutImports')
       .doc()
-      .set({ ...baseDoc, format: detected.format, parser: 'none', status: 'failed', levels: [], warnings: [], summary: {} })
+      .set({ ...baseDoc, format: route.format, parser: 'none', status: 'failed', levels: [], warnings: [], summary: {} })
       .catch(() => undefined);
     throw error;
   }
@@ -169,7 +173,7 @@ export const createLayoutImport = defineCallable<
   const document = {
     id: ref.id,
     ...baseDoc,
-    format: detected.format,
+    format: route.format,
     parser: parsed.parser,
     status: parsed.levels.length > 0 ? 'ready' : 'needs_review',
     levels: parsed.levels,
@@ -191,10 +195,10 @@ export const createLayoutImport = defineCallable<
       entityType: 'basement',
       entityId: basementId,
       projectId: basement.projectId,
-      summary: `Imported ${fileName} (${detected.format}) for ${basement.name}: ${bayCount(parsed.levels)} bay(s) across ${parsed.levels.length} level(s)`,
+      summary: `Imported ${fileName} (${route.format}) for ${basement.name}: ${bayCount(parsed.levels)} bay(s) across ${parsed.levels.length} level(s)`,
       metadata: {
         importId: ref.id,
-        format: detected.format,
+        format: route.format,
         parser: parsed.parser,
         levels: parsed.levels.length,
         bays: bayCount(parsed.levels),
@@ -207,7 +211,7 @@ export const createLayoutImport = defineCallable<
 
   return {
     importId: ref.id,
-    format: detected.format,
+    format: route.format,
     parser: parsed.parser,
     levels: parsed.levels.map((level) => ({ name: level.name, bays: level.bays.length, structures: level.structures.length })),
     warnings: parsed.warnings,
@@ -389,4 +393,72 @@ export const publishLayoutImport = defineCallable<
   await batch.commit();
 
   return { mapped: updates.length, message: `${updates.length} bay mapping(s) published to the parking inventory.` };
+});
+
+// ── READ_LABELS ────────────────────────────────────────────────────────────
+
+/**
+ * Reads printed labels from an image/PDF drawing. Returns labels only - it
+ * never creates or changes parking geometry.
+ */
+export const readLayoutLabels = defineCallable<
+  { basementId: string; fileName: string; mimeType: string; base64: string },
+  { labels: { text: string; kind: string; x: number; z: number; confidence: number; note: string | null }[]; warnings: string[] }
+>({ region: REGION, timeoutSeconds: 120 }, async (request) => {
+  const actor = await requirePermission(request, 'parking_layouts.read');
+  await consumeRateLimit(actor.uid, 'readLayoutLabels', 20, 3600);
+  const payload = asRecord(request.data);
+  const basementId = requireId(payload.basementId, 'Basement');
+  const basement = await loadBasement(basementId);
+  const fileName = sanitizeFileName(requireString(payload.fileName, 'File name', { min: 1, max: 120 })) || 'drawing';
+  const mimeType = requireString(payload.mimeType, 'File type', { min: 1, max: 100 }).toLowerCase();
+  if (typeof payload.base64 !== 'string' || payload.base64.length === 0) throw badRequest('Please choose a drawing file.');
+  if (payload.base64.length > Math.ceil((MAX_LAYOUT_IMPORT_BYTES * 4) / 3) + 2048) throw badRequest('The drawing must be 3 MB or smaller.');
+  const buffer = decodeBase64(payload.base64, 'Drawing');
+  if (buffer.length === 0) throw badRequest('The drawing file is empty.');
+  if (buffer.length > MAX_LAYOUT_IMPORT_BYTES) throw badRequest('The drawing must be 3 MB or smaller.');
+
+  const route = routeLayoutInput(fileName, mimeType, buffer);
+  const aiMime = AI_MIME[route.format];
+  if (!aiMime) throw badRequest('READ_LABELS accepts a PDF or an image drawing (PNG/JPG/WEBP).');
+
+  const result = await geminiGenerateJsonParts(
+    [
+      { text: buildLayoutPrompt('READ_LABELS', { fileName }) },
+      { inlineData: { mimeType: aiMime, data: buffer.toString('base64') } },
+    ],
+    { timeoutMs: 60_000 },
+  );
+  const parsed = parseEngineResponse('READ_LABELS', result.text);
+  if (!parsed.ok) {
+    throw badRequest(
+      `The AI label response was rejected: ${parsed.errors.slice(0, 3).map((error) => `${error.path} ${error.message}`).join('; ')}`,
+    );
+  }
+  const rawLabels = Array.isArray(parsed.value.labels) ? (parsed.value.labels as Record<string, unknown>[]) : [];
+  const labels = rawLabels.map((label) => ({
+    text: String(label.text ?? '').slice(0, 120),
+    kind: typeof label.kind === 'string' ? label.kind : 'other',
+    x: Number.isFinite(Number(label.x)) ? Number(label.x) : 0,
+    z: Number.isFinite(Number(label.z)) ? Number(label.z) : 0,
+    confidence: Math.max(0, Math.min(1, Number(label.confidence) || 0)),
+    note: typeof label.note === 'string' ? label.note.slice(0, 200) : null,
+  }));
+
+  await newAuditRef()
+    .set(
+      buildAuditEntry({
+        actor,
+        action: 'layout.labels_read',
+        entityType: 'basement',
+        entityId: basementId,
+        projectId: basement.projectId,
+        summary: `Read ${labels.length} label(s) from ${fileName} (READ_LABELS)`,
+        metadata: { labels: labels.length, mode: 'READ_LABELS' },
+        request: requestContext(request),
+      }),
+    )
+    .catch(() => undefined);
+
+  return { labels, warnings: parsed.warnings };
 });

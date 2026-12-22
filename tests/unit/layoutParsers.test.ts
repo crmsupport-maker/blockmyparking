@@ -8,6 +8,8 @@ import {
   parseObj,
   parseStl,
   parseSvg,
+  routeLayoutInput,
+  LayoutRoutingError,
   validateAiLayout,
 } from '../../functions/src/layoutParsers';
 
@@ -148,6 +150,42 @@ describe('mesh parsing', () => {
 
   it('rejects corrupt GLB containers', () => {
     expect(() => parseGlb(Buffer.from('not a glb at all'))).toThrow(/invalid header/i);
+  });
+});
+
+describe('central input routing', () => {
+  const gltf = { asset: { version: '2.0' }, nodes: [{ name: 'A-101' }] };
+  const buildGlb = () => {
+    const json = Buffer.from(JSON.stringify(gltf), 'utf8');
+    const pad = (4 - (json.length % 4)) % 4;
+    const chunk = Buffer.concat([json, Buffer.alloc(pad, 0x20)]);
+    const header = Buffer.alloc(12);
+    header.write('glTF', 0, 'ascii');
+    header.writeUInt32LE(2, 4);
+    header.writeUInt32LE(12 + 8 + chunk.length, 8);
+    const chunkHeader = Buffer.alloc(8);
+    chunkHeader.writeUInt32LE(chunk.length, 0);
+    chunkHeader.write('JSON', 4, 'ascii');
+    return Buffer.concat([header, chunkHeader, chunk]);
+  };
+
+  it('routes each supported family with an explicit extraction method', () => {
+    const vectorPdf = Buffer.from('%PDF-1.7\n1 0 obj << /Font 5 0 R >> stream BT (A-101) Tj ET endstream');
+    const rasterPdf = Buffer.from('%PDF-1.7\n1 0 obj << /Image 9 0 R >> endobj');
+    expect(routeLayoutInput('plan.pdf', 'application/pdf', vectorPdf)).toMatchObject({ format: 'pdf', extractionMethod: 'vector', mode: 'DETECT_LAYOUT' });
+    expect(routeLayoutInput('scan.pdf', 'application/pdf', rasterPdf)).toMatchObject({ format: 'pdf', extractionMethod: 'raster' });
+    expect(routeLayoutInput('plan.dxf', 'application/dxf', Buffer.from(SAMPLE_DXF))).toMatchObject({ format: 'dxf', extractionMethod: 'dxf' });
+    expect(routeLayoutInput('plan.svg', 'image/svg+xml', Buffer.from('<svg></svg>'))).toMatchObject({ format: 'svg', extractionMethod: 'vector' });
+    expect(routeLayoutInput('plan.png', 'image/png', png)).toMatchObject({ format: 'png', extractionMethod: 'raster' });
+    expect(routeLayoutInput('model.glb', 'model/gltf-binary', buildGlb())).toMatchObject({ format: 'glb', extractionMethod: 'mesh' });
+    expect(routeLayoutInput('model.obj', 'text/plain', Buffer.from('o A-101\nv 0 0 0\n')).format).toBe('obj');
+  });
+
+  it('rejects unsupported and mismatched files instead of treating them as supported', () => {
+    expect(() => routeLayoutInput('plan.dwg', 'application/octet-stream', Buffer.from('dwg'))).toThrow(LayoutRoutingError);
+    expect(() => routeLayoutInput('scan.tiff', 'image/tiff', Buffer.from('tiff'))).toThrow(/TIFF|Convert/i);
+    expect(() => routeLayoutInput('plan.pdf', 'application/pdf', png)).toThrow(LayoutRoutingError);
+    expect(() => routeLayoutInput('empty.pdf', 'application/pdf', Buffer.alloc(0))).toThrow(/empty/i);
   });
 });
 
