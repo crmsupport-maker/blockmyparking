@@ -29,6 +29,25 @@ export type BookingStatus =
   | 'occupied';
 export type EmailProvider = 'console' | 'resend' | 'sendgrid';
 
+/** Client-normalised onboarding state for one role (timestamps as epoch ms). */
+export interface OnboardingRoleState {
+  startedAt: number | null;
+  welcomeSeen: boolean;
+  currentStep: number;
+  currentStepId: string | null;
+  completedSteps: string[];
+  skipped: boolean;
+  completed: boolean;
+  checklist: Record<string, boolean>;
+  checklistDismissed: boolean;
+  updatedAt: number | null;
+}
+
+export interface OnboardingDoc {
+  byRole: Partial<Record<Role, OnboardingRoleState>>;
+  updatedAt: number | null;
+}
+
 export interface UserDoc {
   uid: string;
   email: string;
@@ -60,6 +79,8 @@ export interface UserDoc {
   allocatedSlotCount?: number;
   /** Developer-managed individual permission overrides. */
   permissionOverrides?: { granted: string[]; denied: string[] } | null;
+  /** Guided-tour progress keyed by role (raw server shape; normalised by the onboarding lib). */
+  onboarding?: unknown;
   invitationId?: string | null;
   disabledReason?: string | null;
   createdAt: Timestamp;
@@ -159,7 +180,7 @@ export interface BasementDoc {
   /** Published reconstruction from an imported architectural drawing. */
   layoutReconstruction?: {
     importId: string;
-    levels: { name: string; bays: number }[];
+    levels: { name: string; bays: number; structures?: number }[];
     publishedAt: Timestamp;
     updatedAt: Timestamp;
     updatedBy: string;
@@ -203,7 +224,19 @@ export interface SlotDoc {
   generatedFromConfig?: boolean;
   generationBatchId?: string | null;
   /** Anchor on the uploaded 3D parking model (world coordinates). */
-  model3d?: { x: number; y: number; z: number; nodeName?: string | null } | null;
+  model3d?: {
+    x: number;
+    y: number;
+    z: number;
+    nodeName?: string | null;
+    bayId?: string;
+    label?: string;
+    levelName?: string;
+    rotation?: number;
+    width?: number;
+    depth?: number;
+    confidence?: number;
+  } | null;
   /** Layout import that produced the anchor, when applicable. */
   layoutImportId?: string | null;
   createdAt: Timestamp;
@@ -616,13 +649,19 @@ export interface ReassignResult {
 
 export interface DetectedBay {
   id: string;
+  /** Printed bay number, or '' when not reliably readable (never guessed). */
   label: string;
   x: number;
   z: number;
+  /** Source dimensions in metres; 0 = unknown in the drawing (never invented). */
   width: number;
   depth: number;
   rotation: number;
   confidence: number;
+  sourceName?: string | null;
+  note?: string | null;
+  /** True only when a vehicle symbol is explicitly drawn inside this bay. */
+  vehiclePresent?: boolean;
 }
 
 export interface DetectedStructure {
@@ -634,6 +673,27 @@ export interface DetectedStructure {
   depth: number;
   height?: number;
   rotation?: number;
+  label?: string | null;
+  confidence?: number;
+  note?: string | null;
+}
+
+export interface DetectedLevelBoundary {
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+}
+
+export interface DetectedRamp {
+  fromLevel: string;
+  toLevel: string;
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+  confidence: number;
+  note?: string | null;
 }
 
 export interface DetectedLevel {
@@ -642,6 +702,8 @@ export interface DetectedLevel {
   index: number;
   bays: DetectedBay[];
   structures: DetectedStructure[];
+  boundary?: DetectedLevelBoundary | null;
+  elevation?: number | null;
 }
 
 export interface LayoutImportRecord {
@@ -654,6 +716,7 @@ export interface LayoutImportRecord {
   mimeType: string;
   size: number;
   storagePath: string;
+  storageProvider?: string;
   format: string;
   parser: string;
   status: string;
@@ -661,6 +724,18 @@ export interface LayoutImportRecord {
   warnings: string[];
   summary: Record<string, unknown>;
   scaleNote: string | null;
+  scaleKnown?: boolean | null;
+  extractionMethod?: string | null;
+  ramps?: DetectedRamp[];
+  pdfInspection?: {
+    pageCount: number;
+    kind: string;
+    hasFullPageImage?: boolean;
+    hasVectorPaths?: boolean;
+    hasOcrLayer?: boolean;
+    textItems?: number;
+    ocrTextItemsExcluded?: number;
+  } | null;
   createdAt: Timestamp;
   publishedAt: Timestamp | null;
 }

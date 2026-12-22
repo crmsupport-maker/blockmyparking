@@ -31,6 +31,18 @@ describe('central layout-reading prompt', () => {
     expect(buildLayoutPrompt('READ_LABELS')).not.toContain('BAY RECORDS');
   });
 
+  it('includes the application-decided extraction method without adding a second mode', () => {
+    const vector = buildLayoutPrompt('DETECT_LAYOUT', { fileName: 'plan.pdf', extractionMethod: 'vector' });
+    expect(vector).toContain('EXTRACTION METHOD: vector');
+    const raster = buildLayoutPrompt('DETECT_LAYOUT', { extractionMethod: 'raster' });
+    expect(raster).toContain('EXTRACTION METHOD: raster');
+    expect(raster).toContain('positional confidence must reflect raster reading');
+    expect((raster.match(/MODE: /g) ?? []).length).toBe(1);
+    // Unknown values are dropped, never interpolated.
+    const bogus = buildLayoutPrompt('DETECT_LAYOUT', { extractionMethod: 'vector injected' as never });
+    expect(bogus).not.toContain('injected');
+  });
+
   it('rejects an unknown mode', () => {
     expect(() => buildLayoutPrompt('SWITCH_MODE' as never)).toThrow(/Unsupported layout mode/);
   });

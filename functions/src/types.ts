@@ -38,6 +38,8 @@ export interface UserDoc {
   allocatedSlotCount?: number;
   /** Developer-managed individual permission overrides. */
   permissionOverrides?: { granted: string[]; denied: string[] } | null;
+  /** Guided-tour progress, keyed by role (written only via saveOnboardingProgress). */
+  onboarding?: Record<string, unknown> | null;
   invitationId?: string | null;
   mustChangePassword?: boolean;
   disabledReason?: string | null;
@@ -138,7 +140,7 @@ export interface BasementDoc {
   /** Published reconstruction from an imported architectural drawing. */
   layoutReconstruction?: {
     importId: string;
-    levels: { name: string; bays: number }[];
+    levels: { name: string; bays: number; structures?: number }[];
     publishedAt: Timestamp;
     updatedAt: Timestamp;
     updatedBy: string;
@@ -183,7 +185,20 @@ export interface SlotDoc {
   generatedFromConfig?: boolean;
   generationBatchId?: string | null;
   /** Anchor on the uploaded 3D parking model (world coordinates). */
-  model3d?: { x: number; y: number; z: number; nodeName?: string | null } | null;
+  model3d?: {
+    x: number;
+    y: number;
+    z: number;
+    nodeName?: string | null;
+    /** Reconstruction provenance (set when published from a layout import). */
+    bayId?: string;
+    label?: string;
+    levelName?: string;
+    rotation?: number;
+    width?: number;
+    depth?: number;
+    confidence?: number;
+  } | null;
   /** Layout import that produced the anchor, when applicable. */
   layoutImportId?: string | null;
   createdAt: Timestamp;

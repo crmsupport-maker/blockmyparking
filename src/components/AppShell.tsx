@@ -10,6 +10,7 @@ import {
   ChevronRight,
   ClipboardList,
   FileText,
+  GraduationCap,
   History,
   LayoutDashboard,
   LogOut,
@@ -18,6 +19,7 @@ import {
   MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
+  RotateCcw,
   Search,
   Settings,
   ShieldCheck,
@@ -28,6 +30,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { OnboardingChecklistCard, OnboardingProvider, useOnboarding } from '@/components/features/onboarding/OnboardingContext';
+import { ContextualHelp } from '@/components/features/onboarding/ContextualHelp';
 import { useSettings } from '@/hooks/useAdminData';
 import { cn } from '@/lib/utils';
 import type { AllSettings, Role } from '@/types';
@@ -224,7 +228,7 @@ function SidebarBody({ nav, onNavigate, collapsed = false }: { nav: NavSection[]
         </div>
       )}
 
-      <nav className={cn('scroll-thin min-h-0 flex-1 overflow-y-auto pb-4', collapsed ? 'px-2.5' : 'px-3.5')} aria-label="Main navigation">
+      <nav data-tour="sidebar-nav" className={cn('scroll-thin min-h-0 flex-1 overflow-y-auto pb-4', collapsed ? 'px-2.5' : 'px-3.5')} aria-label="Main navigation">
         <div className="space-y-5">
           {nav.map((section, sectionIndex) => (
             <div key={section.title}>
@@ -240,6 +244,7 @@ function SidebarBody({ nav, onNavigate, collapsed = false }: { nav: NavSection[]
                       key={item.to}
                       to={item.to}
                       end={item.end}
+                      data-tour-nav={item.to}
                       onClick={onNavigate}
                       className={({ isActive }) =>
                         cn(
@@ -305,8 +310,9 @@ function SidebarBody({ nav, onNavigate, collapsed = false }: { nav: NavSection[]
   );
 }
 
-export function AppShell() {
+function AppShellInner() {
   const { profile, role, signOut, homePath, hasPerm } = useAuth();
+  const onboarding = useOnboarding();
   const { settings } = useSettings(role !== 'viewer');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => {
@@ -388,6 +394,7 @@ export function AppShell() {
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
+              data-tour="mobile-menu"
               onClick={() => setMobileOpen(true)}
               className="flex h-10 w-10 items-center justify-center rounded-xl border border-ink/10 bg-white text-ink-600 lg:hidden"
               aria-label="Open navigation menu"
@@ -426,11 +433,15 @@ export function AppShell() {
                 Find parking
               </button>
             ) : null}
-            <NotificationBell />
+            <ContextualHelp />
+            <span data-tour="notification-bell" className="inline-flex">
+              <NotificationBell />
+            </span>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
+                  data-tour="account-menu"
                   className="flex h-10 items-center gap-2 rounded-xl border border-ink/10 bg-white pl-1.5 pr-2.5 text-ink-600 transition hover:border-ink/20"
                 >
                   <Avatar name={profile.fullName} tone={role === 'viewer' ? 'brand' : 'ink'} className="h-7 w-7 rounded-lg text-[10px]" />
@@ -465,6 +476,12 @@ export function AppShell() {
                     <Settings /> Settings
                   </DropdownMenuItem>
                 ) : null}
+                <DropdownMenuItem onSelect={() => onboarding.restartTour()}>
+                  <RotateCcw /> Restart Guided Tour
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onboarding.openGuide()}>
+                  <GraduationCap /> View Getting Started Guide
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => void handleSignOut()} className="text-red-600 data-[highlighted]:bg-red-50 data-[highlighted]:text-red-700">
                   <LogOut /> Sign out
@@ -476,10 +493,19 @@ export function AppShell() {
 
         <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
           <div key={location.pathname} className="mx-auto w-full max-w-[1340px] animate-fade-up px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pt-8">
+            <OnboardingChecklistCard />
             <Outlet />
           </div>
         </main>
       </div>
     </div>
+  );
+}
+
+export function AppShell() {
+  return (
+    <OnboardingProvider>
+      <AppShellInner />
+    </OnboardingProvider>
   );
 }

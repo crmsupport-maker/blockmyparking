@@ -84,7 +84,7 @@ export default function PortalOverviewPage() {
       />
 
       {entitlement ? (
-        <div className="grid gap-2 rounded-2xl border border-navy-200 bg-navy-50 p-4 text-[12.5px] text-navy-800 sm:grid-cols-2 lg:grid-cols-5">
+        <div data-tour="entitlement" className="grid gap-2 rounded-2xl border border-navy-200 bg-navy-50 p-4 text-[12.5px] text-navy-800 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <p className="text-[10.5px] font-bold uppercase tracking-wider text-navy-500">Apartment</p>
             <p className="font-bold">{entitlement.bhkType ?? 'Not set'}</p>

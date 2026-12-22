@@ -10,6 +10,7 @@
  * explicit conversion recommendation instead of being accepted silently.
  */
 
+import { inflateSync } from 'node:zlib';
 import { buildLayoutPrompt } from './layoutEngine';
 
 export type LayoutFormat =
@@ -27,6 +28,7 @@ export type LayoutFormat =
 
 export interface DetectedBay {
   id: string;
+  /** Printed bay number, or '' when the label was not reliably readable (never guessed). */
   label: string;
   x: number;
   z: number;
@@ -34,9 +36,23 @@ export interface DetectedBay {
   depth: number;
   rotation: number;
   confidence: number;
+  sourceName?: string | null;
+  note?: string | null;
+  /** True only when a vehicle symbol is explicitly drawn inside this bay. */
+  vehiclePresent?: boolean;
 }
 
-export type StructureType = 'pillar' | 'wall' | 'ramp' | 'lift' | 'stair' | 'entrance' | 'exit' | 'driveway' | 'other';
+export type StructureType =
+  | 'pillar'
+  | 'wall'
+  | 'ramp'
+  | 'lift'
+  | 'stair'
+  | 'core'
+  | 'entrance'
+  | 'exit'
+  | 'driveway'
+  | 'other';
 
 export interface DetectedStructure {
   id: string;
@@ -47,6 +63,27 @@ export interface DetectedStructure {
   depth: number;
   height?: number;
   rotation?: number;
+  label?: string | null;
+  confidence?: number;
+  note?: string | null;
+}
+
+export interface DetectedLevelBoundary {
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+}
+
+export interface DetectedRamp {
+  fromLevel: string;
+  toLevel: string;
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+  confidence: number;
+  note?: string | null;
 }
 
 export interface DetectedLevel {
@@ -55,6 +92,10 @@ export interface DetectedLevel {
   index: number;
   bays: DetectedBay[];
   structures: DetectedStructure[];
+  /** Outer boundary in metres when the drawing states it; null when unknown. */
+  boundary?: DetectedLevelBoundary | null;
+  /** Elevation in metres relative to ground floor (basements negative); null when unknown. */
+  elevation?: number | null;
 }
 
 export interface ParsedLayout {
@@ -65,6 +106,7 @@ export interface ParsedLayout {
   summary: Record<string, unknown>;
   needsAi: boolean;
   conversionHint?: string;
+  ramps?: DetectedRamp[];
 }
 
 const LEVEL_HINT = /(?:^|[^A-Z0-9])(B\d{1,2}|BASEMENT\s*-?\s*\d|LEVEL\s*-?\d|L\d{1,2}|P\d{1,2})(?:$|[^0-9])/i;
@@ -164,6 +206,139 @@ export function detectFormat(fileName: string, mimeType: string, buffer: Buffer)
     return { format: 'unsupported', hint: 'The image is not a valid WEBP file.' };
   }
   return { format };
+}
+
+// ── PDF source inspection (Stage A) ────────────────────────────────────────
+// Pure structural inspection: decides vector vs scanned/raster from the PDF
+// itself. A page that paints one full-page image is a scan even when an OCR
+// text layer is glued on top — such OCR text (often marked /Suspect) is NOT
+// treated as reliable geometry/labels.
+
+export interface PdfTextItem {
+  text: string;
+  x: number;
+  y: number;
+}
+
+export interface PdfInspection {
+  pageCount: number;
+  hasEmbeddedImage: boolean;
+  hasFullPageImage: boolean;
+  hasTextLayer: boolean;
+  hasVectorPaths: boolean;
+  hasOcrLayer: boolean;
+  kind: 'vector' | 'raster' | 'mixed';
+  extractionMethod: 'vector' | 'raster';
+  /** Text with positions, only for genuine vector text (never OCR fragments). */
+  textItems: PdfTextItem[];
+  ocrTextItemCount: number;
+  warnings: string[];
+}
+
+const MAX_PDF_STREAMS = 80;
+const MAX_STREAM_INFLATED_BYTES = 8 * 1024 * 1024;
+
+function inflatePdfStream(raw: Buffer): string | null {
+  try {
+    return inflateSync(raw, { maxOutputLength: MAX_STREAM_INFLATED_BYTES }).toString('latin1');
+  } catch {
+    return null; // DCT/JPEG and other image streams are opaque here.
+  }
+}
+
+function unescapePdfLiteral(literal: string): string {
+  return literal
+    .replace(/\\([nrtbf()\\])/g, (_m, ch: string) => (ch === 'n' ? '\n' : ch === 'r' ? '\r' : ch === 't' ? '\t' : ch))
+    .replace(/\\([0-7]{1,3})/g, (_m, oct: string) => String.fromCharCode(parseInt(oct, 8)))
+    .replace(/\\\r?\n/g, '');
+}
+
+export function inspectPdf(buffer: Buffer): PdfInspection {
+  const raw = buffer.toString('latin1');
+  const mediaBoxes = [...raw.matchAll(/\/MediaBox\s*\[([\d.\s-]+)\]/g)].map((m) =>
+    m[1].trim().split(/\s+/).map(Number),
+  );
+  const pageMarkers = (raw.match(/\/Type\s*\/Page(?![a-zA-Zs])/g) ?? []).length;
+  const pageCount = Math.max(pageMarkers, mediaBoxes.length, 1);
+  const hasEmbeddedImage = /\/Subtype\s*\/Image/.test(raw);
+
+  let hasTextLayer = false;
+  let hasVectorPaths = false;
+  let hasOcrLayer = false;
+  let hasFullPageImage = false;
+  let totalTextItems = 0;
+  const textItems: PdfTextItem[] = [];
+
+  let cursor = 0;
+  let streamsSeen = 0;
+  while (streamsSeen < MAX_PDF_STREAMS) {
+    const start = raw.indexOf('stream', cursor);
+    if (start < 0) break;
+    const dataStart = start + 'stream'.length + (raw.startsWith('\r\n', start + 6) ? 2 : raw[start + 6] === '\n' || raw[start + 6] === '\r' ? 1 : 0);
+    const end = raw.indexOf('endstream', dataStart);
+    if (end < 0) break;
+    streamsSeen += 1;
+    cursor = end + 'endstream'.length;
+    const inflated = inflatePdfStream(buffer.subarray(dataStart, end));
+    if (!inflated) continue;
+
+    if (/\bBT\b/.test(inflated) && /\b(?:Tj|TJ)\b/.test(inflated)) hasTextLayer = true;
+    if (/\/Suspect\b/.test(inflated)) hasOcrLayer = true;
+    const pathOps = inflated.match(/(?:\bre\b|[-.\d]+\s+[-.\d]+\s+[ml]\b)/g) ?? [];
+    if (pathOps.length > 10) hasVectorPaths = true;
+
+    // Full-page image: "W 0 0 H 0 0 cm /Im Do" matching a MediaBox size.
+    for (const m of inflated.matchAll(/([-.\d]+)\s+0\s+0\s+([-.\d]+)\s+0\s+0\s+cm\s*\/[A-Za-z0-9_]+\s+Do/g)) {
+      const w = Number(m[1]);
+      const h = Number(m[2]);
+      const matchesPage = mediaBoxes.some(
+        (box) => box.length === 4 && Math.abs(box[2] - box[0] - w) < 2 && Math.abs(box[3] - box[1] - h) < 2,
+      );
+      if (matchesPage || (w >= 200 && h >= 200 && mediaBoxes.length === 0)) hasFullPageImage = true;
+    }
+
+    for (const m of inflated.matchAll(
+      /[-.\d]+\s+[-.\d]+\s+[-.\d]+\s+[-.\d]+\s+([-.\d]+)\s+([-.\d]+)\s+Tm\s*\(((?:[^()\\]|\\.)*)\)\s*Tj/g,
+    )) {
+      totalTextItems += 1;
+      if (textItems.length < 500) {
+        const text = unescapePdfLiteral(m[3]).trim();
+        if (text) textItems.push({ text, x: Number(m[1]), y: Number(m[2]) });
+      }
+    }
+  }
+
+  const kind: PdfInspection['kind'] = hasFullPageImage
+    ? 'raster'
+    : hasVectorPaths || hasTextLayer
+      ? hasEmbeddedImage
+        ? 'mixed'
+        : 'vector'
+      : 'raster';
+  const warnings: string[] = [];
+  if (hasFullPageImage) {
+    warnings.push('Each PDF page is a full-page scanned image; geometry and labels come from raster reading, not vector data.');
+  }
+  if (hasOcrLayer || (hasFullPageImage && hasTextLayer)) {
+    warnings.push('An OCR text layer is present but unreliable (fragmented characters); it is not used as bay geometry or labels.');
+  }
+  if (kind === 'vector' && textItems.length > 0) {
+    warnings.push(`Vector text layer extracted (${textItems.length} positioned item(s)) and supplied to the AI as drawing data.`);
+  }
+
+  return {
+    pageCount,
+    hasEmbeddedImage,
+    hasFullPageImage,
+    hasTextLayer,
+    hasVectorPaths,
+    hasOcrLayer,
+    kind,
+    extractionMethod: kind === 'raster' ? 'raster' : 'vector',
+    textItems: kind === 'raster' ? [] : textItems,
+    ocrTextItemCount: kind === 'raster' ? totalTextItems : 0,
+    warnings,
+  };
 }
 
 // ── DXF ────────────────────────────────────────────────────────────────────
@@ -558,12 +733,29 @@ export interface AiLayoutResult {
   levels: DetectedLevel[];
   warnings: string[];
   scaleNote: string | null;
+  /** True only when the drawing itself stated a scale; null when not reported. */
+  scaleKnown: boolean | null;
+  ramps: DetectedRamp[];
 }
 
 const MAX_LEVELS = 10;
 const MAX_BAYS_PER_LEVEL = 500;
 const MAX_STRUCTURES_PER_LEVEL = 500;
-const STRUCTURE_TYPES: StructureType[] = ['pillar', 'wall', 'ramp', 'lift', 'stair', 'entrance', 'exit', 'driveway', 'other'];
+const STRUCTURE_TYPES: StructureType[] = [
+  'pillar', 'wall', 'ramp', 'lift', 'stair', 'core', 'entrance', 'exit', 'driveway', 'other',
+];
+
+/** Engine vocabulary (core|drive_aisle|column) → stored vocabulary. */
+const STRUCTURE_TYPE_MAP: Record<string, StructureType> = {
+  column: 'pillar',
+  pillars: 'pillar',
+  drive_aisle: 'driveway',
+  drive: 'driveway',
+  aisle: 'driveway',
+  staircase: 'stair',
+  stairs: 'stair',
+  elevator: 'lift',
+};
 
 function finite(value: unknown, fallback = 0, max = 1_000_000): number {
   const number = Number(value);
@@ -571,10 +763,32 @@ function finite(value: unknown, fallback = 0, max = 1_000_000): number {
   return Math.round(number * 1000) / 1000;
 }
 
+/** First finite value among alternate field spellings (engine w/d vs stored width/depth). */
+function firstFinite(record: Record<string, unknown>, keys: string[], fallback = 0, max = 1_000_000): number {
+  for (const key of keys) {
+    const value = record[key];
+    if (value !== undefined && value !== null && Number.isFinite(Number(value))) return finite(value, fallback, max);
+  }
+  return fallback;
+}
+
+function optionalText(value: unknown, maxLength = 200): string | null {
+  return typeof value === 'string' && value.trim() ? value.trim().slice(0, maxLength) : null;
+}
+
+function clampConfidence(value: unknown, fallback = 0.5): number {
+  return Math.max(0, Math.min(1, finite(value, fallback, 1_000_000)));
+}
+
 /**
- * Validates Gemini's structured drawing analysis. Never trusts the model:
- * unknown levels/bays are dropped, numbers are bounded, dimensions that the
- * drawing did not provide stay 0 ("unknown") instead of being invented.
+ * Validates Gemini's structured drawing analysis against the CENTRAL engine
+ * schema. The engine emits w/d/rotation_deg/h and structure types
+ * core|ramp|drive_aisle|wall|column; stored levels (and admin edits re-saved
+ * through this function) use width/depth/rotation/height. Both spellings are
+ * accepted so engine geometry is never silently zeroed. Never trusts the
+ * model: numbers are bounded, dimensions the drawing did not provide stay 0
+ * ("unknown"), and unlabelled bays are kept (label '') so their position is
+ * not lost — labels are never guessed.
  */
 export function validateAiLayout(raw: unknown): AiLayoutResult {
   const record = (raw ?? {}) as Record<string, unknown>;
@@ -593,21 +807,33 @@ export function validateAiLayout(raw: unknown): AiLayoutResult {
     for (const bayEntry of rawBays) {
       const bay = (bayEntry ?? {}) as Record<string, unknown>;
       const label = typeof bay.label === 'string' ? bay.label.trim().slice(0, 40) : '';
-      if (!label) continue;
-      if (seenLabels.has(label.toUpperCase())) continue;
-      seenLabels.add(label.toUpperCase());
-      const width = Math.max(0, finite(bay.width, 0, 200));
-      const depth = Math.max(0, finite(bay.depth, 0, 200));
-      if (width === 0 || depth === 0) warnings.push(`Bay ${label} has no reliable dimensions in the drawing - confirm them before publishing.`);
+      // De-duplicate only labelled bays: two unreadable labels must not merge.
+      if (label) {
+        if (seenLabels.has(label.toUpperCase())) continue;
+        seenLabels.add(label.toUpperCase());
+      }
+      const width = Math.max(0, firstFinite(bay, ['width', 'w'], 0, 200));
+      const depth = Math.max(0, firstFinite(bay, ['depth', 'd'], 0, 200));
+      if (width === 0 || depth === 0) {
+        warnings.push(
+          label
+            ? `Bay ${label} has no reliable dimensions in the drawing - confirm before publishing.`
+            : `An unlabelled bay on ${name} has no reliable dimensions - confirm before publishing.`,
+        );
+      }
+      if (!label) warnings.push(`Unlabelled bay on ${name} kept at its detected position; add its printed number during review.`);
       bays.push({
         id: `bay-${levelIndex + 1}-${bays.length + 1}`,
         label,
-        x: finite(bay.x),
-        z: finite(bay.z),
+        x: firstFinite(bay, ['x']),
+        z: firstFinite(bay, ['z']),
         width,
         depth,
-        rotation: finite(bay.rotation, 0, 360),
-        confidence: Math.max(0, Math.min(1, finite(bay.confidence, 0.5, 1_000_000))),
+        rotation: firstFinite(bay, ['rotation', 'rotation_deg', 'rotationDeg'], 0, 360),
+        confidence: clampConfidence(bay.confidence),
+        sourceName: optionalText(bay.source_name ?? bay.sourceName, 120),
+        note: optionalText(bay.note),
+        vehiclePresent: bay.vehicle_present === true || bay.vehiclePresent === true || bay.vehicle === true,
       });
     }
 
@@ -615,37 +841,85 @@ export function validateAiLayout(raw: unknown): AiLayoutResult {
     const rawStructures = Array.isArray(levelRecord.structures) ? levelRecord.structures.slice(0, MAX_STRUCTURES_PER_LEVEL) : [];
     for (const structureEntry of rawStructures) {
       const structure = (structureEntry ?? {}) as Record<string, unknown>;
-      const typeRaw = typeof structure.type === 'string' ? structure.type.toLowerCase() : 'other';
-      const type = (STRUCTURE_TYPES as string[]).includes(typeRaw) ? (typeRaw as StructureType) : 'other';
+      const typeRaw = (typeof structure.type === 'string' ? structure.type.toLowerCase().trim() : 'other').replace(/\s+/g, '_');
+      const mapped = STRUCTURE_TYPE_MAP[typeRaw] ?? typeRaw;
+      const type = (STRUCTURE_TYPES as string[]).includes(mapped) ? (mapped as StructureType) : 'other';
       structures.push({
         id: `structure-${levelIndex + 1}-${structures.length + 1}`,
         type,
-        x: finite(structure.x),
-        z: finite(structure.z),
-        width: Math.max(0.05, finite(structure.width, 0.5, 500)),
-        depth: Math.max(0.05, finite(structure.depth, 0.5, 500)),
-        height: Math.max(0, finite(structure.height, 3, 100)),
-        rotation: finite(structure.rotation, 0, 360),
+        x: firstFinite(structure, ['x']),
+        z: firstFinite(structure, ['z']),
+        width: Math.max(0.05, firstFinite(structure, ['width', 'w'], 0.5, 500)),
+        depth: Math.max(0.05, firstFinite(structure, ['depth', 'd'], 0.5, 500)),
+        height: Math.max(0, firstFinite(structure, ['height', 'h'], 3, 100)),
+        rotation: firstFinite(structure, ['rotation', 'rotation_deg', 'rotationDeg'], 0, 360),
+        label: optionalText(structure.label),
+        confidence: clampConfidence(structure.confidence, 0.5),
+        note: optionalText(structure.note),
       });
     }
 
-    levels.push({ id: `level-${levelIndex + 1}`, name, index: levelIndex, bays, structures });
+    let boundary: DetectedLevelBoundary | null = null;
+    const rawBoundary = (levelRecord.boundary ?? {}) as Record<string, unknown>;
+    if (rawBoundary && typeof rawBoundary === 'object') {
+      const bw = firstFinite(rawBoundary, ['width', 'w'], 0, 1000);
+      const bd = firstFinite(rawBoundary, ['depth', 'd'], 0, 1000);
+      if (bw > 0 && bd > 0) {
+        boundary = {
+          x: firstFinite(rawBoundary, ['x']),
+          z: firstFinite(rawBoundary, ['z']),
+          width: bw,
+          depth: bd,
+        };
+      }
+    }
+    const elevationRaw = levelRecord.elevation_m ?? levelRecord.elevation;
+    const elevation = elevationRaw !== undefined && elevationRaw !== null && Number.isFinite(Number(elevationRaw))
+      ? finite(elevationRaw, 0, 1000)
+      : null;
+
+    levels.push({ id: `level-${levelIndex + 1}`, name, index: levelIndex, bays, structures, boundary, elevation });
   });
+
+  const ramps: DetectedRamp[] = [];
+  if (Array.isArray(record.ramps)) {
+    for (const entry of record.ramps.slice(0, 50)) {
+      const ramp = (entry ?? {}) as Record<string, unknown>;
+      const fromLevel = optionalText(ramp.from_level ?? ramp.fromLevel, 60);
+      const toLevel = optionalText(ramp.to_level ?? ramp.toLevel, 60);
+      if (!fromLevel || !toLevel) continue;
+      ramps.push({
+        fromLevel,
+        toLevel,
+        x: firstFinite(ramp, ['x']),
+        z: firstFinite(ramp, ['z']),
+        width: Math.max(0, firstFinite(ramp, ['width', 'w'], 0, 500)),
+        depth: Math.max(0, firstFinite(ramp, ['depth', 'd'], 0, 500)),
+        confidence: clampConfidence(ramp.confidence, 0.5),
+        note: optionalText(ramp.note),
+      });
+    }
+  }
 
   const rawWarnings = Array.isArray(record.warnings) ? record.warnings : [];
   for (const warning of rawWarnings.slice(0, 20)) {
     if (typeof warning === 'string' && warning.trim()) warnings.push(warning.trim().slice(0, 300));
   }
-  const scaleNote = typeof record.scaleNote === 'string' && record.scaleNote.trim() ? record.scaleNote.trim().slice(0, 300) : null;
+  const scaleKnown = typeof record.scale_known === 'boolean' ? record.scale_known : null;
+  let scaleNote = typeof record.scaleNote === 'string' && record.scaleNote.trim() ? record.scaleNote.trim().slice(0, 300) : null;
+  if (!scaleNote && scaleKnown === false) {
+    scaleNote = 'Scale is not stated in the drawing — relative geometry only; dimensions are unverified.';
+    warnings.push(scaleNote);
+  }
   if (levels.every((level) => level.bays.length === 0)) {
     warnings.push('No parking bays could be identified in this drawing.');
   }
-  return { levels, warnings: [...new Set(warnings)].slice(0, 40), scaleNote };
+  return { levels, warnings: [...new Set(warnings)].slice(0, 60), scaleNote, scaleKnown, ramps };
 }
 
 /** Prompt used for Gemini drawing recognition (PDF / image). */
-export function buildDrawingPrompt(): string {
-  return buildLayoutPrompt('DETECT_LAYOUT');
+export function buildDrawingPrompt(payload: { fileName?: string; extractionMethod?: 'vector' | 'raster' | 'dxf' | 'mesh' } = {}): string {
+  return buildLayoutPrompt('DETECT_LAYOUT', payload);
 }
 
 // ── Central input routing ──────────────────────────────────────────────────
@@ -679,10 +953,9 @@ export function routeLayoutInput(fileName: string, mimeType: string, buffer: Buf
   if (format === 'dxf') return { format, extractionMethod: 'dxf', mode: 'DETECT_LAYOUT' };
   if (format === 'svg') return { format, extractionMethod: 'vector', mode: 'DETECT_LAYOUT' };
   if (format === 'pdf') {
-    // A PDF with fonts/text operators is treated as vector; otherwise raster.
-    const head = buffer.toString('latin1');
-    const vector = /\/Font|\bBT\b/.test(head);
-    return { format, extractionMethod: vector ? 'vector' : 'raster', mode: 'DETECT_LAYOUT' };
+    // Stage A inspection decides: a full-page image is a scan (raster) even
+    // when a font/OCR text layer is present.
+    return { format, extractionMethod: inspectPdf(buffer).extractionMethod, mode: 'DETECT_LAYOUT' };
   }
   if (RASTER_FORMATS.includes(format)) return { format, extractionMethod: 'raster', mode: 'DETECT_LAYOUT' };
   if (MESH_FORMATS.includes(format)) return { format, extractionMethod: 'mesh', mode: 'DETECT_LAYOUT' };

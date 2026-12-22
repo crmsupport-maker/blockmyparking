@@ -1,7 +1,9 @@
+import { deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import {
   buildDrawingPrompt,
   detectFormat,
+  inspectPdf,
   parseDxf,
   parseGlb,
   parseGltf,
@@ -15,6 +17,19 @@ import {
 
 const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0, 0, 0, 0, 0]);
 const pdf = Buffer.from('%PDF-1.7\n...');
+
+/** Builds a minimal one-page PDF with a FlateDecode content stream. */
+function makePdfWithContent(content: string, extraRaw = ''): Buffer {
+  const compressed = deflateSync(Buffer.from(content, 'latin1'));
+  return Buffer.concat([
+    Buffer.from(
+      `%PDF-1.7\n1 0 obj << /Type /Page /MediaBox [0 0 595 686] /Length ${compressed.length} >> stream\n`,
+      'latin1',
+    ),
+    compressed,
+    Buffer.from(`\nendstream endobj\n${extraRaw}\n%%EOF`, 'latin1'),
+  ]);
+}
 
 const SAMPLE_DXF = `0
 SECTION
@@ -170,7 +185,9 @@ describe('central input routing', () => {
   };
 
   it('routes each supported family with an explicit extraction method', () => {
-    const vectorPdf = Buffer.from('%PDF-1.7\n1 0 obj << /Font 5 0 R >> stream BT (A-101) Tj ET endstream');
+    const vectorPdf = makePdfWithContent(
+      `BT /F1 12 Tf 1 0 0 1 100 200 Tm (A-101) Tj ET\n${'0 0 10 10 re S\n'.repeat(15)}`,
+    );
     const rasterPdf = Buffer.from('%PDF-1.7\n1 0 obj << /Image 9 0 R >> endobj');
     expect(routeLayoutInput('plan.pdf', 'application/pdf', vectorPdf)).toMatchObject({ format: 'pdf', extractionMethod: 'vector', mode: 'DETECT_LAYOUT' });
     expect(routeLayoutInput('scan.pdf', 'application/pdf', rasterPdf)).toMatchObject({ format: 'pdf', extractionMethod: 'raster' });
@@ -208,10 +225,13 @@ describe('AI recognition validation', () => {
       scaleNote: '1:100 assumed',
     });
     expect(result.levels).toHaveLength(1);
-    expect(result.levels[0].bays).toHaveLength(2);
+    // The label-less entry is kept (label '') so its position is not lost;
+    // only duplicate *labelled* bays are de-duplicated.
+    expect(result.levels[0].bays).toHaveLength(3);
     expect(result.levels[0].bays[0]).toMatchObject({ label: 'A-101', width: 2.5, depth: 5 });
     expect(result.levels[0].bays[1].width).toBe(0);
     expect(result.levels[0].bays[1].confidence).toBe(1);
+    expect(result.levels[0].bays[2].label).toBe('');
     expect(result.levels[0].structures[0].type).toBe('pillar');
     expect(result.levels[0].structures[1].type).toBe('other');
     expect(result.scaleNote).toBe('1:100 assumed');
@@ -230,5 +250,78 @@ describe('AI recognition validation', () => {
     expect(prompt).toContain('"levels"');
     expect(prompt).toContain('Never invent bays');
     expect(prompt).toContain('scale_known');
+  });
+});
+
+describe('PDF source inspection (Stage A)', () => {
+  it('classifies a true vector PDF and extracts positioned text', () => {
+    const buffer = makePdfWithContent(
+      `BT /F1 12 Tf 1 0 0 1 100 200 Tm (A-101) Tj ET\n${'0 0 10 10 re S\n'.repeat(15)}`,
+    );
+    const inspection = inspectPdf(buffer);
+    expect(inspection.kind).toBe('vector');
+    expect(inspection.extractionMethod).toBe('vector');
+    expect(inspection.pageCount).toBe(1);
+    expect(inspection.textItems).toEqual([{ text: 'A-101', x: 100, y: 200 }]);
+  });
+
+  it('classifies a full-page scanned image as raster even with an OCR text layer', () => {
+    const buffer = makePdfWithContent(
+      `q 595 0 0 686 0 0 cm /Im0 Do Q BT /Suspect <</Conf 0 >>BDC 1 0 0 1 10 10 Tm (-A) Tj EMC ET`,
+      '2 0 obj << /Subtype /Image /Width 100 /Height 100 >> endobj',
+    );
+    const inspection = inspectPdf(buffer);
+    expect(inspection.kind).toBe('raster');
+    expect(inspection.extractionMethod).toBe('raster');
+    expect(inspection.hasFullPageImage).toBe(true);
+    expect(inspection.hasOcrLayer).toBe(true);
+    // OCR fragments are excluded from geometry/label evidence.
+    expect(inspection.textItems).toEqual([]);
+    expect(inspection.ocrTextItemCount).toBeGreaterThan(0);
+    expect(routeLayoutInput('scan.pdf', 'application/pdf', buffer).extractionMethod).toBe('raster');
+  });
+});
+
+describe('central engine schema mapping', () => {
+  it('preserves engine w/d, rotation_deg, boundary, elevation, ramps and structure types', () => {
+    const result = validateAiLayout({
+      scale_known: false,
+      levels: [
+        {
+          name: '1st Basement',
+          elevation_m: -3,
+          boundary: { x: 10, z: 8, w: 40, d: 24 },
+          bays: [
+            { label: 'A-1', source_name: null, x: 2, z: 3, w: 2.4, d: 5.2, rotation_deg: 90, confidence: 0.9, note: null },
+            { label: null, source_name: null, x: 6, z: 3, w: 0, d: 0, rotation_deg: 0, confidence: 0.4, note: 'Number unreadable' },
+          ],
+          structures: [
+            { type: 'core', label: 'A', source_name: null, x: 30, z: 20, w: 6, d: 4, h: 3, confidence: 0.8 },
+            { type: 'drive_aisle', label: null, x: 20, z: 8, w: 30, d: 6, h: 0, confidence: 0.85 },
+            { type: 'column', label: null, x: 5, z: 5, w: 0.6, d: 0.6, h: 3, confidence: 0.9 },
+          ],
+        },
+        {
+          name: '2nd Basement',
+          elevation_m: -6.2,
+          bays: [{ label: 'B-7', x: 1, z: 1, width: 2.5, depth: 5, rotation: 180, confidence: 0.95 }],
+          structures: [],
+        },
+      ],
+      ramps: [{ from_level: '1st Basement', to_level: '2nd Basement', x: 28, z: 12, w: 4, d: 12, confidence: 0.8, note: null }],
+      warnings: [],
+    });
+    expect(result.scaleKnown).toBe(false);
+    expect(result.scaleNote).toMatch(/not stated/i);
+    expect(result.levels[0]).toMatchObject({ elevation: -3, boundary: { x: 10, z: 8, width: 40, depth: 24 } });
+    expect(result.levels[0].bays[0]).toMatchObject({ label: 'A-1', width: 2.4, depth: 5.2, rotation: 90 });
+    expect(result.levels[0].bays[1]).toMatchObject({ label: '', width: 0, confidence: 0.4, note: 'Number unreadable' });
+    expect(result.levels[0].structures.map((s) => s.type)).toEqual(['core', 'driveway', 'pillar']);
+    expect(result.levels[0].structures[0]).toMatchObject({ label: 'A', width: 6, depth: 4, height: 3 });
+    // Stored-shape round-trip (admin edits) keeps width/depth/rotation.
+    expect(result.levels[1].bays[0]).toMatchObject({ label: 'B-7', width: 2.5, depth: 5, rotation: 180 });
+    expect(result.ramps).toEqual([
+      expect.objectContaining({ fromLevel: '1st Basement', toLevel: '2nd Basement', width: 4, depth: 12 }),
+    ]);
   });
 });

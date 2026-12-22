@@ -120,7 +120,7 @@ export function ParkingLayout({
   const typesPresent = SLOT_TYPE_ORDER.filter((t) => slots.some((s) => s.slotType === t));
 
   return (
-    <div className={cn('space-y-4', className)}>
+    <div data-tour="parking-board" className={cn('space-y-4', className)}>
       {filterable ? (
         <div className="flex flex-col gap-2.5 rounded-2xl border border-ink/8 bg-white p-3 shadow-card sm:flex-row sm:items-center">
           <div className="relative flex-1">

@@ -92,9 +92,14 @@ export {
   createLayoutImport,
   listLayoutImports,
   getLayoutImport,
+  getLayoutImportSource,
   saveLayoutImportEdits,
   publishLayoutImport,
+  readLayoutLabels,
 } from './layoutImport';
+
+// ── First-login onboarding ──────────────────────────────────────────────────
+export { saveOnboardingProgress } from './onboarding';
 
 // ── Developer system health ─────────────────────────────────────────────────
 export { getSystemHealth } from './health';

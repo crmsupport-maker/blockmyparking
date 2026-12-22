@@ -226,7 +226,12 @@ export const api = {
         warnings: string[];
       }
     >('readLayoutLabels', payload),
-  saveLayoutImportEdits: (payload: { importId: string; levels: DetectedLevel[] }) =>
+  getLayoutImportSource: (payload: { importId: string }) =>
+    callApi<typeof payload, { fileName: string; mimeType: string; size: number; base64: string } | null>(
+      'getLayoutImportSource',
+      payload,
+    ),
+  saveLayoutImportEdits: (payload: { importId: string; levels: DetectedLevel[]; ramps?: unknown }) =>
     callApi<typeof payload, { message: string; levels: number; bays: number }>('saveLayoutImportEdits', payload),
   publishLayoutImport: (payload: { importId: string; mappings: Record<string, string | null> }) =>
     callApi<typeof payload, { mapped: number; message: string }>('publishLayoutImport', payload),
@@ -312,6 +317,19 @@ export const api = {
   }) => callApi<typeof payload, { message: string }>('registerCustomer', payload),
   updateMyProfile: (payload: { fullName: string; mobile: string; flatNumber: string }) =>
     callApi<typeof payload, { message: string }>('updateMyProfile', payload),
+  saveOnboardingProgress: (payload: {
+    role: string;
+    reset?: boolean;
+    started?: boolean;
+    welcomeSeen?: boolean;
+    currentStep?: number;
+    currentStepId?: string | null;
+    completedSteps?: string[];
+    skipped?: boolean;
+    completed?: boolean;
+    checklist?: Record<string, boolean>;
+    checklistDismissed?: boolean;
+  }) => callApi<typeof payload, { onboarding: unknown; message: string }>('saveOnboardingProgress', payload),
   createStaffUser: (payload: { fullName: string; email: string; mobile: string; role: Role; password: string }) =>
     callApi<typeof payload, { uid: string; message: string }>('createStaffUser', payload),
   updateUser: (payload: Record<string, unknown>) =>

@@ -60,7 +60,11 @@ export interface LayoutPromptPayload {
   parkingNumbers?: string[];
   nodes?: unknown[];
   levelHint?: string;
+  /** Decided by the application (Stage A), never by the model. */
+  extractionMethod?: 'vector' | 'raster' | 'dxf' | 'mesh';
 }
+
+const EXTRACTION_METHODS = ['vector', 'raster', 'dxf', 'mesh'] as const;
 
 /** Builds the exact instruction for one mode. */
 export function buildLayoutPrompt(mode: LayoutMode, payload: LayoutPromptPayload = {}): string {
@@ -68,6 +72,16 @@ export function buildLayoutPrompt(mode: LayoutMode, payload: LayoutPromptPayload
   const parts = [LAYOUT_ENGINE_INSTRUCTION, MODE_TASK[mode]];
   if (payload.fileName) parts.push(`SOURCE FILE: ${JSON.stringify(String(payload.fileName).slice(0, 120))}`);
   if (payload.levelHint) parts.push(`LEVEL HINT: ${JSON.stringify(String(payload.levelHint).slice(0, 120))}`);
+  if (payload.extractionMethod && (EXTRACTION_METHODS as readonly string[]).includes(payload.extractionMethod)) {
+    parts.push(
+      `EXTRACTION METHOD: ${payload.extractionMethod}` +
+        (payload.extractionMethod === 'raster'
+          ? ' (scanned/raster drawing: positional confidence must reflect raster reading)'
+          : payload.extractionMethod === 'vector'
+            ? ' (vector drawing: use drawn lines and any extracted text layer as data)'
+            : ''),
+    );
+  }
   if (mode === 'MAP_SUGGEST') {
     parts.push(`BAY RECORDS: ${JSON.stringify((payload.parkingNumbers ?? []).slice(0, 500))}`);
     parts.push(`3D NODES: ${JSON.stringify((payload.nodes ?? []).slice(0, 500))}`);
