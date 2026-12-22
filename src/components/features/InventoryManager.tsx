@@ -728,6 +728,38 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
                     </div>
                   </div>
 
+                  {search || statusFilter !== 'all' || typeFilter !== 'all' ? (
+                    <div className="flex flex-wrap items-center gap-1.5 border-b border-ink/8 bg-brand-50/40 px-4 py-2 sm:px-5">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-ink-300">Active filters</span>
+                      {search ? (
+                        <span className="rounded-full border border-brand-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-brand-800">
+                          Search: {search}
+                        </span>
+                      ) : null}
+                      {statusFilter !== 'all' ? (
+                        <span className="rounded-full border border-brand-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-brand-800">
+                          {SLOT_STATUS_META[statusFilter].short}
+                        </span>
+                      ) : null}
+                      {typeFilter !== 'all' ? (
+                        <span className="rounded-full border border-brand-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-brand-800">
+                          {SLOT_TYPE_META[typeFilter].label}
+                        </span>
+                      ) : null}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearch('');
+                          setStatusFilter('all');
+                          setTypeFilter('all');
+                        }}
+                        className="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold text-brand-800 transition hover:bg-white"
+                      >
+                        <RotateCcw className="h-3 w-3" aria-hidden /> Reset filters
+                      </button>
+                    </div>
+                  ) : null}
+
                   {slotsLoading && slots.length === 0 ? (
                     <div className="p-5">
                       <ListSkeleton rows={5} />
