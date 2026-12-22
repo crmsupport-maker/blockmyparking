@@ -173,6 +173,7 @@ export function LayoutImporter({
         fileName: file.name,
         mimeType: mimeFor(file),
         base64,
+        requestId: crypto.randomUUID(),
       });
       const loaded = await api.getLayoutImport({ importId: res.importId });
       if (!loaded) throw new Error('The imported drawing could not be loaded.');

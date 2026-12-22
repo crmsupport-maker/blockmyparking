@@ -187,7 +187,7 @@ export const api = {
     >('suggestParking3DMapping', payload),
 
   // Universal layout import
-  createLayoutImport: (payload: { basementId: string; fileName: string; mimeType: string; base64: string }) =>
+  createLayoutImport: (payload: { basementId: string; fileName: string; mimeType: string; base64: string; requestId?: string }) =>
     callApi<
       typeof payload,
       {

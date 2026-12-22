@@ -9,7 +9,7 @@ import { requireEditorInventoryAccess } from './inventory';
 import { consumeRateLimit } from './rateLimit';
 import { geminiGenerateJsonParts } from './gemini';
 import { buildLayoutPrompt, parseEngineResponse } from './layoutEngine';
-import { asRecord, decodeBase64, requireId, requireString } from './validate';
+import { asRecord, decodeBase64, optionalString, requireId, requireString } from './validate';
 import { badRequest, notFound } from './errors';
 import {
   buildDrawingPrompt,
@@ -72,7 +72,7 @@ function parseByFormat(format: LayoutFormat, buffer: Buffer): ParsedLayout {
 const bayCount = (levels: { bays: unknown[] }[]) => levels.reduce((sum, level) => sum + level.bays.length, 0);
 
 export const createLayoutImport = defineCallable<
-  { basementId: string; fileName: string; mimeType: string; base64: string },
+  { basementId: string; fileName: string; mimeType: string; base64: string; requestId?: string },
   {
     importId: string;
     format: LayoutFormat;
@@ -102,6 +102,31 @@ export const createLayoutImport = defineCallable<
 
   const route = routeLayoutInput(fileName, mimeType, buffer);
   const basement = await loadBasement(basementId);
+  const requestId = optionalString(payload.requestId, 'Request id', {
+    max: 64,
+    pattern: /^[A-Za-z0-9_-]{8,64}$/,
+    patternMessage: 'Request id must be 8-64 characters.',
+  });
+  if (requestId) {
+    const existing = await db.collection('layoutImports').where('requestId', '==', requestId).limit(1).get();
+    if (!existing.empty) {
+      const data = existing.docs[0].data();
+      if (data.basementId !== basementId) throw badRequest('This request id was already used for another basement.');
+      const levels = Array.isArray(data.levels) ? data.levels : [];
+      return {
+        importId: existing.docs[0].id,
+        format: data.format,
+        parser: data.parser,
+        levels: levels.map((level: { name: string; bays?: unknown[]; structures?: unknown[] }) => ({
+          name: level.name,
+          bays: (level.bays ?? []).length,
+          structures: (level.structures ?? []).length,
+        })),
+        warnings: Array.isArray(data.warnings) ? data.warnings : [],
+        message: 'This import was already processed (idempotent retry).',
+      };
+    }
+  }
   const now = Timestamp.now();
   const storagePath = `layoutImports/${basement.projectId}/${basement.blockId}/${basementId}/${now.toMillis()}-${fileName}`;
   await saveFile(storagePath, buffer, {
@@ -111,6 +136,7 @@ export const createLayoutImport = defineCallable<
 
   const baseDoc = {
     basementId,
+    requestId: requestId ?? null,
     basementName: basement.name,
     projectId: basement.projectId,
     blockId: basement.blockId,
@@ -402,7 +428,7 @@ export const publishLayoutImport = defineCallable<
  * never creates or changes parking geometry.
  */
 export const readLayoutLabels = defineCallable<
-  { basementId: string; fileName: string; mimeType: string; base64: string },
+  { basementId: string; fileName: string; mimeType: string; base64: string; requestId?: string },
   { labels: { text: string; kind: string; x: number; z: number; confidence: number; note: string | null }[]; warnings: string[] }
 >({ region: REGION, timeoutSeconds: 120 }, async (request) => {
   const actor = await requirePermission(request, 'parking_layouts.read');

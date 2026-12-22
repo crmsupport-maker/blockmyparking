@@ -13,6 +13,8 @@ export const failedPrecondition = (message: string) =>
   new HttpsError('failed-precondition', message);
 export const resourceExhausted = (message: string) =>
   new HttpsError('resource-exhausted', message);
+export const unavailable = (message: string, details?: unknown) =>
+  new HttpsError('unavailable', message, details);
 export const aborted = (message: string, details?: unknown) =>
   new HttpsError('aborted', message, details);
 export const internalError = (message = 'Something went wrong. Please try again.') =>
