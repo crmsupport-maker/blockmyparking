@@ -23,6 +23,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { ParkingLayout } from '@/components/ParkingLayout';
+import { ParkingModel3D } from '@/components/features/ParkingModel3D';
 import { SlotStatusPill, SlotTypePill } from '@/components/StatusPills';
 import { Button } from '@/components/ui/Button';
 import {
@@ -653,6 +654,8 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
                       ) : null}
                     </div>
                   </div>
+
+                  <ParkingModel3D basement={selectedBasement} slots={basementSlots} canManage={canUploadLayout} />
 
                   <ParkingLayout
                     slots={basementSlots}

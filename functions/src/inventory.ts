@@ -118,7 +118,7 @@ async function assertSlotUnique(
   }
 }
 
-async function requireEditorInventoryAccess(actor: Actor): Promise<void> {
+export async function requireEditorInventoryAccess(actor: Actor): Promise<void> {
   if (actor.role !== 'editor') return;
   const perms = await getPermissionSettings();
   if (!perms.editorCanManageInventory) {

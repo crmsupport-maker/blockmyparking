@@ -123,6 +123,16 @@ export interface BasementDoc {
   description: string;
   status: 'active' | 'inactive';
   layoutReference?: LayoutReference | null;
+  /** Uploaded 3D parking model (GLB) metadata. Bytes live in private storage. */
+  threeDModel?: {
+    path: string;
+    fileName: string;
+    contentType: string;
+    size: number;
+    updatedAt: Timestamp;
+    updatedBy: string;
+    storageProvider?: 'firebase-storage' | 'firestore' | 'cloudflare-r2';
+  } | null;
   /** Maximum number of parking bays the basement can hold. */
   capacity?: number | null;
   createdAt: Timestamp;
@@ -164,6 +174,8 @@ export interface SlotDoc {
   residentialUnitNumber?: string | null;
   generatedFromConfig?: boolean;
   generationBatchId?: string | null;
+  /** Anchor on the uploaded 3D parking model (world coordinates). */
+  model3d?: { x: number; y: number; z: number; nodeName?: string | null } | null;
   createdAt: Timestamp;
   updatedAt: Timestamp;
   createdBy: string;

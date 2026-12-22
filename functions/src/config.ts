@@ -63,6 +63,7 @@ export const ALLOCATED_BOOKING_STATUSES: BookingStatus[] = ['approved', 'allocat
 export const MAX_IMPORT_ROWS = 2000;
 export const MAX_UPLOAD_BYTES = 3 * 1024 * 1024; // 3 MB
 export const MAX_LAYOUT_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB
+export const MAX_3D_MODEL_BYTES = 3 * 1024 * 1024; // 3 MB (Vercel request/response limit)
 export const ALLOWED_UPLOAD_MIME = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 export const ALLOWED_LAYOUT_IMAGE_MIME = ['image/jpeg', 'image/png', 'image/webp'];
 

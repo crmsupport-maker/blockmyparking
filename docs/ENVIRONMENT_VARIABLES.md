@@ -190,3 +190,14 @@ vercel --prod --yes
 ```
 
 See [R2_STORAGE.md](R2_STORAGE.md) for the Cloudflare bucket, API token and CORS setup.
+
+---
+
+## 6. Gemini AI (3D bay auto-mapping)
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | For AI mapping | Google AI Studio API key. Server-side only (Vercel env), never `VITE_`. |
+| `GEMINI_MODEL` | Optional | Model id, defaults to `gemini-2.5-flash`. |
+
+The Developer/Admin "Suggest mapping" action in the 3D parking model viewer sends the model's node names and unmapped bay numbers to Gemini and returns validated matches only. Without the key, the action shows a clear "AI assistance is not configured" message and manual mapping keeps working.

@@ -161,6 +161,24 @@ export const api = {
       payload,
     ),
 
+  // 3D parking models
+  upload3DModel: (payload: { basementId: string; fileName: string; contentType: string; base64: string }) =>
+    callApi<typeof payload, { fileName: string; size: number; message: string }>('upload3DModel', payload),
+  get3DModel: (payload: { basementId: string }) =>
+    callApi<
+      typeof payload,
+      { fileName: string; contentType: string; size: number; base64: string; updatedAt: number | null } | null
+    >('get3DModel', payload),
+  delete3DModel: (payload: { basementId: string }) =>
+    callApi<typeof payload, { message: string }>('delete3DModel', payload),
+  saveParking3DMapping: (payload: { basementId: string; mapping: Record<string, unknown> }) =>
+    callApi<typeof payload, { updated: number; cleared: number; message: string }>('saveParking3DMapping', payload),
+  suggestParking3DMapping: (payload: { basementId: string; nodeNames: string[]; parkingNumbers: string[] }) =>
+    callApi<
+      typeof payload,
+      { matches: { parkingNumber: string; nodeName: string; confidence: number }[]; model: string; message: string }
+    >('suggestParking3DMapping', payload),
+
   // Booking engine
   lockSlot: (payload: { slotId: string }) =>
     callApi<typeof payload, { slotId: string; expiresAt: number; parkingNumber: string; message: string }>(

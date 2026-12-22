@@ -78,6 +78,15 @@ export { saveParkingPolicy } from './eligibility';
 // ── Residential units & automatic parking generation ───────────────────────
 export { previewBlockParking, saveBlockUnitConfig, generateBlockParking } from './units';
 
+// ── 3D parking models ───────────────────────────────────────────────────────
+export {
+  upload3DModel,
+  get3DModel,
+  delete3DModel,
+  saveParking3DMapping,
+  suggestParking3DMapping,
+} from './threeD';
+
 // ── Customer invitations ────────────────────────────────────────────────────
 export {
   createCustomerInvitation,
