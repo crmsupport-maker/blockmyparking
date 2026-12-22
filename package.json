@@ -22,6 +22,7 @@
     "demo": "concurrently -k -s first -n emulators,app -c magenta,cyan \"npm:emulators\" \"wait-on tcp:127.0.0.1:8080 tcp:127.0.0.1:9099 tcp:127.0.0.1:5001 tcp:127.0.0.1:9199 && npm run seed && npm run dev\"",
     "set-role": "node scripts/set-role.mjs",
     "backfill-claims": "node scripts/backfill-claims.mjs",
+    "check:env": "node scripts/check-env.mjs",
     "r2:check": "node scripts/r2-check.mjs",
     "functions:build": "npm --prefix functions run build",
     "deploy": "npm run build && npm --prefix functions run build && firebase deploy",

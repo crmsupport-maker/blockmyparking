@@ -96,6 +96,9 @@ export {
   publishLayoutImport,
 } from './layoutImport';
 
+// ── Developer system health ─────────────────────────────────────────────────
+export { getSystemHealth } from './health';
+
 // ── Customer invitations ────────────────────────────────────────────────────
 export {
   createCustomerInvitation,

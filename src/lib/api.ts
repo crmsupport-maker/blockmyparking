@@ -124,6 +124,7 @@ import type {
   Role,
   SettingsSection,
   SweepResult,
+  SystemHealth,
 } from '@/types';
 
 export const api = {
@@ -419,6 +420,9 @@ export const api = {
     callApi<typeof payload, InvitationPreview>('getCustomerInvitationByToken', payload),
   activateCustomerInvitation: (payload: { token: string; password: string }) =>
     callApi<typeof payload, { email: string; message: string }>('activateCustomerInvitation', payload),
+
+  // Developer system health
+  getSystemHealth: () => callApi<Record<string, never>, SystemHealth>('getSystemHealth'),
 
   // Communication email preferences
   requestEmailChange: (payload: { newEmail: string }) =>

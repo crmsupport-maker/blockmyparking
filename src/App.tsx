@@ -47,6 +47,7 @@ import AdminInvitationsPage from '@/pages/admin/AdminInvitationsPage';
 import DeveloperOverviewPage from '@/pages/developer/DeveloperOverviewPage';
 import DeveloperUsersPage from '@/pages/developer/DeveloperUsersPage';
 import DeveloperPermissionsPage from '@/pages/developer/DeveloperPermissionsPage';
+import DeveloperHealthPage from '@/pages/developer/DeveloperHealthPage';
 import DeveloperSettingsPage from '@/pages/developer/DeveloperSettingsPage';
 import DeveloperAuditLogsPage from '@/pages/developer/DeveloperAuditLogsPage';
 
@@ -199,6 +200,7 @@ export default function App() {
               <Route index element={<DeveloperOverviewPage />} />
               <Route path="users" element={<DeveloperUsersPage />} />
               <Route path="permissions" element={<DeveloperPermissionsPage />} />
+              <Route path="health" element={<DeveloperHealthPage />} />
               <Route path="settings" element={<DeveloperSettingsPage />} />
               <Route path="audit-logs" element={<DeveloperAuditLogsPage />} />
               <Route path="*" element={<NotFoundPage />} />

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import {
+  Activity,
   BarChart3,
   Bell,
   Building2,
@@ -136,6 +137,7 @@ function buildNav(role: Role, settings: AllSettings): NavSection[] {
         { to: '/developer/permissions', label: 'Permission management', icon: ShieldCheck },
         { to: '/developer/settings', label: 'System settings', icon: Settings },
         { to: '/developer/audit-logs', label: 'Audit logs', icon: History },
+        { to: '/developer/health', label: 'System health', icon: Activity },
       ],
     },
     {

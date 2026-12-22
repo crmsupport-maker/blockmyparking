@@ -281,6 +281,13 @@ Developer features live at `/developer` and are available only to `developer` ac
 - **Components:** `src/pages/developer/DeveloperSettingsPage.tsx`,
   `src/pages/developer/DeveloperAuditLogsPage.tsx`.
 
+### System health dashboard
+- **Status:** Implemented
+- **Who:** Developer only (`security.read`).
+- **What:** Environment configuration status (backend, region, storage, SMTP, Gemini, R2), data volumes, email queue/failures, failed layout imports and the last maintenance sweep.
+- **How:** `getSystemHealth` callable using Firestore aggregate counts and recent-failure queries. It never returns credentials or resident records.
+- **Components:** `src/components/features/SystemHealth.tsx`, `functions/src/health.ts`.
+
 ### Role bootstrap script
 - **Status:** Implemented
 - **What:** Grants or repairs a role/status by updating both custom claims and the Firestore profile.
@@ -591,9 +598,14 @@ Developer features live at `/developer` and are available only to `developer` ac
 
 ### Tests
 - **Status:** Implemented
-- Vitest unit tests (`tests/unit`, 68 at the time of writing), Firestore rules tests (`tests/rules`,
+- Vitest unit tests (`tests/unit`, 69 at the time of writing), Firestore rules tests (`tests/rules`,
   22), Playwright E2E (`tests/e2e/booking-flow.mjs`), plus emulator-verified backend scripts kept
   outside the repository.
+
+### CI and environment validation
+- **Status:** Implemented
+- **What:** GitHub Actions runs typecheck, unit tests, the production build, a critical-only dependency audit and the Firestore rules tests. `npm run check:env` validates required variable names without printing values.
+- **Components:** `.github/workflows/ci.yml`, `scripts/check-env.mjs`.
 
 ---
 

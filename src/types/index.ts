@@ -664,3 +664,31 @@ export interface LayoutImportRecord {
   createdAt: Timestamp;
   publishedAt: Timestamp | null;
 }
+
+export interface SystemHealth {
+  generatedAt: number;
+  environment: {
+    backend: string;
+    region: string;
+    storageMode: string;
+    storageProvider: string;
+    smtpConfigured: boolean;
+    geminiConfigured: boolean;
+    geminiModel: string | null;
+    r2Configured: boolean;
+    emailProviderSetting: string | null;
+  };
+  counts: Record<string, number>;
+  emails: {
+    pending: number;
+    sending: number;
+    failed: number;
+    recentFailures: { id: string; subject: string; error: string; attempts: number; at: number | null }[];
+  };
+  imports: {
+    total: number;
+    failed: number;
+    recentFailures: { id: string; fileName: string; format: string; at: number | null }[];
+  };
+  maintenance: { lastSweepAt: number | null; lastSweepSummary: string | null };
+}
