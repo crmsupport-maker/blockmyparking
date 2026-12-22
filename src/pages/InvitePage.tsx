@@ -122,7 +122,7 @@ export default function InvitePage() {
           </div>
 
           {!routeToken ? (
-            <div className="mt-7 rounded-2xl border border-ink/8 bg-white p-5">
+            <div className="mt-7 rounded-lg border border-ink/8 bg-white p-5">
               <label htmlFor="invite-token" className="field-label">
                 Paste your invitation link or token
               </label>
@@ -151,7 +151,7 @@ export default function InvitePage() {
           ) : null}
         </div>
 
-        <div className="rounded-3xl border border-ink/8 bg-white p-6 shadow-card sm:p-7">
+        <div className="rounded-lg border border-ink/8 bg-white p-6 shadow-card sm:p-7">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16 text-ink-400">
               <Loader2 className="h-6 w-6 animate-spin" />
@@ -163,7 +163,7 @@ export default function InvitePage() {
             </Alert>
           ) : preview && !preview.valid ? (
             <div className="py-4">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-600">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-red-50 text-red-600">
                 <Lock className="h-5 w-5" />
               </div>
               <h2 className="mt-4 text-center text-[18px] font-bold text-ink">This invitation can’t be used</h2>
@@ -183,7 +183,7 @@ export default function InvitePage() {
                 <p className="text-[12px] font-bold uppercase tracking-[0.14em]">Your parking allocation portal</p>
               </div>
               <h2 className="mt-2 text-[22px] font-bold text-ink">Welcome, {preview.customerName}!</h2>
-              <dl className="mt-4 grid gap-x-4 gap-y-2 rounded-2xl border border-ink/8 bg-paper/60 p-4 text-[12.5px] sm:grid-cols-2">
+              <dl className="mt-4 grid gap-x-4 gap-y-2 rounded-lg border border-ink/8 bg-paper/60 p-4 text-[12.5px] sm:grid-cols-2">
                 {[
                   ['Customer ID', preview.customerCode],
                   ['Project', preview.projectName],

@@ -95,7 +95,7 @@ function ModuleMatrix({
         return (
           <section key={group}>
             <h3 className="eyebrow mb-2">{GROUP_LABELS[group]}</h3>
-            <div className="overflow-hidden rounded-2xl border border-ink/8 bg-white">
+            <div className="overflow-hidden rounded-lg border border-ink/8 bg-white">
               {groupModules.map((module, index) => {
                 const isCollapsed = collapsed[module.id] ?? false;
                 const enabled = module.actions.filter((action) => values[`${module.id}.${action}`]).length;
@@ -170,7 +170,7 @@ function ModuleMatrix({
 function ChangeSummary({ role, changes }: { role: EditableRole; changes: { granted: string[]; revoked: string[] } }) {
   const total = changes.granted.length + changes.revoked.length;
   return (
-    <div className="rounded-2xl border border-ink/8 bg-white p-4">
+    <div className="rounded-lg border border-ink/8 bg-white p-4">
       <p className="text-[13px] font-bold text-ink">
         You are about to change {total} permission{total === 1 ? '' : 's'} for all {ROLE_LABEL[role]} accounts.
       </p>
@@ -250,7 +250,7 @@ function RoleTab({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-navy-200 bg-navy-50 px-4 py-3 text-[12.5px] leading-relaxed text-navy-800">
+      <div className="rounded-lg border border-navy-200 bg-navy-50 px-4 py-3 text-[12.5px] leading-relaxed text-navy-800">
         <span className="font-bold">{meta.label}:</span> {meta.blurb} The Developer role always holds every permission and cannot be edited.
       </div>
 
@@ -291,7 +291,7 @@ function RoleTab({
         locked={(id) => role === 'viewer' && !PERMISSION_MODULES.find((m) => id.startsWith(`${m.id}.`))?.group.includes('customer')}
       />
 
-      <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-ink/10 bg-white/95 px-4 py-3 shadow-pop backdrop-blur">
+      <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-ink/10 bg-white/95 px-4 py-3 shadow-pop backdrop-blur">
         <p className="text-[12.5px] font-semibold text-ink-500">
           {dirty ? `${changes.granted.length} grant(s) · ${changes.revoked.length} revoke(s) pending` : 'No changes yet'}
         </p>
@@ -425,7 +425,7 @@ function UserTab({ data, users }: { data: PermissionCentreData; users: UserDoc[]
         </p>
       </div>
 
-      <div className="max-h-[420px] overflow-y-auto rounded-2xl border border-ink/8 bg-white">
+      <div className="max-h-[420px] overflow-y-auto rounded-lg border border-ink/8 bg-white">
         {filtered.length === 0 ? (
           <p className="px-4 py-8 text-center text-[13px] text-ink-400">No accounts match your search.</p>
         ) : (
@@ -510,7 +510,7 @@ function UserTab({ data, users }: { data: PermissionCentreData; users: UserDoc[]
                 const q = matrixSearch.trim().toLowerCase();
                 return !q || module.label.toLowerCase().includes(q) || module.id.includes(q);
               }).map((module) => (
-                <div key={module.id} className="rounded-xl border border-ink/8 bg-white p-3">
+                <div key={module.id} className="rounded-md border border-ink/8 bg-white p-3">
                   <p className="text-[12.5px] font-bold text-ink">{module.label}</p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {module.actions.map((action) => {
@@ -648,7 +648,7 @@ function PresetTab({ data, onChanged }: { data: PermissionCentreData; onChanged:
       ) : (
         <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
           {presets.map((preset) => (
-            <div key={preset.id} className="flex flex-col justify-between rounded-2xl border border-ink/8 bg-white p-4">
+            <div key={preset.id} className="flex flex-col justify-between rounded-lg border border-ink/8 bg-white p-4">
               <div>
                 <p className="text-[13.5px] font-bold text-ink">{preset.name}</p>
                 {preset.description ? <p className="mt-0.5 text-[12px] text-ink-400">{preset.description}</p> : null}
@@ -816,12 +816,12 @@ export function PermissionCentre() {
       ) : null}
 
       {loading && !data ? (
-        <div className="flex items-center justify-center rounded-2xl border border-ink/8 bg-white py-24 text-ink-400">
+        <div className="flex items-center justify-center rounded-lg border border-ink/8 bg-white py-24 text-ink-400">
           <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading permission centre…
         </div>
       ) : data ? (
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="mb-4 flex w-full flex-wrap gap-1 rounded-xl border border-ink/8 bg-white p-1">
+          <TabsList className="mb-4 flex w-full flex-wrap gap-1 rounded-md border border-ink/8 bg-white p-1">
             {[
               { value: 'admin', label: 'All Admins' },
               { value: 'editor', label: 'All Editors' },
@@ -861,7 +861,7 @@ export function PermissionCentre() {
         </Tabs>
       ) : null}
 
-      <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-ink/8 bg-white p-4 text-[12px] text-ink-400">
+      <div className="mt-6 flex flex-wrap items-center gap-3 rounded-lg border border-ink/8 bg-white p-4 text-[12px] text-ink-400">
         <UserCog className="h-4 w-4 text-brand-600" />
         Precedence: <span className="font-semibold text-ink-600">Explicit deny → mandatory restriction → individual grant → role matrix → role default</span>
         <Users className="ml-2 h-4 w-4 text-navy-600" />

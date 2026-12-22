@@ -54,7 +54,7 @@ export default function ForgotPasswordPage() {
             If an account exists for <span className="font-semibold">{sentTo}</span>, a password reset email is on its way. The
             link expires shortly for your security.
           </Alert>
-          <div className="flex items-start gap-3 rounded-xl bg-paper p-4 text-[13px] leading-relaxed text-ink-500">
+          <div className="flex items-start gap-3 rounded-md bg-paper p-4 text-[13px] leading-relaxed text-ink-500">
             <MailCheck className="mt-0.5 h-4.5 w-4.5 shrink-0 text-leaf-600" aria-hidden />
             <p>
               Didn’t receive it? Check spam or promotions, wait a minute, then try again. Staff accounts created by an

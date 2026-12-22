@@ -24,7 +24,7 @@ export const DropdownMenuContent = forwardRef<
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          'z-[110] min-w-[12rem] rounded-xl border border-ink/10 bg-white p-1.5 shadow-pop data-[state=open]:animate-pop',
+          'z-[110] min-w-[12rem] rounded-md border border-ink/10 bg-white p-1.5 shadow-pop data-[state=open]:animate-pop',
           className,
         )}
         {...props}
@@ -74,7 +74,7 @@ export const TabsList = forwardRef<
   return (
     <TabsPrimitive.List
       ref={ref}
-      className={cn('no-scrollbar inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-ink/[0.05] p-1', className)}
+      className={cn('no-scrollbar inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-md bg-ink/[0.05] p-1', className)}
       {...props}
     />
   );
@@ -88,7 +88,7 @@ export const TabsTrigger = forwardRef<
     <TabsPrimitive.Trigger
       ref={ref}
       className={cn(
-        'inline-flex h-8.5 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-[13px] font-semibold text-ink-500 outline-none transition data-[state=active]:bg-white data-[state=active]:text-ink data-[state=active]:shadow-sm',
+        'inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[13px] font-medium text-slate-500 outline-none transition data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm',
         className,
       )}
       {...props}
@@ -108,7 +108,7 @@ export const Switch = forwardRef<
     <SwitchPrimitive.Root
       ref={ref}
       className={cn(
-        'peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-ink/15 transition-colors data-[state=checked]:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50',
+        'peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-slate-300 transition-colors data-[state=checked]:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
       {...props}
@@ -128,7 +128,7 @@ export const Checkbox = forwardRef<
     <CheckboxPrimitive.Root
       ref={ref}
       className={cn(
-        'peer inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-ink/25 bg-white transition data-[state=checked]:border-brand-600 data-[state=checked]:bg-brand-600 data-[state=checked]:text-white disabled:cursor-not-allowed disabled:opacity-50',
+        'peer inline-flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-sm border border-slate-300 bg-white transition data-[state=checked]:border-[#1E40AF] data-[state=checked]:bg-[#1E40AF] data-[state=checked]:text-white disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
       {...props}
@@ -159,7 +159,7 @@ export function Tip({
           <TooltipPrimitive.Content
             side={side}
             sideOffset={6}
-            className="z-[130] max-w-[240px] rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium leading-snug text-white shadow-pop data-[state=delayed-open]:animate-fade-in"
+            className="z-[130] max-w-[240px] rounded-md bg-[#0F1B2D] px-2.5 py-1.5 text-xs font-medium leading-snug text-white shadow-xl data-[state=delayed-open]:animate-fade-in"
           >
             {label}
           </TooltipPrimitive.Content>

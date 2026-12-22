@@ -40,7 +40,7 @@ export function AuthLayout({
           <div className="mb-8 grid w-fit grid-cols-4 gap-1.5" aria-hidden>
             {['bg-leaf-500', 'bg-sun-500', 'bg-sky-ink-500', 'bg-brand-500', 'bg-leaf-500', 'bg-brand-500', 'bg-slate-500', 'bg-leaf-500'].map(
               (tone, index) => (
-                <span key={index} className={`h-11 w-11 rounded-xl border border-white/10 ${tone} opacity-90`} />
+                <span key={index} className={`h-11 w-11 rounded-md border border-white/10 ${tone} opacity-90`} />
               ),
             )}
           </div>
@@ -84,7 +84,7 @@ export function AuthLayout({
               </h1>
               {subtitle ? <p className="mt-2 text-sm leading-relaxed text-ink-400">{subtitle}</p> : null}
             </div>
-            <div className="rounded-3xl border border-ink/8 bg-white p-6 shadow-card sm:p-8">{children}</div>
+            <div className="rounded-lg border border-ink/8 bg-white p-6 shadow-card sm:p-8">{children}</div>
             {footer ? <div className="mt-6 text-center text-sm text-ink-400">{footer}</div> : null}
           </div>
         </div>

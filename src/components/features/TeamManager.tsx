@@ -51,11 +51,11 @@ export function AccountStatusPill({ status }: { status: UserDoc['status'] }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11.5px] font-semibold leading-none',
+        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-1 text-[11.5px] font-semibold leading-none',
         status === 'active' ? 'border-leaf-200 bg-leaf-50 text-leaf-800' : 'border-red-200 bg-red-50 text-red-700',
       )}
     >
-      <span className={cn('h-1.5 w-1.5 rounded-full', status === 'active' ? 'bg-leaf-500' : 'bg-red-500')} aria-hidden />
+      <span className={cn('h-1.5 w-1.5 rounded-sm', status === 'active' ? 'bg-leaf-500' : 'bg-red-500')} aria-hidden />
       {status === 'active' ? 'Active' : 'Disabled'}
     </span>
   );
@@ -259,7 +259,7 @@ export function CreateStaffModal({ open, onOpenChange, actorRole, onCreated }: C
           </div>
         </Field>
 
-        <div className="flex flex-wrap gap-x-3 gap-y-1 rounded-xl bg-paper px-3.5 py-2.5">
+        <div className="flex flex-wrap gap-x-3 gap-y-1 rounded-md bg-paper px-3.5 py-2.5">
           {pwChecks.map((item) => (
             <span
               key={item.label}
@@ -268,13 +268,13 @@ export function CreateStaffModal({ open, onOpenChange, actorRole, onCreated }: C
                 item.ok ? 'text-leaf-700' : password.length > 0 ? 'text-sun-700' : 'text-ink-400',
               )}
             >
-              {item.ok ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> : <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />}
+              {item.ok ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> : <span className="h-1.5 w-1.5 rounded-sm bg-current" aria-hidden />}
               {item.label}
             </span>
           ))}
         </div>
 
-        <p className="flex items-start gap-2 rounded-xl border border-ink/8 bg-paper/50 px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
+        <p className="flex items-start gap-2 rounded-md border border-ink/8 bg-paper/50 px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
           <KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden />
           Share the temporary password securely. The account is created with a verified staff custom claim and can sign in right away.
         </p>
@@ -409,8 +409,8 @@ export function StaffEditModal({ open, onOpenChange, target, actorId, actorRole,
             </Alert>
           ) : null}
 
-          <div className="flex items-center gap-3 rounded-2xl border border-ink/8 bg-paper/45 p-3.5">
-            <Avatar name={target.fullName} tone={target.role === 'viewer' ? 'brand' : 'ink'} className="h-11 w-11 rounded-2xl" />
+          <div className="flex items-center gap-3 rounded-lg border border-ink/8 bg-paper/45 p-3.5">
+            <Avatar name={target.fullName} tone={target.role === 'viewer' ? 'brand' : 'ink'} className="h-11 w-11 rounded-lg" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="truncate text-[14px] font-bold text-ink">{target.fullName}</p>
@@ -523,12 +523,12 @@ export function StaffEditModal({ open, onOpenChange, target, actorId, actorRole,
           ) : null}
 
           {roleChanged || statusChanged ? (
-            <p className="rounded-xl bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
+            <p className="rounded-md bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
               The server updates Firebase Auth custom claims and the Firestore profile together. If you demote or disable an account, its
               access is revoked on the next request.
             </p>
           ) : (
-            <p className="rounded-xl bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-400">
+            <p className="rounded-md bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-400">
               {dirty ? 'You have unsaved changes.' : 'Change the name, mobile, role or status above, then save.'}
             </p>
           )}
@@ -656,7 +656,7 @@ export function TeamManager() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search editors by name, email or mobile…"
               aria-label="Search editors"
-              className="h-10 w-full rounded-xl border border-ink/10 bg-white pl-9 pr-3 text-[13px] text-ink placeholder:text-ink-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+              className="h-10 w-full rounded-md border border-ink/10 bg-white pl-9 pr-3 text-[13px] text-ink placeholder:text-ink-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -710,39 +710,39 @@ export function TeamManager() {
         ) : (
           <>
             <div className="scroll-thin overflow-x-auto">
-              <table className="w-full min-w-[820px] text-left text-[13px]">
-                <thead className="border-b border-ink/8 bg-paper/30 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-400">
+              <table className="w-full min-w-[820px] text-left text-sm">
+                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
                   <tr>
-                    <th className="px-5 py-3">Editor</th>
+                    <th className="px-4 py-3">Editor</th>
                     <th className="px-4 py-3">Contact</th>
                     <th className="px-4 py-3">Role</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3">Added</th>
-                    <th className="px-5 py-3 text-right">Actions</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-ink/6">
+                <tbody className="divide-y divide-slate-100">
                   {filtered.map((user) => {
                     const isSelf = user.uid === profile?.uid;
                     return (
-                      <tr key={user.uid} className="bg-white/60 transition-colors hover:bg-paper/45">
-                        <td className="px-5 py-3.5">
+                      <tr key={user.uid} className="bg-white/60 transition-colors hover:bg-slate-50/70">
+                        <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
                             <Avatar name={user.fullName} tone={user.status === 'active' ? 'ink' : 'soft'} className="h-9 w-9" />
                             <div className="min-w-0">
                               <p className="truncate text-[13.5px] font-bold text-ink">
                                 {user.fullName}
-                                {isSelf ? <span className="ml-2 rounded-full bg-paper px-2 py-0.5 text-[10.5px] font-semibold text-ink-400">You</span> : null}
+                                {isSelf ? <span className="ml-2 rounded-md bg-paper px-2 py-0.5 text-[10.5px] font-semibold text-ink-400">You</span> : null}
                               </p>
                               <p className="max-w-[220px] truncate text-[12px] text-ink-400">{user.email}</p>
                             </div>
                           </div>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3.5 font-mono text-[12px] text-ink-600">{user.mobile}</td>
-                        <td className="px-4 py-3.5">
+                        <td className="whitespace-nowrap px-4 py-3 font-mono text-[12px] text-ink-600">{user.mobile}</td>
+                        <td className="px-4 py-3">
                           <RolePill role={user.role} />
                         </td>
-                        <td className="px-4 py-3.5">
+                        <td className="px-4 py-3">
                           <AccountStatusPill status={user.status} />
                           {user.status === 'disabled' && user.disabledReason ? (
                             <p className="mt-1 max-w-[200px] truncate text-[11px] text-ink-400" title={user.disabledReason}>
@@ -750,8 +750,8 @@ export function TeamManager() {
                             </p>
                           ) : null}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3.5 text-[12px] text-ink-400">{formatDateTime(user.createdAt, false)}</td>
-                        <td className="px-5 py-3.5 text-right">
+                        <td className="whitespace-nowrap px-4 py-3 text-[12px] text-ink-400">{formatDateTime(user.createdAt, false)}</td>
+                        <td className="px-4 py-3 text-right">
                           {isSelf ? (
                             <span className="inline-flex items-center gap-1 text-[11.5px] text-ink-300">
                               <Lock className="h-3.5 w-3.5" aria-hidden /> Manage from Developer console
@@ -844,7 +844,7 @@ export function TeamManager() {
       >
         {pending ? (
           <div className="space-y-3">
-            <dl className="space-y-2 rounded-xl border border-ink/8 bg-paper/50 p-3.5 text-[12.5px]">
+            <dl className="space-y-2 rounded-md border border-ink/8 bg-paper/50 p-3.5 text-[12.5px]">
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-400">Editor</dt>
                 <dd className="text-right font-semibold text-ink">
@@ -873,7 +873,7 @@ export function TeamManager() {
               </Field>
             ) : null}
             {pending.type === 'delete' ? (
-              <p className="flex items-start gap-2 rounded-xl bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
+              <p className="flex items-start gap-2 rounded-md bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
                 <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden />
                 The sign-in for {pending.user.email} is removed permanently. This cannot be undone.
               </p>

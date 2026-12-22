@@ -42,13 +42,13 @@ function StatusChip({ status }: { status: 'active' | 'inactive' }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-semibold leading-none',
+        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-1 text-[11px] font-semibold leading-none',
         status === 'active'
           ? 'border-leaf-200 bg-leaf-50 text-leaf-800'
           : 'border-ink/10 bg-paper text-ink-500',
       )}
     >
-      <span className={cn('h-1.5 w-1.5 rounded-full', status === 'active' ? 'bg-leaf-500' : 'bg-ink-300')} aria-hidden />
+      <span className={cn('h-1.5 w-1.5 rounded-sm', status === 'active' ? 'bg-leaf-500' : 'bg-ink-300')} aria-hidden />
       {status === 'active' ? 'Active' : 'Inactive'}
     </span>
   );
@@ -198,9 +198,9 @@ export function ProjectsManager({ scope }: { scope: 'admin' | 'developer' }) {
                     onClick={() => setSelectedProjectId(project.id)}
                     aria-current={active ? 'true' : undefined}
                     className={cn(
-                      'group w-full rounded-2xl border p-3.5 text-left transition',
+                      'group w-full rounded-lg border p-3.5 text-left transition',
                       active
-                        ? 'border-ink bg-ink text-white shadow-ink'
+                        ? 'border-ink bg-ink text-white'
                         : 'border-ink/8 bg-white text-ink hover:border-ink/20 hover:bg-cream',
                     )}
                   >
@@ -301,7 +301,7 @@ export function ProjectsManager({ scope }: { scope: 'admin' | 'developer' }) {
                       <div key={block.id} className="card overflow-hidden">
                         <div className="flex flex-col gap-3 border-b border-ink/8 bg-paper/35 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                           <div className="flex min-w-0 items-start gap-3">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-ink shadow-sm ring-1 ring-ink/8">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white text-ink shadow-sm ring-1 ring-ink/8">
                               <Layers className="h-4.5 w-4.5" aria-hidden />
                             </span>
                             <div className="min-w-0">
@@ -362,17 +362,17 @@ export function ProjectsManager({ scope }: { scope: 'admin' | 'developer' }) {
                                 return (
                                   <li key={basement.id} className="flex flex-col gap-2.5 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                                     <div className="flex min-w-0 items-start gap-3">
-                                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-paper text-ink-500">
+                                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-paper text-ink-500">
                                         <Warehouse className="h-4 w-4" aria-hidden />
                                       </span>
                                       <div className="min-w-0">
                                         <div className="flex flex-wrap items-center gap-2">
                                           <p className="text-[13.5px] font-bold text-ink">{basement.name}</p>
                                           <span className="rounded-md bg-paper px-1.5 py-0.5 font-mono text-[11px] font-bold text-ink-500">{basement.code}</span>
-                                          <span className="rounded-full border border-ink/10 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-ink-500">
+                                          <span className="rounded-md border border-ink/10 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-ink-500">
                                             Level {basement.level}
                                           </span>
-                                          <span className="rounded-full border border-ink/10 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-ink-500">
+                                          <span className="rounded-md border border-ink/10 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-ink-500">
                                             Capacity {basement.capacity ?? 'not set'}
                                           </span>
                                           <StatusChip status={basement.status} />
@@ -471,12 +471,12 @@ export function ProjectsManager({ scope }: { scope: 'admin' | 'developer' }) {
                 The server will refuse this deletion while dependent records exist. Remove them first, then delete again.
               </Alert>
             ) : (
-              <p className="flex items-start gap-2 rounded-xl bg-paper px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-500">
+              <p className="flex items-start gap-2 rounded-md bg-paper px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-500">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-leaf-600" aria-hidden />
                 No dependent records were found. The record will be removed and the action written to the audit log.
               </p>
             )}
-            <dl className="space-y-2 rounded-xl border border-ink/8 bg-paper/50 p-3.5 text-[12.5px]">
+            <dl className="space-y-2 rounded-md border border-ink/8 bg-paper/50 p-3.5 text-[12.5px]">
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-400">Type</dt>
                 <dd className="font-semibold capitalize text-ink">{deleteTarget.type}</dd>
@@ -872,7 +872,7 @@ function CatalogNodeModal({
               <label
                 key={opt.value}
                 className={cn(
-                  'flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 transition',
+                  'flex cursor-pointer items-start gap-2.5 rounded-md border p-3 transition',
                   status === opt.value ? 'border-brand-300 bg-brand-50/60 ring-2 ring-brand-500/15' : 'border-ink/10 bg-white hover:border-ink/20',
                 )}
               >
@@ -895,14 +895,14 @@ function CatalogNodeModal({
         </fieldset>
 
         {isEdit && node ? (
-          <p className="flex items-center gap-1.5 rounded-xl bg-paper px-3.5 py-2.5 text-[11.5px] text-ink-400">
+          <p className="flex items-center gap-1.5 rounded-md bg-paper px-3.5 py-2.5 text-[11.5px] text-ink-400">
             <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
             Last updated {formatDateTime(node.updatedAt)}. {type === 'project' ? 'Deactivating a project does not delete its blocks or bays.' : 'Deactivating keeps existing bays intact.'}
           </p>
         ) : null}
 
         {type === 'project' ? (
-          <p className="flex items-start gap-2 rounded-xl border border-ink/8 bg-paper/50 px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
+          <p className="flex items-start gap-2 rounded-md border border-ink/8 bg-paper/50 px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sun-600" aria-hidden />
             Project codes are unique across the platform and are used on allotment letter references. Choose a short code carefully.
           </p>

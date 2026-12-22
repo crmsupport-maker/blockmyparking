@@ -196,7 +196,7 @@ export default function FindParkingPage() {
       />
 
       {entitlement ? (
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-2xl border border-navy-200 bg-navy-50 px-4 py-3 text-[12.5px] text-navy-800">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-lg border border-navy-200 bg-navy-50 px-4 py-3 text-[12.5px] text-navy-800">
           <span className="font-bold">
             {entitlement.bhkType ?? 'BHK not set'}
           </span>
@@ -258,7 +258,7 @@ export default function FindParkingPage() {
                 </div>
               ))}
             </div>
-            <div className="mt-4 rounded-xl bg-paper px-3.5 py-3 text-[12px] leading-relaxed text-ink-500">
+            <div className="mt-4 rounded-md bg-paper px-3.5 py-3 text-[12px] leading-relaxed text-ink-500">
               A red outline around a bay means it is <span className="font-semibold text-ink">yours</span> — your hold, request or allocation.
             </div>
           </div>
@@ -295,7 +295,7 @@ export default function FindParkingPage() {
                   { label: 'Allocated', value: (counts.allocated ?? 0) + (counts.occupied ?? 0), tone: 'bg-rose-50 text-rose-800 border-rose-200' },
                 ] as const
               ).map((stat) => (
-                <div key={stat.label} className={cn('rounded-xl border px-3 py-2.5', stat.tone)}>
+                <div key={stat.label} className={cn('rounded-md border px-3 py-2.5', stat.tone)}>
                   <p className="font-display text-[22px] font-extrabold leading-none">{stat.value}</p>
                   <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider">{stat.label}</p>
                 </div>
@@ -358,7 +358,7 @@ export default function FindParkingPage() {
         {selected ? (
           <div className="space-y-5">
             {/* Slot summary */}
-            <div className="rounded-2xl border border-ink/8 bg-paper/50 p-4">
+            <div className="rounded-lg border border-ink/8 bg-paper/50 p-4">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-ink-300">Parking number</p>
@@ -400,14 +400,14 @@ export default function FindParkingPage() {
             {/* Step 1: available → hold */}
             {!lockedByMe && selected.status === 'available' ? (
               <div className="space-y-3">
-                <div className="flex items-start gap-3 rounded-xl border border-leaf-200 bg-leaf-50 p-4 text-[13px] leading-relaxed text-leaf-900">
+                <div className="flex items-start gap-3 rounded-md border border-leaf-200 bg-leaf-50 p-4 text-[13px] leading-relaxed text-leaf-900">
                   <CheckCircle2 className="mt-0.5 h-4.5 w-4.5 shrink-0 text-leaf-600" aria-hidden />
                   <p>
                     This bay is <span className="font-semibold">available right now</span>. Holding it uses an atomic lock so no one else can
                     request it while you decide. You can release the hold any time before submitting.
                   </p>
                 </div>
-                <div className="flex items-start gap-3 rounded-xl border border-ink/8 bg-white p-4 text-[13px] leading-relaxed text-ink-500">
+                <div className="flex items-start gap-3 rounded-md border border-ink/8 bg-white p-4 text-[13px] leading-relaxed text-ink-500">
                   <Timer className="mt-0.5 h-4.5 w-4.5 shrink-0 text-sun-600" aria-hidden />
                   <p>
                     After holding, you will review your details and accept the allotment terms. Your request then goes to the society office for
@@ -437,9 +437,9 @@ export default function FindParkingPage() {
                     taken it in the meantime, the board will show its new status.
                   </Alert>
                 ) : (
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sun-200 bg-sun-50 px-4 py-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-sun-200 bg-sun-50 px-4 py-3.5">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-sun-700 shadow-sm">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-md bg-white text-sun-700 shadow-sm">
                         <Timer className="h-5 w-5" aria-hidden />
                       </span>
                       <div>
@@ -449,7 +449,7 @@ export default function FindParkingPage() {
                         </p>
                       </div>
                     </div>
-                    <div className="rounded-xl bg-ink px-4 py-2 text-right text-white">
+                    <div className="rounded-md bg-ink px-4 py-2 text-right text-white">
                       <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/50">Time left</p>
                       <p className="font-mono text-[20px] font-bold leading-tight tabular-nums">{formatCountdown(countdown.remainingMs)}</p>
                     </div>
@@ -483,10 +483,10 @@ export default function FindParkingPage() {
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border border-ink/8 bg-paper/50 p-4">
+                    <div className="rounded-lg border border-ink/8 bg-paper/50 p-4">
                       <p className="text-[12.5px] font-bold text-ink">Allotment terms & conditions</p>
                       <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-500">{DEFAULT_SETTINGS.general.termsAndConditions}</p>
-                      <label className="mt-3.5 flex cursor-pointer items-start gap-2.5 rounded-xl bg-white p-3 ring-1 ring-ink/8">
+                      <label className="mt-3.5 flex cursor-pointer items-start gap-2.5 rounded-md bg-white p-3 ring-1 ring-ink/8">
                         <Checkbox
                           checked={termsAccepted}
                           onCheckedChange={(checked) => setTermsAccepted(checked === true)}
@@ -515,7 +515,7 @@ export default function FindParkingPage() {
             ) : null}
 
             {selected.status === 'approved' || selected.status === 'allocated' || selected.status === 'occupied' ? (
-              <div className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-[13px] leading-relaxed text-rose-900">
+              <div className="flex items-start gap-3 rounded-md border border-rose-200 bg-rose-50 p-4 text-[13px] leading-relaxed text-rose-900">
                 {selected.allocatedTo === user?.uid ? (
                   <>
                     <CarFront className="mt-0.5 h-4.5 w-4.5 shrink-0" aria-hidden />

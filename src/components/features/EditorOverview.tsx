@@ -122,7 +122,7 @@ export function EditorOverview() {
             <Button variant="primary" leftIcon={<ClipboardList className="h-4 w-4" />} onClick={() => navigate('/editor/bookings')}>
               Booking requests
               {canReview && stats.pending > 0 ? (
-                <span className="ml-1 rounded-full bg-white/20 px-1.5 py-0.5 text-[11px] font-bold leading-none">{stats.pending}</span>
+                <span className="ml-1 rounded-md bg-white/20 px-1.5 py-0.5 text-[11px] font-bold leading-none">{stats.pending}</span>
               ) : null}
             </Button>
           </>
@@ -208,10 +208,10 @@ export function EditorOverview() {
                     <button
                       type="button"
                       onClick={() => navigate('/editor/bookings')}
-                      className="flex w-full flex-col gap-3 rounded-2xl border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30 sm:flex-row sm:items-center sm:justify-between"
+                      className="flex w-full flex-col gap-3 rounded-lg border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <Avatar name={booking.customerName} tone="brand" className="h-10 w-10 rounded-xl" />
+                        <Avatar name={booking.customerName} tone="brand" className="h-10 w-10 rounded-md" />
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <p className="truncate text-[13.5px] font-bold text-ink">{booking.customerName}</p>
@@ -280,13 +280,13 @@ export function EditorOverview() {
               <div
                 key={item.label}
                 className={cn(
-                  'flex items-start gap-3 rounded-2xl border p-3.5',
+                  'flex items-start gap-3 rounded-lg border p-3.5',
                   item.allowed ? 'border-leaf-200/70 bg-leaf-50/40' : 'border-ink/8 bg-paper/40',
                 )}
               >
                 <span
                   className={cn(
-                    'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl',
+                    'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md',
                     item.allowed ? 'bg-white text-leaf-700 ring-1 ring-leaf-200' : 'bg-white text-ink-400 ring-1 ring-ink/8',
                   )}
                 >
@@ -297,7 +297,7 @@ export function EditorOverview() {
                     {item.label}
                     <span
                       className={cn(
-                        'rounded-full border px-2 py-0.5 text-[10.5px] font-semibold leading-none',
+                        'rounded-md border px-2 py-0.5 text-[10.5px] font-semibold leading-none',
                         item.allowed ? 'border-leaf-200 bg-white text-leaf-800' : 'border-ink/10 bg-white text-ink-400',
                       )}
                     >
@@ -321,9 +321,9 @@ export function EditorOverview() {
               <button
                 type="button"
                 onClick={() => navigate('/editor/bookings')}
-                className="flex items-start gap-3 rounded-2xl border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30"
+                className="flex items-start gap-3 rounded-lg border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-ink-50 text-sky-ink-700">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-sky-ink-50 text-sky-ink-700">
                   <ClipboardList className="h-4.5 w-4.5" aria-hidden />
                 </span>
                 <span>
@@ -336,9 +336,9 @@ export function EditorOverview() {
               <button
                 type="button"
                 onClick={() => navigate('/editor/inventory')}
-                className="flex items-start gap-3 rounded-2xl border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30"
+                className="flex items-start gap-3 rounded-lg border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-leaf-50 text-leaf-700">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-leaf-50 text-leaf-700">
                   <CarFront className="h-4.5 w-4.5" aria-hidden />
                 </span>
                 <span>
@@ -351,9 +351,9 @@ export function EditorOverview() {
               <button
                 type="button"
                 onClick={() => navigate('/editor/customers')}
-                className="flex items-start gap-3 rounded-2xl border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30"
+                className="flex items-start gap-3 rounded-lg border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-700">
                   <Users className="h-4.5 w-4.5" aria-hidden />
                 </span>
                 <span>
@@ -367,9 +367,9 @@ export function EditorOverview() {
                 <button
                   type="button"
                   onClick={() => navigate('/editor/reports')}
-                  className="flex items-start gap-3 rounded-2xl border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30"
+                  className="flex items-start gap-3 rounded-lg border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30"
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sun-50 text-sun-700">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-sun-50 text-sun-700">
                     <BarChart3 className="h-4.5 w-4.5" aria-hidden />
                   </span>
                   <span>
@@ -378,8 +378,8 @@ export function EditorOverview() {
                   </span>
                 </button>
               ) : (
-                <div className="flex items-start gap-3 rounded-2xl border border-dashed border-ink/10 bg-paper/30 p-3.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-ink-300 ring-1 ring-ink/8">
+                <div className="flex items-start gap-3 rounded-lg border border-dashed border-ink/10 bg-paper/30 p-3.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white text-ink-300 ring-1 ring-ink/8">
                     <Lock className="h-4 w-4" aria-hidden />
                   </span>
                   <span>

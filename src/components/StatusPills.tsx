@@ -7,12 +7,12 @@ export function SlotStatusPill({ status, className, short = false }: { status: S
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11.5px] font-semibold leading-none',
+        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium leading-none',
         meta.chip,
         className,
       )}
     >
-      <span className={cn('h-1.5 w-1.5 rounded-full', meta.dot)} aria-hidden />
+      <span className={cn('h-2 w-2 rounded-sm', meta.dot)} aria-hidden />
       {short ? meta.short : meta.label}
     </span>
   );
@@ -23,12 +23,12 @@ export function BookingStatusPill({ status, className }: { status: BookingStatus
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11.5px] font-semibold leading-none',
+        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium leading-none',
         meta.chip,
         className,
       )}
     >
-      <span className={cn('h-1.5 w-1.5 rounded-full', meta.dot)} aria-hidden />
+      <span className={cn('h-2 w-2 rounded-sm', meta.dot)} aria-hidden />
       {meta.label}
     </span>
   );
@@ -39,7 +39,7 @@ export function SlotTypePill({ type, className, short = false }: { type: SlotTyp
   return (
     <span
       className={cn(
-        'inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-1 text-[11.5px] font-semibold leading-none',
+        'inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium leading-none',
         meta.chip,
         className,
       )}
@@ -54,7 +54,7 @@ export function RolePill({ role, className }: { role: Role; className?: string }
   return (
     <span
       className={cn(
-        'inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-1 text-[11.5px] font-semibold leading-none',
+        'inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium leading-none',
         meta.chip,
         className,
       )}

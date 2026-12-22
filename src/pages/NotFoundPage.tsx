@@ -11,7 +11,7 @@ export default function NotFoundPage() {
 
   return (
     <div className="mx-auto flex max-w-lg flex-col items-center px-4 py-14 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-ink text-white shadow-ink">
+      <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-ink text-white">
         <Compass className="h-6 w-6" aria-hidden />
       </div>
       <p className="mt-5 font-mono text-[12px] font-bold uppercase tracking-[0.18em] text-brand-600">Error 404</p>

@@ -535,7 +535,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
 
             {selectedBasement ? (
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-ink/6 pt-4">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-[11.5px] font-bold text-white">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-ink px-2.5 py-1 text-[11.5px] font-bold text-white">
                   <CarFront className="h-3.5 w-3.5" aria-hidden />
                   {basementSlots.length} bays
                 </span>
@@ -543,7 +543,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
                   <span
                     key={status}
                     className={cn(
-                      'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-semibold',
+                      'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11.5px] font-semibold',
                       SLOT_STATUS_META[status].chip,
                     )}
                   >
@@ -552,7 +552,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
                   </span>
                 ))}
                 {basementInactive ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-sun-200 bg-sun-50 px-2.5 py-1 text-[11.5px] font-semibold text-sun-800">
+                  <span className="inline-flex items-center gap-1 rounded-md border border-sun-200 bg-sun-50 px-2.5 py-1 text-[11.5px] font-semibold text-sun-800">
                     <AlertTriangle className="h-3.5 w-3.5" aria-hidden /> Basement inactive
                   </span>
                 ) : null}
@@ -571,7 +571,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
               {/* Card header with view toggle */}
               <div className="flex flex-col gap-3 border-b border-ink/8 bg-paper/35 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700 shadow-sm ring-1 ring-ink/8">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white text-brand-700 shadow-sm ring-1 ring-ink/8">
                     <LayoutGrid className="h-4.5 w-4.5" aria-hidden />
                   </span>
                   <div className="min-w-0">
@@ -583,7 +583,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
                     </p>
                   </div>
                 </div>
-                <div className="inline-flex w-fit shrink-0 items-center gap-1 rounded-xl bg-ink/[0.06] p-1" role="tablist" aria-label="Inventory view">
+                <div className="inline-flex w-fit shrink-0 items-center gap-1 rounded-md bg-ink/[0.06] p-1" role="tablist" aria-label="Inventory view">
                   <button
                     type="button"
                     role="tab"
@@ -614,9 +614,9 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
               {view === 'layout' ? (
                 <div className="space-y-4 p-4 sm:p-5">
                   {/* Layout reference strip */}
-                  <div className="flex flex-col gap-3 rounded-2xl border border-ink/8 bg-paper/40 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-3 rounded-lg border border-ink/8 bg-paper/40 p-3.5 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-sky-ink-700 shadow-sm ring-1 ring-ink/8">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white text-sky-ink-700 shadow-sm ring-1 ring-ink/8">
                         <ImageIcon className="h-4.5 w-4.5" aria-hidden />
                       </span>
                       <div className="min-w-0">
@@ -695,7 +695,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search parking number, ID, resident or note…"
                         aria-label="Search parking bays"
-                        className="h-10 w-full rounded-xl border border-ink/10 bg-paper/50 pl-9 pr-3 text-[13px] text-ink placeholder:text-ink-300 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+                        className="h-10 w-full rounded-md border border-ink/10 bg-paper/50 pl-9 pr-3 text-[13px] text-ink placeholder:text-ink-300 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/10"
                       />
                     </div>
                     <div className="flex items-center gap-2">
@@ -732,17 +732,17 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
                     <div className="flex flex-wrap items-center gap-1.5 border-b border-ink/8 bg-brand-50/40 px-4 py-2 sm:px-5">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-ink-300">Active filters</span>
                       {search ? (
-                        <span className="rounded-full border border-brand-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-brand-800">
+                        <span className="rounded-md border border-brand-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-brand-800">
                           Search: {search}
                         </span>
                       ) : null}
                       {statusFilter !== 'all' ? (
-                        <span className="rounded-full border border-brand-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-brand-800">
+                        <span className="rounded-md border border-brand-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-brand-800">
                           {SLOT_STATUS_META[statusFilter].short}
                         </span>
                       ) : null}
                       {typeFilter !== 'all' ? (
-                        <span className="rounded-full border border-brand-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-brand-800">
+                        <span className="rounded-md border border-brand-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-brand-800">
                           {SLOT_TYPE_META[typeFilter].label}
                         </span>
                       ) : null}
@@ -808,19 +808,19 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
                     </div>
                   ) : (
                     <div className="scroll-thin overflow-x-auto">
-                      <table className="w-full min-w-[960px] text-left text-[13px]">
-                        <thead className="border-b border-ink/8 bg-paper/35 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-400">
+                      <table className="w-full min-w-[960px] text-left text-sm">
+                        <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
                           <tr>
-                            <th className="px-5 py-3">Parking</th>
+                            <th className="px-4 py-3">Parking</th>
                             <th className="px-4 py-3">Type &amp; position</th>
                             <th className="px-4 py-3">Specs</th>
                             <th className="px-4 py-3">Status</th>
                             <th className="px-4 py-3">Allotted to</th>
                             <th className="px-4 py-3">Updated</th>
-                            <th className="px-5 py-3 text-right">Actions</th>
+                            <th className="px-4 py-3 text-right">Actions</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-ink/6">
+                        <tbody className="divide-y divide-slate-100">
                           {pagedSlots.map((slot) => (
                             <SlotRow
                               key={slot.id}
@@ -956,12 +956,12 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
               <SlotStatusPill status={inspectorSlot.status} />
               <SlotTypePill type={inspectorSlot.slotType} />
               {!inspectorSlot.isActive ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-ink/10 bg-paper px-2.5 py-1 text-[11.5px] font-semibold text-ink-500">
+                <span className="inline-flex items-center gap-1 rounded-md border border-ink/10 bg-paper px-2.5 py-1 text-[11.5px] font-semibold text-ink-500">
                   <Ban className="h-3 w-3" aria-hidden /> Inactive
                 </span>
               ) : null}
             </div>
-            <dl className="grid gap-x-5 gap-y-3 rounded-2xl border border-ink/8 bg-paper/40 p-4 text-[12.5px] sm:grid-cols-2">
+            <dl className="grid gap-x-5 gap-y-3 rounded-lg border border-ink/8 bg-paper/40 p-4 text-[12.5px] sm:grid-cols-2">
               <InspectorRow label="Zone / floor" value={inspectorSlot.floorOrZone || 'Zone A'} />
               <InspectorRow label="Grid position" value={`Row ${inspectorSlot.row} · Column ${inspectorSlot.col}`} />
               <InspectorRow label="Dimensions" value={inspectorSlot.dimensions || '—'} />
@@ -970,13 +970,13 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
               <InspectorRow label="Status note" value={inspectorSlot.statusNote || '—'} />
             </dl>
             {inspectorSlot.statusNote ? (
-              <p className="rounded-xl bg-paper px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-500">
+              <p className="rounded-md bg-paper px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-500">
                 <span className="font-semibold text-ink-600">Office note: </span>
                 {inspectorSlot.statusNote}
               </p>
             ) : null}
             {inspectorSlot.notes ? (
-              <p className="rounded-xl bg-paper px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-500">
+              <p className="rounded-md bg-paper px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-500">
                 <span className="font-semibold text-ink-600">Internal notes: </span>
                 {inspectorSlot.notes}
               </p>
@@ -1028,7 +1028,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
                 <label
                   key={action}
                   className={cn(
-                    'flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition',
+                    'flex cursor-pointer items-start gap-3 rounded-md border p-3.5 transition',
                     overrideAction === action
                       ? 'border-brand-300 bg-brand-50/60 ring-2 ring-brand-500/15'
                       : 'border-ink/10 bg-white hover:border-ink/20',
@@ -1091,11 +1091,11 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
         }
       >
         {layoutPreview ? (
-          <div className="rounded-2xl border border-ink/8 bg-paper/50 p-3">
+          <div className="rounded-lg border border-ink/8 bg-paper/50 p-3">
             <img
               src={`data:${layoutPreview.mimeType};base64,${layoutPreview.base64}`}
               alt={`Layout reference for ${selectedBasement?.name ?? 'basement'}`}
-              className="mx-auto max-h-[64vh] w-auto max-w-full rounded-xl object-contain"
+              className="mx-auto max-h-[64vh] w-auto max-w-full rounded-md object-contain"
             />
           </div>
         ) : null}
@@ -1115,7 +1115,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
         onConfirm={() => void handleDelete()}
       >
         {deleteTarget ? (
-          <dl className="space-y-2 rounded-xl border border-ink/8 bg-paper/50 p-3.5 text-[12.5px]">
+          <dl className="space-y-2 rounded-md border border-ink/8 bg-paper/50 p-3.5 text-[12.5px]">
             <div className="flex justify-between gap-3">
               <dt className="text-ink-400">Parking ID</dt>
               <dd className="font-mono font-semibold text-ink">{deleteTarget.parkingId}</dd>
@@ -1151,7 +1151,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
         loading={busy}
         onConfirm={() => void handleToggleActive()}
       >
-        <p className="rounded-xl bg-paper px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-500">
+        <p className="rounded-md bg-paper px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-500">
           Only bays that are currently <span className="font-semibold text-ink-600">Available</span> or{' '}
           <span className="font-semibold text-ink-600">Unavailable</span> can be deactivated. Use manual status override first if the bay
           holds a temporary lock.
@@ -1189,25 +1189,25 @@ function SlotRow({
   const deactivateBlocked = slot.isActive && !['available', 'unavailable'].includes(slot.status);
 
   return (
-    <tr className={cn('bg-white/60 transition-colors hover:bg-paper/45', !slot.isActive && 'bg-paper/30')}>
-      <td className="px-5 py-3.5 align-top">
+    <tr className={cn('bg-white/60 transition-colors hover:bg-slate-50/70', !slot.isActive && 'bg-paper/30')}>
+      <td className="px-4 py-3 align-top">
         <div className="flex items-center gap-2">
           <span className="font-mono text-[13px] font-bold text-ink">{slot.parkingNumber}</span>
           {!slot.isActive ? (
-            <span className="rounded-full border border-ink/10 bg-paper px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink-400">
+            <span className="rounded-md border border-ink/10 bg-paper px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink-400">
               Inactive
             </span>
           ) : null}
         </div>
         <p className="mt-0.5 font-mono text-[10.5px] text-ink-300">{slot.parkingId}</p>
       </td>
-      <td className="px-4 py-3.5 align-top">
+      <td className="px-4 py-3 align-top">
         <SlotTypePill type={slot.slotType} />
         <p className="mt-1 text-[11.5px] font-medium text-ink-400">
           {slot.floorOrZone || 'Zone A'} · R{slot.row} C{slot.col}
         </p>
       </td>
-      <td className="max-w-[190px] px-4 py-3.5 align-top">
+      <td className="max-w-[190px] px-4 py-3 align-top">
         <p className="text-[12.5px] font-medium text-ink-600">{slot.dimensions || '—'}</p>
         {slot.notes ? (
           <p className="mt-0.5 truncate text-[11.5px] text-ink-400" title={slot.notes}>
@@ -1215,7 +1215,7 @@ function SlotRow({
           </p>
         ) : null}
       </td>
-      <td className="max-w-[190px] px-4 py-3.5 align-top">
+      <td className="max-w-[190px] px-4 py-3 align-top">
         <SlotStatusPill status={slot.status} />
         {slot.statusNote && ['reserved', 'unavailable', 'occupied'].includes(slot.status) ? (
           <p className="mt-1 truncate text-[11px] text-ink-400" title={slot.statusNote}>
@@ -1226,7 +1226,7 @@ function SlotRow({
           <p className="mt-1 text-[11px] text-ink-400">Hold expires {formatDateTime(slot.lockExpiresAt)}</p>
         ) : null}
       </td>
-      <td className="max-w-[180px] px-4 py-3.5 align-top">
+      <td className="max-w-[180px] px-4 py-3 align-top">
         {slot.allocatedCustomerName ? (
           <>
             <p className="truncate text-[12.5px] font-semibold text-ink">{slot.allocatedCustomerName}</p>
@@ -1236,10 +1236,10 @@ function SlotRow({
           <span className="text-ink-300">—</span>
         )}
       </td>
-      <td className="whitespace-nowrap px-4 py-3.5 align-top text-[12px] text-ink-400">
+      <td className="whitespace-nowrap px-4 py-3 align-top text-[12px] text-ink-400">
         {formatDateTime(tsToMillis(slot.statusUpdatedAt) ? slot.statusUpdatedAt : slot.updatedAt)}
       </td>
-      <td className="px-5 py-3.5 text-right align-top">
+      <td className="px-4 py-3 text-right align-top">
         {hasAnyAction ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

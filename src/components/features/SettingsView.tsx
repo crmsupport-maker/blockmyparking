@@ -218,7 +218,7 @@ function SectionShell({
   return (
     <section className="card overflow-hidden">
       <div className="flex items-start gap-3.5 border-b border-ink/8 bg-paper/35 px-5 py-4 sm:px-6">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700 shadow-sm ring-1 ring-ink/8">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white text-brand-700 shadow-sm ring-1 ring-ink/8">
           {icon}
         </span>
         <div className="min-w-0">
@@ -233,7 +233,7 @@ function SectionShell({
 
 function ReadOnlyNotice({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-start gap-2.5 rounded-xl border border-ink/8 bg-paper/50 px-4 py-3 text-[13px] leading-relaxed text-ink-500">
+    <div className="flex items-start gap-2.5 rounded-md border border-ink/8 bg-paper/50 px-4 py-3 text-[13px] leading-relaxed text-ink-500">
       <Lock className="mt-0.5 h-4 w-4 shrink-0 text-ink-400" aria-hidden />
       <span>{children}</span>
     </div>
@@ -408,7 +408,7 @@ function GeneralForm({ settings, scope }: { settings: AllSettings; scope: 'admin
         />
       </Field>
 
-      <p className="flex items-start gap-2 rounded-xl bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
+      <p className="flex items-start gap-2 rounded-md bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
         <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600" aria-hidden />
         Letter PDFs already generated are immutable. New settings apply to letters generated after saving{scope === 'developer' ? ' — including your own future changes.' : '.'}
       </p>
@@ -492,7 +492,7 @@ function BookingForm({ settings, canEditAll, scope }: { settings: AllSettings; c
       ) : null}
 
       {!canEditAll ? (
-        <div className="flex items-start gap-2.5 rounded-xl border border-sun-200 bg-sun-50 px-4 py-3 text-[12.5px] leading-relaxed text-sun-800">
+        <div className="flex items-start gap-2.5 rounded-md border border-sun-200 bg-sun-50 px-4 py-3 text-[12.5px] leading-relaxed text-sun-800">
           <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           <span>
             <span className="font-bold">Limited Admin access.</span> You can change the pending request expiry and customer cancellation
@@ -559,7 +559,7 @@ function BookingForm({ settings, canEditAll, scope }: { settings: AllSettings; c
             disabled={saving || !canEditAll}
           />
         </Field>
-        <div className="space-y-3 rounded-2xl border border-ink/8 bg-paper/40 p-4">
+        <div className="space-y-3 rounded-lg border border-ink/8 bg-paper/40 p-4">
           <ToggleRow
             id="set-allow-cancel"
             label="Allow residents to cancel pending requests"
@@ -584,7 +584,7 @@ function BookingForm({ settings, canEditAll, scope }: { settings: AllSettings; c
         </div>
       </div>
 
-      <p className="flex items-start gap-2 rounded-xl bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
+      <p className="flex items-start gap-2 rounded-md bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
         <RefreshCw className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden />
         Changes apply to new holds and requests immediately. Existing holds keep the expiry they were created with
         {scope === 'developer' ? '; the next scheduled sweep enforces the new pending window.' : '.'}
@@ -690,7 +690,7 @@ function NotificationsForm({ settings, scope }: { settings: AllSettings; scope: 
               <label
                 key={key}
                 className={cn(
-                  'flex cursor-pointer items-start gap-2.5 rounded-xl border p-3.5 transition',
+                  'flex cursor-pointer items-start gap-2.5 rounded-md border p-3.5 transition',
                   selected ? 'border-brand-300 bg-brand-50/60 ring-2 ring-brand-500/15' : 'border-ink/10 bg-white hover:border-ink/20',
                 )}
               >
@@ -712,7 +712,7 @@ function NotificationsForm({ settings, scope }: { settings: AllSettings; scope: 
           })}
         </div>
         {provider.env ? (
-          <p className="flex items-start gap-2 rounded-xl border border-sky-ink-200 bg-sky-ink-50 px-3.5 py-2.5 text-[12px] leading-relaxed text-sky-ink-800">
+          <p className="flex items-start gap-2 rounded-md border border-sky-ink-200 bg-sky-ink-50 px-3.5 py-2.5 text-[12px] leading-relaxed text-sky-ink-800">
             <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
             <span>
               For live delivery, set <span className="font-mono font-bold">{provider.env}</span> in the Cloud Functions environment (and optionally{' '}
@@ -721,7 +721,7 @@ function NotificationsForm({ settings, scope }: { settings: AllSettings; scope: 
             </span>
           </p>
         ) : (
-          <p className="flex items-start gap-2 rounded-xl bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
+          <p className="flex items-start gap-2 rounded-md bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
             <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden />
             Console mode records the intended email on each notification without sending it. Choose Resend or SendGrid for production delivery.
           </p>
@@ -784,7 +784,7 @@ function NotificationsForm({ settings, scope }: { settings: AllSettings; scope: 
         </div>
       </div>
 
-      <p className="flex items-start gap-2 rounded-xl bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
+      <p className="flex items-start gap-2 rounded-md bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
         <Bell className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden />
         In-app notifications are always recorded for every event above; these switches only control whether an email copy is attempted
         {scope === 'developer' ? '. Delivery results are stored on each notification.' : '.'}
@@ -876,7 +876,7 @@ function PermissionsForm({ settings }: { settings: AllSettings }) {
         ))}
       </div>
 
-      <p className="flex items-start gap-2 rounded-xl bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
+      <p className="flex items-start gap-2 rounded-md bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
         <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden />
         These switches are enforced on the server as well as in the interface. Editors never gain approval, deletion, override, role-management or
         export rights — those remain with Admins and Developers.
@@ -900,18 +900,18 @@ function PermissionsReadOnly({ permissions }: { permissions: PermissionSettings 
   return (
     <div className="space-y-2.5">
       {PERMISSION_META.map((perm) => (
-        <div key={perm.key} className="flex items-start justify-between gap-4 rounded-2xl border border-ink/8 bg-paper/35 p-4">
+        <div key={perm.key} className="flex items-start justify-between gap-4 rounded-lg border border-ink/8 bg-paper/35 p-4">
           <div className="min-w-0">
             <p className="text-[13.5px] font-bold text-ink">{perm.label}</p>
             <p className="mt-0.5 text-[12px] leading-relaxed text-ink-400">{perm.description}</p>
           </div>
           <span
             className={cn(
-              'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-semibold leading-none',
+              'inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11.5px] font-semibold leading-none',
               permissions[perm.key] ? 'border-leaf-200 bg-leaf-50 text-leaf-800' : 'border-ink/10 bg-white text-ink-500',
             )}
           >
-            <span className={cn('h-1.5 w-1.5 rounded-full', permissions[perm.key] ? 'bg-leaf-500' : 'bg-ink-300')} aria-hidden />
+            <span className={cn('h-1.5 w-1.5 rounded-sm', permissions[perm.key] ? 'bg-leaf-500' : 'bg-ink-300')} aria-hidden />
             {permissions[perm.key] ? 'Allowed' : 'Disabled'}
           </span>
         </div>
@@ -965,7 +965,7 @@ function MaintenanceCard({ canRun }: { canRun: boolean }) {
     <section className="card mt-5 overflow-hidden">
       <div className="flex flex-col gap-3 border-b border-ink/8 bg-paper/35 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="flex items-start gap-3.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-sun-700 shadow-sm ring-1 ring-ink/8">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white text-sun-700 shadow-sm ring-1 ring-ink/8">
             <SlidersHorizontal className="h-4.5 w-4.5" aria-hidden />
           </span>
           <div>
@@ -991,7 +991,7 @@ function MaintenanceCard({ canRun }: { canRun: boolean }) {
             <p className="text-[13px] font-semibold text-ink">{result.message}</p>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
               {stats.map((item) => (
-                <div key={item.label} className="rounded-xl border border-ink/8 bg-paper/40 px-3.5 py-2.5">
+                <div key={item.label} className="rounded-md border border-ink/8 bg-paper/40 px-3.5 py-2.5">
                   <p className="font-display text-[22px] font-extrabold leading-none text-ink">{item.value}</p>
                   <p className="mt-1 text-[11.5px] font-semibold text-ink-400">{item.label}</p>
                 </div>
@@ -1062,7 +1062,7 @@ function ToggleCard({
   return (
     <div
       className={cn(
-        'flex items-start justify-between gap-3 rounded-2xl border border-ink/8 bg-white p-4 transition',
+        'flex items-start justify-between gap-3 rounded-lg border border-ink/8 bg-white p-4 transition',
         checked && 'border-brand-200 bg-brand-50/35',
         className,
       )}

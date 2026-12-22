@@ -150,7 +150,7 @@ export function TourOverlay({ step, stepIndex, totalSteps, isFirst, isLast, onNe
       {rect ? (
         <div
           aria-hidden
-          className={cn('pointer-events-none fixed rounded-xl border-2 border-brand-400', transition)}
+          className={cn('pointer-events-none fixed rounded-md border-2 border-brand-400', transition)}
           style={{
             top: rect.top - 6,
             left: rect.left - 6,
@@ -169,7 +169,7 @@ export function TourOverlay({ step, stepIndex, totalSteps, isFirst, isLast, onNe
         aria-modal="true"
         aria-label={`Tour step ${stepIndex + 1} of ${totalSteps}: ${step.title}`}
         className={cn(
-          'fixed z-[122] rounded-2xl border border-ink/10 bg-white p-4 shadow-pop sm:p-5',
+          'fixed z-[122] rounded-lg border border-ink/10 bg-white p-4 shadow-pop sm:p-5',
           position.placement === 'bottom-sheet' ? 'max-h-[46dvh] overflow-y-auto' : '',
           transition,
         )}

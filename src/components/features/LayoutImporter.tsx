@@ -514,7 +514,7 @@ export function LayoutImporter({
   const sourceIsImage = (record?.mimeType ?? '').startsWith('image/');
 
   const renderSource = () => (
-    <div className="relative h-[420px] w-full overflow-hidden rounded-xl border border-ink/10 bg-white sm:h-[480px]">
+    <div className="relative h-[420px] w-full overflow-hidden rounded-md border border-ink/10 bg-white sm:h-[480px]">
       {sourceLoading ? (
         <div className="flex h-full items-center justify-center text-[12.5px] text-ink-400">Loading the original drawing…</div>
       ) : sourceUrl ? (
@@ -556,7 +556,7 @@ export function LayoutImporter({
   );
 
   return (
-    <div className="rounded-2xl border border-ink/8 bg-white p-4 sm:p-5">
+    <div className="rounded-lg border border-ink/8 bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           <Boxes className="h-4 w-4 text-brand-700" />
@@ -601,14 +601,14 @@ export function LayoutImporter({
       ) : null}
 
       {!record ? (
-        <div className="mt-3 rounded-xl border border-dashed border-ink/15 bg-paper/50 px-4 py-8 text-center text-[12.5px] leading-relaxed text-ink-400">
+        <div className="mt-3 rounded-md border border-dashed border-ink/15 bg-paper/50 px-4 py-8 text-center text-[12.5px] leading-relaxed text-ink-400">
           <FileUp className="mx-auto mb-2 h-6 w-6 text-ink-300" />
           No drawing imported for {basement.name} yet. Upload an architectural parking drawing (PDF, DXF, SVG, PNG/JPG or a
           labelled 3D model) to reconstruct it as an interactive 3D map. Max {formatBytes(MAX_DRAWING_BYTES)}.
         </div>
       ) : (
         <div className="mt-3 space-y-3">
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-ink/8 bg-paper/40 px-3 py-2 text-[11.5px] text-ink-500">
+          <div className="flex flex-wrap items-center gap-2 rounded-md border border-ink/8 bg-paper/40 px-3 py-2 text-[11.5px] text-ink-500">
             <Badge className="border-brand-200 bg-brand-50 text-brand-800">{record.fileName}</Badge>
             <span className="uppercase">{record.format}</span>
             <span>· {record.parser} parser</span>
@@ -622,7 +622,7 @@ export function LayoutImporter({
           </div>
 
           {scaleUnverified ? (
-            <div className="flex items-start gap-2 rounded-xl border border-sun-200 bg-sun-50 px-3 py-2 text-[11.5px] leading-relaxed text-sun-800" role="note">
+            <div className="flex items-start gap-2 rounded-md border border-sun-200 bg-sun-50 px-3 py-2 text-[11.5px] leading-relaxed text-sun-800" role="note">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>
                 <b>Scale unverified.</b> The drawing does not reliably state dimensions for every bay, so relative
@@ -633,7 +633,7 @@ export function LayoutImporter({
           ) : null}
 
           {record.warnings.length > 0 ? (
-            <div className="rounded-xl border border-sun-200 bg-sun-50 px-3 py-2 text-[11.5px] leading-relaxed text-sun-800">
+            <div className="rounded-md border border-sun-200 bg-sun-50 px-3 py-2 text-[11.5px] leading-relaxed text-sun-800">
               <p className="flex items-center gap-1.5 font-bold">
                 <AlertTriangle className="h-3.5 w-3.5" /> Review notes
               </p>
@@ -646,7 +646,7 @@ export function LayoutImporter({
           ) : null}
 
           {issues.length > 0 ? (
-            <div className="rounded-xl border border-sun-200 bg-sun-50 px-3 py-2 text-[11.5px] leading-relaxed text-sun-800">
+            <div className="rounded-md border border-sun-200 bg-sun-50 px-3 py-2 text-[11.5px] leading-relaxed text-sun-800">
               <p className="flex items-center gap-1.5 font-bold">
                 <AlertTriangle className="h-3.5 w-3.5" /> Geometry checks ({issues.length})
               </p>
@@ -674,7 +674,7 @@ export function LayoutImporter({
                 <span className="text-[10px] opacity-70">{entry.bays.length}</span>
               </button>
             ))}
-            <span className="ml-auto inline-flex rounded-xl border border-ink/10 bg-white p-0.5" role="group" aria-label="Reference view">
+            <span className="ml-auto inline-flex rounded-md border border-ink/10 bg-white p-0.5" role="group" aria-label="Reference view">
               {(
                 [
                   ['3d', '3D map'],
@@ -716,7 +716,7 @@ export function LayoutImporter({
               </p>
 
               {selectedStructure ? (
-                <div className="mt-3 rounded-xl border border-ink/8 p-2.5">
+                <div className="mt-3 rounded-md border border-ink/8 p-2.5">
                   <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-wider text-ink-300">
                     Edit structure · {selectedStructure.type}
                     {selectedStructure.label ? ` · ${selectedStructure.label}` : ''}
@@ -766,7 +766,7 @@ export function LayoutImporter({
 
             <div className="space-y-2.5">
               {selectedBay && selectedBayLevel ? (
-                <div className="rounded-xl border border-ink/8 p-2.5">
+                <div className="rounded-md border border-ink/8 p-2.5">
                   <div className="mb-1.5 flex items-center justify-between">
                     <p className="text-[10.5px] font-bold uppercase tracking-wider text-ink-300">Selected bay</p>
                     {selectedBay.confidence < 0.7 ? (
@@ -834,12 +834,12 @@ export function LayoutImporter({
                   </div>
                 </div>
               ) : (
-                <div className="rounded-xl border border-ink/8 p-2.5 text-[11.5px] text-ink-400">
+                <div className="rounded-md border border-ink/8 p-2.5 text-[11.5px] text-ink-400">
                   Select a bay in the 3D preview or the list to inspect its BMP record, confidence and dimensions.
                 </div>
               )}
 
-              <div className="rounded-xl border border-ink/8">
+              <div className="rounded-md border border-ink/8">
                 <div className="flex flex-wrap items-center justify-between gap-1 border-b border-ink/8 px-2.5 py-1.5">
                   <p className="text-[10.5px] font-bold uppercase tracking-wider text-ink-300">
                     Detected bays ({level?.bays.length ?? 0})
@@ -902,7 +902,7 @@ export function LayoutImporter({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-ink/8">
+              <div className="rounded-md border border-ink/8">
                 <div className="flex items-center justify-between border-b border-ink/8 px-2.5 py-1.5">
                   <p className="text-[10.5px] font-bold uppercase tracking-wider text-ink-300">
                     Structures ({level?.structures.length ?? 0})
@@ -940,7 +940,7 @@ export function LayoutImporter({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-brand-200 bg-brand-50/50 p-2.5">
+              <div className="rounded-md border border-brand-200 bg-brand-50/50 p-2.5">
                 <p className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-brand-800">
                   <Sparkles className="h-3.5 w-3.5" /> AI mapping suggestions
                 </p>
@@ -1035,7 +1035,7 @@ export function LayoutImporter({
         loading={publishing}
         onConfirm={() => void publish()}
       >
-        <div className="rounded-xl bg-paper p-3 text-[12px] text-ink-500">
+        <div className="rounded-md bg-paper p-3 text-[12px] text-ink-500">
           <p className="flex items-center gap-1.5 font-semibold text-ink">
             <CheckCircle2 className="h-3.5 w-3.5 text-leaf-600" /> Review before publishing
           </p>

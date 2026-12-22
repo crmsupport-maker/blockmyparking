@@ -93,7 +93,7 @@ export function ParkingLayout({
   if (slots.length === 0) {
     return (
       <div className={cn('card flex flex-col items-center justify-center px-6 py-14 text-center', className)}>
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-paper text-ink-400">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-paper text-ink-400">
           <CarFront className="h-6 w-6" aria-hidden />
         </div>
         <h3 className="text-base font-semibold text-ink">{emptyTitle}</h3>
@@ -122,7 +122,7 @@ export function ParkingLayout({
   return (
     <div data-tour="parking-board" className={cn('space-y-4', className)}>
       {filterable ? (
-        <div className="flex flex-col gap-2.5 rounded-2xl border border-ink/8 bg-white p-3 shadow-card sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-2.5 rounded-lg border border-ink/8 bg-white p-3 shadow-card sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-300" aria-hidden />
             <input
@@ -131,7 +131,7 @@ export function ParkingLayout({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search parking number…"
               aria-label="Search parking number"
-              className="h-10 w-full rounded-xl border border-ink/10 bg-paper/50 pl-9 pr-3 text-sm text-ink placeholder:text-ink-300 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+              className="h-10 w-full rounded-md border border-ink/10 bg-paper/50 pl-9 pr-3 text-sm text-ink placeholder:text-ink-300 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/10"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -169,7 +169,7 @@ export function ParkingLayout({
         <p className="text-[12px] font-semibold text-ink-400">
           {visible.length} {visible.length === 1 ? 'bay' : 'bays'} shown · live from Firestore
         </p>
-        <div className="inline-flex rounded-xl border border-ink/10 bg-white p-0.5" role="group" aria-label="Parking board view">
+        <div className="inline-flex rounded-md border border-ink/10 bg-white p-0.5" role="group" aria-label="Parking board view">
           <button
             type="button"
             onClick={() => setView('board')}
@@ -221,25 +221,25 @@ export function ParkingLayout({
       ) : (
         <div className="space-y-4">
           {zones.map(({ zone, items, maxCol, available }) => (
-            <section key={zone} className="overflow-hidden rounded-2xl border border-ink/8 bg-white shadow-card">
+            <section key={zone} className="overflow-hidden rounded-lg border border-ink/8 bg-white shadow-card">
               <header className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/8 px-4 py-3 sm:px-5">
                 <div className="flex items-center gap-2">
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-paper text-ink-500">
                     <MapPin className="h-3.5 w-3.5" aria-hidden />
                   </span>
                   <h3 className="text-sm font-bold text-ink">{zone}</h3>
-                  <span className="rounded-full bg-paper px-2 py-0.5 font-mono text-[11px] font-semibold text-ink-400">
+                  <span className="rounded-md bg-paper px-2 py-0.5 font-mono text-[11px] font-semibold text-ink-400">
                     {items.length} {items.length === 1 ? 'bay' : 'bays'}
                   </span>
                 </div>
                 <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-400">
-                  <span className="h-2 w-2 rounded-full bg-leaf-500" aria-hidden />
+                  <span className="h-2 w-2 rounded-sm bg-leaf-500" aria-hidden />
                   {available} available
                 </span>
               </header>
               <div className="scroll-thin overflow-x-auto p-3 sm:p-4" role="region" tabIndex={0} aria-label={`${zone} parking layout, scrollable`}>
                 <div
-                  className="grid min-w-max gap-2.5 rounded-xl bg-paper/70 p-3"
+                  className="grid min-w-max gap-2.5 rounded-md bg-paper/70 p-3"
                   style={{ gridTemplateColumns: `repeat(${Math.min(maxCol, 14)}, minmax(88px, 1fr))` }}
                   role="list"
                   aria-label={`${zone} parking layout`}

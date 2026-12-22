@@ -84,7 +84,7 @@ export default function PortalOverviewPage() {
       />
 
       {entitlement ? (
-        <div data-tour="entitlement" className="grid gap-2 rounded-2xl border border-navy-200 bg-navy-50 p-4 text-[12.5px] text-navy-800 sm:grid-cols-2 lg:grid-cols-5">
+        <div data-tour="entitlement" className="grid gap-2 rounded-lg border border-navy-200 bg-navy-50 p-4 text-[12.5px] text-navy-800 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <p className="text-[10.5px] font-bold uppercase tracking-wider text-navy-500">Apartment</p>
             <p className="font-bold">{entitlement.bhkType ?? 'Not set'}</p>
@@ -109,7 +109,7 @@ export default function PortalOverviewPage() {
       ) : null}
 
       {activeBooking ? (
-        <div className="relative overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-ink sm:p-7">
+        <div className="relative overflow-hidden rounded-lg bg-ink p-6 text-white sm:p-7">
           <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-brand-600/30 blur-3xl" aria-hidden />
           <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0">
@@ -146,8 +146,8 @@ export default function PortalOverviewPage() {
                   key={step.key}
                   className={
                     done
-                      ? 'rounded-xl border border-white/15 bg-white/[0.09] px-3.5 py-2.5 text-[12.5px] font-semibold text-white'
-                      : 'rounded-xl border border-white/8 bg-white/[0.03] px-3.5 py-2.5 text-[12.5px] font-medium text-white/35'
+                      ? 'rounded-md border border-white/15 bg-white/[0.09] px-3.5 py-2.5 text-[12.5px] font-semibold text-white'
+                      : 'rounded-md border border-white/8 bg-white/[0.03] px-3.5 py-2.5 text-[12.5px] font-medium text-white/35'
                   }
                 >
                   <span className="mr-1.5 font-mono text-[10.5px] opacity-60">0{index + 1}</span>
@@ -158,7 +158,7 @@ export default function PortalOverviewPage() {
           </div>
         </div>
       ) : activeAllocation ? (
-        <div className="relative overflow-hidden rounded-3xl border border-leaf-200 bg-leaf-50 p-6 sm:p-7">
+        <div className="relative overflow-hidden rounded-lg border border-leaf-200 bg-leaf-50 p-6 sm:p-7">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-leaf-700">Parking allotted to you</p>
@@ -260,9 +260,9 @@ export default function PortalOverviewPage() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className="group flex items-center gap-3 rounded-xl border border-ink/8 bg-paper/40 px-3.5 py-3 transition hover:border-ink/20 hover:bg-white"
+                  className="group flex items-center gap-3 rounded-md border border-ink/8 bg-paper/40 px-3.5 py-3 transition hover:border-ink/20 hover:bg-white"
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-ink shadow-sm ring-1 ring-ink/8 transition group-hover:bg-ink group-hover:text-white">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white text-ink shadow-sm ring-1 ring-ink/8 transition group-hover:bg-ink group-hover:text-white">
                     <item.icon className="h-4 w-4" aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -281,7 +281,7 @@ export default function PortalOverviewPage() {
                 <Bell className="h-4 w-4 text-brand-600" aria-hidden /> Recent updates
               </h3>
               {unreadCount > 0 ? (
-                <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700">{unreadCount} unread</span>
+                <span className="rounded-md bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700">{unreadCount} unread</span>
               ) : null}
             </div>
             {notifications.length === 0 ? (
@@ -292,7 +292,7 @@ export default function PortalOverviewPage() {
               <ul className="mt-3 divide-y divide-ink/6">
                 {notifications.slice(0, 4).map((n) => (
                   <li key={n.id} className="flex items-start gap-2.5 py-3 first:pt-0 last:pb-0">
-                    <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read ? 'bg-ink/15' : 'bg-brand-600'}`} aria-hidden />
+                    <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-sm ${n.read ? 'bg-ink/15' : 'bg-brand-600'}`} aria-hidden />
                     <div className="min-w-0 flex-1">
                       <p className={`text-[13px] leading-snug ${n.read ? 'font-medium text-ink-500' : 'font-semibold text-ink'}`}>{n.title}</p>
                       <p className="mt-0.5 line-clamp-2 text-[12px] leading-relaxed text-ink-400">{n.message}</p>
@@ -316,9 +316,9 @@ function HoldSpotlight({ slot, onContinue }: { slot: { id: string; parkingNumber
   const expiresAt = tsToMillis(slot.lockExpiresAt);
   const countdown = useCountdown(expiresAt);
   return (
-    <div className="flex flex-col gap-4 rounded-3xl border border-sun-200 bg-sun-50 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+    <div className="flex flex-col gap-4 rounded-lg border border-sun-200 bg-sun-50 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
       <div className="flex items-start gap-4">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-sun-700 shadow-sm">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white text-sun-700 shadow-sm">
           <Timer className="h-6 w-6" aria-hidden />
         </span>
         <div>

@@ -254,7 +254,7 @@ export function SlotFormModal({
         </div>
 
         {isEdit ? (
-          <p className="rounded-xl bg-paper px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-500">
+          <p className="rounded-md bg-paper px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-500">
             Parking bays cannot be moved between projects, blocks or basements. Create a new bay in the target basement instead.
           </p>
         ) : basementInactive ? (
@@ -364,7 +364,7 @@ export function SlotFormModal({
           </Field>
         </div>
 
-        <div className="flex items-center gap-2.5 rounded-xl border border-ink/8 bg-paper/60 px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
+        <div className="flex items-center gap-2.5 rounded-md border border-ink/8 bg-paper/60 px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
           <CarFront className="h-4 w-4 shrink-0 text-brand-600" aria-hidden />
           <span>
             New bays start as <span className="font-semibold text-leaf-700">Available</span> and active. Zone + row + column and parking

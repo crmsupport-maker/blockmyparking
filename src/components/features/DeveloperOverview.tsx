@@ -169,7 +169,7 @@ export function DeveloperOverview() {
                     const count = users.filter((u) => u.role === role).length;
                     const active = users.filter((u) => u.role === role && u.status === 'active').length;
                     return (
-                      <li key={role} className="flex items-start gap-3 rounded-2xl border border-ink/8 bg-white p-3">
+                      <li key={role} className="flex items-start gap-3 rounded-lg border border-ink/8 bg-white p-3">
                         <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: ROLE_COLORS[role] }} aria-hidden />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
@@ -209,7 +209,7 @@ export function DeveloperOverview() {
                 <dd>
                   <span
                     className={cn(
-                      'rounded-full border px-2 py-0.5 text-[11px] font-semibold',
+                      'rounded-md border px-2 py-0.5 text-[11px] font-semibold',
                       USE_EMULATORS ? 'border-sun-200 bg-sun-50 text-sun-800' : 'border-leaf-200 bg-leaf-50 text-leaf-800',
                     )}
                   >
@@ -249,7 +249,7 @@ export function DeveloperOverview() {
                 <dd>
                   <span
                     className={cn(
-                      'rounded-full border px-2 py-0.5 text-[11px] font-semibold',
+                      'rounded-md border px-2 py-0.5 text-[11px] font-semibold',
                       settings.booking.allowCustomerCancelPending ? 'border-leaf-200 bg-leaf-50 text-leaf-800' : 'border-ink/10 bg-paper text-ink-500',
                     )}
                   >
@@ -343,9 +343,9 @@ export function DeveloperOverview() {
             <button
               type="button"
               onClick={() => navigate('/developer/users')}
-              className="flex items-start gap-3 rounded-2xl border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30"
+              className="flex items-start gap-3 rounded-lg border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-700">
                 <UserCog className="h-4.5 w-4.5" aria-hidden />
               </span>
               <span>
@@ -356,9 +356,9 @@ export function DeveloperOverview() {
             <button
               type="button"
               onClick={() => navigate('/developer/settings')}
-              className="flex items-start gap-3 rounded-2xl border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30"
+              className="flex items-start gap-3 rounded-lg border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sun-50 text-sun-700">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-sun-50 text-sun-700">
                 <SlidersHorizontal className="h-4.5 w-4.5" aria-hidden />
               </span>
               <span>
@@ -369,9 +369,9 @@ export function DeveloperOverview() {
             <button
               type="button"
               onClick={() => navigate('/admin/inventory')}
-              className="flex items-start gap-3 rounded-2xl border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30"
+              className="flex items-start gap-3 rounded-lg border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-leaf-50 text-leaf-700">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-leaf-50 text-leaf-700">
                 <CarFront className="h-4.5 w-4.5" aria-hidden />
               </span>
               <span>
@@ -382,9 +382,9 @@ export function DeveloperOverview() {
             <button
               type="button"
               onClick={() => navigate('/admin/projects')}
-              className="flex items-start gap-3 rounded-2xl border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30"
+              className="flex items-start gap-3 rounded-lg border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-ink-50 text-sky-ink-700">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-sky-ink-50 text-sky-ink-700">
                 <Building2 className="h-4.5 w-4.5" aria-hidden />
               </span>
               <span>
@@ -394,7 +394,7 @@ export function DeveloperOverview() {
             </button>
           </div>
           <div className="px-5 pb-5">
-            <p className="rounded-xl bg-paper px-3.5 py-2.5 text-[11.5px] leading-relaxed text-ink-400">
+            <p className="rounded-md bg-paper px-3.5 py-2.5 text-[11.5px] leading-relaxed text-ink-400">
               Last account activity recorded {logs[0] ? formatRelative(logs[0].createdAt) : '—'}
               {logs[0] && (tsToMillis(logs[0].createdAt) ?? 0) > 0 ? ` · ${logs[0].actorName}` : ''}. Role and status changes update Firebase Auth claims
               immediately; disabled accounts are signed out on their next request.

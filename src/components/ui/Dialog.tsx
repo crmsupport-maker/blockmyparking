@@ -38,22 +38,22 @@ export function Modal({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-[90] bg-ink/55 backdrop-blur-[2px] data-[state=open]:animate-fade-in" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[90] bg-slate-950/45 data-[state=open]:animate-fade-in" />
         <DialogPrimitive.Content
           className={cn(
-            'fixed left-1/2 top-1/2 z-[100] flex max-h-[92dvh] w-[calc(100vw-1.5rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-ink/10 bg-cream shadow-pop focus:outline-none data-[state=open]:animate-pop',
+            'fixed left-1/2 top-1/2 z-[100] flex max-h-[90vh] w-[calc(100vw-1.5rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl focus:outline-none data-[state=open]:animate-pop',
             SIZES[size],
             className,
           )}
           {...(description ? {} : { 'aria-describedby': undefined })}
         >
-          <div className="flex items-start justify-between gap-4 border-b border-ink/8 bg-white px-5 py-4 sm:px-6">
+          <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-4">
             <div className="min-w-0">
-              <DialogPrimitive.Title className="font-display text-lg font-bold leading-snug tracking-tight text-ink">
+              <DialogPrimitive.Title className="font-display text-lg font-semibold leading-snug tracking-tight text-slate-900">
                 {title}
               </DialogPrimitive.Title>
               {description ? (
-                <DialogPrimitive.Description className="mt-1 text-[13px] leading-relaxed text-ink-400">
+                <DialogPrimitive.Description className="mt-0.5 text-sm leading-relaxed text-slate-500">
                   {description}
                 </DialogPrimitive.Description>
               ) : null}
@@ -62,7 +62,7 @@ export function Modal({
               <DialogPrimitive.Close asChild>
                 <button
                   type="button"
-                  className="-mr-1 rounded-lg p-1.5 text-ink-400 transition hover:bg-paper hover:text-ink"
+                  className="-mr-1 rounded-md p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                   aria-label="Close dialog"
                 >
                   <X className="h-4.5 w-4.5" />
@@ -70,9 +70,9 @@ export function Modal({
               </DialogPrimitive.Close>
             ) : null}
           </div>
-          <div className={cn('scroll-thin min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6', bodyClassName)}>{children}</div>
+          <div className={cn('scroll-thin min-h-0 flex-1 overflow-y-auto p-6', bodyClassName)}>{children}</div>
           {footer ? (
-            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-ink/8 bg-white px-5 py-4 sm:px-6">
+            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 bg-white px-6 py-4">
               {footer}
             </div>
           ) : null}
@@ -127,7 +127,7 @@ export function ConfirmDialog({
       }
     >
       {tone === 'danger' ? (
-        <div className="mb-4 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-800">
+        <div className="mb-4 flex items-start gap-3 rounded-md border border-red-300 bg-red-50 p-3.5 text-sm text-red-800">
           <AlertTriangle className="mt-0.5 h-4.5 w-4.5 shrink-0" aria-hidden />
           <p>This action is recorded in the audit log. Please make sure you want to continue.</p>
         </div>

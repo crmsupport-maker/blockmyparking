@@ -300,7 +300,7 @@ export function ReportsView({ scope, eyebrow, title, description }: ReportsViewP
               <h2 className="font-display text-[18px] font-bold tracking-tight text-ink">Parking status mix</h2>
               <p className="mt-0.5 text-[12.5px] text-ink-400">Live distribution across the {stats.total} bays in scope.</p>
             </div>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-700">
               <Gauge className="h-4.5 w-4.5" aria-hidden />
             </span>
           </div>
@@ -315,7 +315,7 @@ export function ReportsView({ scope, eyebrow, title, description }: ReportsViewP
               <h2 className="font-display text-[18px] font-bold tracking-tight text-ink">Request pipeline</h2>
               <p className="mt-0.5 text-[12.5px] text-ink-400">Every booking request in scope by its current lifecycle status.</p>
             </div>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-ink-50 text-sky-ink-700">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-sky-ink-50 text-sky-ink-700">
               <Activity className="h-4.5 w-4.5" aria-hidden />
             </span>
           </div>
@@ -332,7 +332,7 @@ export function ReportsView({ scope, eyebrow, title, description }: ReportsViewP
               <h2 className="font-display text-[18px] font-bold tracking-tight text-ink">Request activity — last 6 months</h2>
               <p className="mt-0.5 text-[12.5px] text-ink-400">Requests submitted compared with successfully allotted requests.</p>
             </div>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-leaf-50 text-leaf-700">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-leaf-50 text-leaf-700">
               <TrendingUp className="h-4.5 w-4.5" aria-hidden />
             </span>
           </div>
@@ -351,14 +351,14 @@ export function ReportsView({ scope, eyebrow, title, description }: ReportsViewP
           <h2 className="font-display text-[18px] font-bold tracking-tight text-ink">Block-wise availability</h2>
           <p className="mt-0.5 text-[12.5px] text-ink-400">Compare open bays, holds and allotments per block.</p>
           {blockRows.length === 0 ? (
-            <div className="mt-5 rounded-2xl border border-dashed border-ink/12 bg-paper/40 px-4 py-10 text-center">
+            <div className="mt-5 rounded-lg border border-dashed border-ink/12 bg-paper/40 px-4 py-10 text-center">
               <Building2 className="mx-auto h-6 w-6 text-ink-300" aria-hidden />
               <p className="mt-2 text-sm font-semibold text-ink-500">No blocks with parking in scope</p>
             </div>
           ) : (
             <div className="scroll-thin mt-4 max-h-[330px] space-y-3 overflow-y-auto pr-1">
               {blockRows.map((row) => (
-                <div key={row.blockId} className="rounded-2xl border border-ink/8 bg-paper/35 p-3.5">
+                <div key={row.blockId} className="rounded-lg border border-ink/8 bg-paper/35 p-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <p className="truncate text-[13px] font-bold text-ink">{row.name}</p>
                     <span className="shrink-0 font-mono text-[11.5px] font-semibold text-ink-500">{row.total} bays</span>
@@ -414,7 +414,7 @@ export function ReportsView({ scope, eyebrow, title, description }: ReportsViewP
       <section className="card overflow-hidden">
         <div className="flex flex-col gap-3 border-b border-ink/8 bg-paper/40 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700 shadow-sm ring-1 ring-ink/8">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white text-brand-700 shadow-sm ring-1 ring-ink/8">
               <Download className="h-4.5 w-4.5" aria-hidden />
             </span>
             <div>
@@ -425,7 +425,7 @@ export function ReportsView({ scope, eyebrow, title, description }: ReportsViewP
             </div>
           </div>
           {!canExport ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-ink-500">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-ink/10 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-ink-500">
               <Lock className="h-3.5 w-3.5" aria-hidden /> Export limited to Admins & Developers
             </span>
           ) : null}
@@ -457,9 +457,9 @@ export function ReportsView({ scope, eyebrow, title, description }: ReportsViewP
               onCsv: () => exportCustomers('csv'),
             },
           ].map((item) => (
-            <div key={item.title} className="rounded-2xl border border-ink/8 bg-paper/30 p-4">
+            <div key={item.title} className="rounded-lg border border-ink/8 bg-paper/30 p-4">
               <div className="flex items-center gap-3">
-                <span className={cn('flex h-9 w-9 items-center justify-center rounded-xl', item.tone)}>
+                <span className={cn('flex h-9 w-9 items-center justify-center rounded-md', item.tone)}>
                   <item.icon className="h-4 w-4" aria-hidden />
                 </span>
                 <div>

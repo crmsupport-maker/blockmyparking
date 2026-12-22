@@ -67,7 +67,7 @@ export function EligibilityRules() {
       />
 
       {loading ? (
-        <div className="rounded-2xl border border-ink/8 bg-white p-8 text-center text-sm text-ink-400">Loading projects…</div>
+        <div className="rounded-lg border border-ink/8 bg-white p-8 text-center text-sm text-ink-400">Loading projects…</div>
       ) : projects.length === 0 ? (
         <EmptyState
           icon={<CarFront className="h-5 w-5" />}
@@ -76,7 +76,7 @@ export function EligibilityRules() {
         />
       ) : (
         <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-          <div className="rounded-2xl border border-ink/8 bg-white p-5">
+          <div className="rounded-lg border border-ink/8 bg-white p-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Residential project" htmlFor="elig-project" required>
                 <select id="elig-project" className="field-select" value={projectId} onChange={(event) => setProjectId(event.target.value)}>
@@ -94,7 +94,7 @@ export function EligibilityRules() {
               </div>
             </div>
 
-            <div className="mt-5 overflow-hidden rounded-xl border border-ink/8">
+            <div className="mt-5 overflow-hidden rounded-md border border-ink/8">
               <div className="grid grid-cols-[1fr_140px] bg-paper px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-ink-400">
                 <span>Apartment configuration</span>
                 <span>Max parking spaces</span>
@@ -140,7 +140,7 @@ export function EligibilityRules() {
               re-checks this inside the booking transaction, so concurrent requests cannot exceed it.
             </Alert>
             {project?.parkingPolicy ? (
-              <div className="rounded-2xl border border-ink/8 bg-white p-4 text-[12px] leading-relaxed text-ink-400">
+              <div className="rounded-lg border border-ink/8 bg-white p-4 text-[12px] leading-relaxed text-ink-400">
                 <p className="font-bold text-ink">Project policy on record</p>
                 <p className="mt-1">
                   Updated by {project.parkingPolicy.updatedByName ?? 'a staff member'}
@@ -148,7 +148,7 @@ export function EligibilityRules() {
                 </p>
               </div>
             ) : (
-              <div className="flex items-start gap-2 rounded-2xl border border-sun-200 bg-sun-50 p-4 text-[12px] leading-relaxed text-sun-800">
+              <div className="flex items-start gap-2 rounded-lg border border-sun-200 bg-sun-50 p-4 text-[12px] leading-relaxed text-sun-800">
                 <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
                 This project has no custom policy yet. Saving will create one.
               </div>

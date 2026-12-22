@@ -144,7 +144,7 @@ export function UsersRolesManager() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search name, email, mobile, customer ID or project…"
               aria-label="Search users"
-              className="h-10 w-full rounded-xl border border-ink/10 bg-white pl-9 pr-3 text-[13px] text-ink placeholder:text-ink-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+              className="h-10 w-full rounded-md border border-ink/10 bg-white pl-9 pr-3 text-[13px] text-ink placeholder:text-ink-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -207,44 +207,44 @@ export function UsersRolesManager() {
         ) : (
           <>
             <div className="scroll-thin overflow-x-auto">
-              <table className="w-full min-w-[1040px] text-left text-[13px]">
-                <thead className="border-b border-ink/8 bg-paper/30 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-400">
+              <table className="w-full min-w-[1040px] text-left text-sm">
+                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
                   <tr>
-                    <th className="px-5 py-3">Account</th>
+                    <th className="px-4 py-3">Account</th>
                     <th className="px-4 py-3">Role</th>
                     <th className="px-4 py-3">Contact</th>
                     <th className="px-4 py-3">Residence / CRM</th>
                     <th className="px-4 py-3">Requests</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3">Joined</th>
-                    <th className="px-5 py-3 text-right">Actions</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-ink/6">
+                <tbody className="divide-y divide-slate-100">
                   {filtered.map((user) => {
                     const isSelf = user.uid === profile?.uid;
                     const activeCount = user.activeBookingCount ?? 0;
                     return (
-                      <tr key={user.uid} className={cn('bg-white/60 transition-colors hover:bg-paper/45', user.status !== 'active' && 'bg-paper/25')}>
-                        <td className="px-5 py-3.5">
+                      <tr key={user.uid} className={cn('bg-white/60 transition-colors hover:bg-slate-50/70', user.status !== 'active' && 'bg-paper/25')}>
+                        <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
                             <Avatar name={user.fullName} tone={user.role === 'viewer' ? 'brand' : user.status === 'active' ? 'ink' : 'soft'} className="h-9 w-9" />
                             <div className="min-w-0">
                               <p className="flex items-center gap-2 truncate text-[13.5px] font-bold text-ink">
                                 {user.fullName}
                                 {isSelf ? (
-                                  <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">You</span>
+                                  <span className="rounded-md bg-ink px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">You</span>
                                 ) : null}
                               </p>
                               <p className="max-w-[220px] truncate text-[12px] text-ink-400">{user.email}</p>
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3.5">
+                        <td className="px-4 py-3">
                           <RolePill role={user.role} />
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3.5 font-mono text-[12px] text-ink-600">{user.mobile}</td>
-                        <td className="max-w-[210px] px-4 py-3.5">
+                        <td className="whitespace-nowrap px-4 py-3 font-mono text-[12px] text-ink-600">{user.mobile}</td>
+                        <td className="max-w-[210px] px-4 py-3">
                           {user.role === 'viewer' ? (
                             <>
                               <p className="truncate text-[12.5px] font-semibold text-ink">{user.projectName ?? 'Not assigned'}</p>
@@ -256,20 +256,20 @@ export function UsersRolesManager() {
                             <span className="text-[12px] text-ink-300">Staff account</span>
                           )}
                         </td>
-                        <td className="px-4 py-3.5">
+                        <td className="px-4 py-3">
                           {activeCount > 0 ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-ink-200 bg-sky-ink-50 px-2.5 py-1 text-[11.5px] font-semibold text-sky-ink-800">
+                            <span className="inline-flex items-center gap-1.5 rounded-md border border-sky-ink-200 bg-sky-ink-50 px-2.5 py-1 text-[11.5px] font-semibold text-sky-ink-800">
                               {activeCount} active
                             </span>
                           ) : (
                             <span className="text-[12px] text-ink-300">—</span>
                           )}
                         </td>
-                        <td className="px-4 py-3.5">
+                        <td className="px-4 py-3">
                           <AccountStatusPill status={user.status} />
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3.5 text-[12px] text-ink-400">{formatDateTime(user.createdAt, false)}</td>
-                        <td className="px-5 py-3.5 text-right">
+                        <td className="whitespace-nowrap px-4 py-3 text-[12px] text-ink-400">{formatDateTime(user.createdAt, false)}</td>
+                        <td className="px-4 py-3 text-right">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${user.fullName}`}>
@@ -354,7 +354,7 @@ export function UsersRolesManager() {
       >
         {deleteTarget ? (
           <div className="space-y-3">
-            <dl className="space-y-2 rounded-xl border border-ink/8 bg-paper/50 p-3.5 text-[12.5px]">
+            <dl className="space-y-2 rounded-md border border-ink/8 bg-paper/50 p-3.5 text-[12.5px]">
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-400">Account</dt>
                 <dd className="text-right font-semibold text-ink">

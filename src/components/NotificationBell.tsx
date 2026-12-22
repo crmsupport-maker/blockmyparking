@@ -89,7 +89,7 @@ export function NotificationBell() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-ink/10 bg-white text-ink-500 transition hover:border-ink/20 hover:text-ink"
+          className="relative flex h-10 w-10 items-center justify-center rounded-md border border-ink/10 bg-white text-ink-500 transition hover:border-ink/20 hover:text-ink"
           aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
         >
           <Bell className="h-[18px] w-[18px]" aria-hidden />
@@ -144,7 +144,7 @@ export function NotificationBell() {
                   )}
                   onSelect={() => void openNotification(item)}
                 >
-                  <span className={cn('mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl', style.className)}>
+                  <span className={cn('mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md', style.className)}>
                     <Icon className="h-4 w-4" aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -152,7 +152,7 @@ export function NotificationBell() {
                       <span className={cn('text-[13px] leading-snug', item.read ? 'font-medium text-ink-600' : 'font-semibold text-ink')}>
                         {item.title}
                       </span>
-                      {!item.read ? <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-600" aria-label="Unread" /> : null}
+                      {!item.read ? <span className="mt-1.5 h-2 w-2 shrink-0 rounded-sm bg-brand-600" aria-label="Unread" /> : null}
                     </span>
                     <span className="mt-0.5 block line-clamp-2 text-xs leading-relaxed text-ink-400">{item.message}</span>
                     <span className="mt-1 block text-[11px] font-medium text-ink-300">{formatRelative(item.createdAt)}</span>

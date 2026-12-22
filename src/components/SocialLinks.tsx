@@ -38,7 +38,7 @@ export function SocialLinks({ light = false, className }: { light?: boolean; cla
             aria-label={link.label}
             title={link.label}
             className={cn(
-              'flex h-9 w-9 items-center justify-center rounded-xl border transition',
+              'flex h-9 w-9 items-center justify-center rounded-md border transition',
               light
                 ? 'border-white/12 bg-white/5 text-white/70 hover:border-brand-300/50 hover:bg-white/10 hover:text-white'
                 : 'border-ink/10 bg-white text-ink-500 hover:border-brand-300 hover:text-brand-700',

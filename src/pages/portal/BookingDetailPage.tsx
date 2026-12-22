@@ -134,7 +134,7 @@ export default function BookingDetailPage() {
       </div>
 
       {/* Header card */}
-      <div className="relative overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-ink sm:p-8">
+      <div className="relative overflow-hidden rounded-lg bg-ink p-6 text-white sm:p-8">
         <div className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-brand-600/30 blur-3xl" aria-hidden />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
@@ -156,12 +156,12 @@ export default function BookingDetailPage() {
           </div>
 
           {isActive && countdown.expired ? (
-            <div className="rounded-2xl border border-sun-400/40 bg-sun-500/15 px-4 py-3 text-[12.5px] text-sun-100">
+            <div className="rounded-lg border border-sun-400/40 bg-sun-500/15 px-4 py-3 text-[12.5px] text-sun-100">
               <p className="font-semibold text-white">Review window passed</p>
               <p className="mt-0.5">This request is due to expire and release the bay automatically.</p>
             </div>
           ) : isActive && expiry ? (
-            <div className="rounded-2xl border border-white/12 bg-white/[0.06] px-5 py-3.5 text-center">
+            <div className="rounded-lg border border-white/12 bg-white/[0.06] px-5 py-3.5 text-center">
               <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-white/45">Decision window</p>
               <p className="mt-1 font-mono text-[24px] font-bold leading-none tabular-nums text-white">{formatCountdown(countdown.remainingMs)}</p>
               <p className="mt-1.5 text-[11px] text-white/45">until {formatDateTime(expiry)}</p>
@@ -173,7 +173,7 @@ export default function BookingDetailPage() {
       {/* Status explanation banner */}
       <div
         className={cn(
-          'flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center sm:justify-between',
+          'flex flex-col gap-4 rounded-lg border p-5 sm:flex-row sm:items-center sm:justify-between',
           booking.status === 'allocated' || booking.status === 'occupied'
             ? 'border-leaf-200 bg-leaf-50'
             : ['rejected', 'expired', 'cancelled'].includes(booking.status)
@@ -184,7 +184,7 @@ export default function BookingDetailPage() {
         <div className="flex items-start gap-3.5">
           <span
             className={cn(
-              'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
+              'flex h-10 w-10 shrink-0 items-center justify-center rounded-md',
               isAllocated ? 'bg-white text-leaf-700' : isActive ? 'bg-white text-sky-ink-700' : 'bg-paper text-ink-400',
             )}
           >
@@ -211,7 +211,7 @@ export default function BookingDetailPage() {
               Download allotment letter
             </Button>
           ) : booking.status === 'approved' ? (
-            <span className="inline-flex items-center gap-2 rounded-xl border border-ink/10 bg-white px-3.5 py-2 text-[12.5px] font-semibold text-ink-500">
+            <span className="inline-flex items-center gap-2 rounded-md border border-ink/10 bg-white px-3.5 py-2 text-[12.5px] font-semibold text-ink-500">
               <RefreshCw className="h-3.5 w-3.5 animate-spin text-brand-600" aria-hidden /> Generating letter…
             </span>
           ) : null}
@@ -269,9 +269,9 @@ export default function BookingDetailPage() {
               </h2>
               <div className="mt-4 space-y-2.5">
                 {bookingDocs.map((doc) => (
-                  <div key={doc.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink/8 bg-paper/40 px-4 py-3">
+                  <div key={doc.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-ink/8 bg-paper/40 px-4 py-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 shadow-sm">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white text-brand-600 shadow-sm">
                         <FileCheck2 className="h-4 w-4" aria-hidden />
                       </span>
                       <div className="min-w-0">
@@ -411,7 +411,7 @@ function TimelineRow({ item, last }: { item: TimelineEvent; last: boolean }) {
   return (
     <li className="relative flex gap-3.5 pb-5 last:pb-0">
       {!last ? <span className="absolute left-[15px] top-8 h-[calc(100%-24px)] w-px bg-ink/10" aria-hidden /> : null}
-      <span className={cn('relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border', tone)}>
+      <span className={cn('relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border', tone)}>
         <Icon className="h-4 w-4" aria-hidden />
       </span>
       <div className="min-w-0 flex-1 pt-0.5">
@@ -448,7 +448,7 @@ export function DocumentStatusPill({ status }: { status: DocumentDoc['status'] }
         ? 'border-sun-200 bg-sun-50 text-sun-800'
         : 'border-red-200 bg-red-50 text-red-700';
   return (
-    <span className={cn('inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize leading-none', styles)}>
+    <span className={cn('inline-flex items-center rounded-md border px-2.5 py-1 text-[11px] font-semibold capitalize leading-none', styles)}>
       {status}
     </span>
   );

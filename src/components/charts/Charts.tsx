@@ -43,7 +43,7 @@ function ChartTooltip({
 }) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="min-w-[132px] rounded-xl border border-ink/10 bg-white px-3 py-2.5 text-xs shadow-pop">
+    <div className="min-w-[132px] rounded-md border border-ink/10 bg-white px-3 py-2.5 text-xs shadow-pop">
       {label !== undefined && label !== '' ? <p className="mb-1.5 font-bold text-ink">{label}</p> : null}
       <div className="space-y-1">
         {payload.map((item, index) => {
@@ -91,7 +91,7 @@ export function DonutChart({
   if (total === 0) {
     return (
       <div
-        className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-ink/12 bg-paper/40 text-center"
+        className="flex flex-col items-center justify-center rounded-lg border border-dashed border-ink/12 bg-paper/40 text-center"
         style={{ height }}
       >
         <p className="text-sm font-semibold text-ink-500">{emptyLabel}</p>
@@ -153,7 +153,7 @@ export function ColumnChart({ data, height = 232, emptyLabel = 'No data yet' }: 
   if (total === 0) {
     return (
       <div
-        className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-ink/12 bg-paper/40 text-center"
+        className="flex flex-col items-center justify-center rounded-lg border border-dashed border-ink/12 bg-paper/40 text-center"
         style={{ height }}
       >
         <p className="text-sm font-semibold text-ink-500">{emptyLabel}</p>
@@ -213,7 +213,7 @@ export function TrendChart({
   if (total === 0) {
     return (
       <div
-        className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-ink/12 bg-paper/40 text-center"
+        className="flex flex-col items-center justify-center rounded-lg border border-dashed border-ink/12 bg-paper/40 text-center"
         style={{ height }}
       >
         <p className="text-sm font-semibold text-ink-500">{emptyLabel}</p>

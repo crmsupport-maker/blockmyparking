@@ -19,7 +19,7 @@ export function RatnaMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-ink/10',
+        'inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white ring-1 ring-ink/10',
         className,
       )}
     >
@@ -45,7 +45,7 @@ export function Brand({
       className={cn('group inline-flex items-center gap-2.5', className)}
       aria-label={compact ? 'BMP — Block My Parking' : undefined}
     >
-      <RatnaMark className="h-10 w-10 shrink-0 rounded-xl transition-transform duration-300 group-hover:-rotate-3" />
+      <RatnaMark className="h-10 w-10 shrink-0 rounded-md transition-transform duration-300 group-hover:-rotate-3" />
       {compact ? null : (
         <span className="flex flex-col leading-none">
           <span className={cn('font-display text-[19px] font-extrabold tracking-tight', light ? 'text-white' : 'text-ink')}>

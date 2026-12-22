@@ -98,7 +98,7 @@ export function SystemHealth() {
       ) : null}
 
       {loading && !data ? (
-        <div className="flex items-center justify-center rounded-2xl border border-ink/8 bg-white py-24 text-ink-400">
+        <div className="flex items-center justify-center rounded-lg border border-ink/8 bg-white py-24 text-ink-400">
           <Activity className="mr-2 h-5 w-5 animate-pulse" /> Collecting health metrics…
         </div>
       ) : data ? (
@@ -129,7 +129,7 @@ export function SystemHealth() {
                 ok: data.environment.r2Configured,
               },
             ].map((item) => (
-              <div key={item.label} className="rounded-2xl border border-ink/8 bg-white p-4">
+              <div key={item.label} className="rounded-lg border border-ink/8 bg-white p-4">
                 <div className="flex items-center gap-2 text-ink-300">
                   <item.icon className="h-3.5 w-3.5" />
                   <p className="text-[10.5px] font-bold uppercase tracking-wider">{item.label}</p>
@@ -145,12 +145,12 @@ export function SystemHealth() {
             ))}
           </section>
 
-          <section className="rounded-2xl border border-ink/8 bg-white p-4 sm:p-5">
+          <section className="rounded-lg border border-ink/8 bg-white p-4 sm:p-5">
             <h2 className="text-[14px] font-bold text-ink">Data volumes</h2>
             <p className="mt-0.5 text-[12px] text-ink-400">Aggregated counts only - no resident records are exposed here.</p>
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
               {Object.entries(COUNT_LABELS).map(([key, label]) => (
-                <div key={key} className="rounded-xl bg-paper/60 px-3 py-2">
+                <div key={key} className="rounded-md bg-paper/60 px-3 py-2">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-ink-300">{label}</p>
                   <p className="mt-0.5 font-display text-[20px] font-extrabold leading-none text-ink">{data.counts[key] ?? 0}</p>
                 </div>
@@ -159,7 +159,7 @@ export function SystemHealth() {
           </section>
 
           <div className="grid gap-3 lg:grid-cols-2">
-            <section className="rounded-2xl border border-ink/8 bg-white p-4 sm:p-5">
+            <section className="rounded-lg border border-ink/8 bg-white p-4 sm:p-5">
               <div className="flex items-center justify-between">
                 <h2 className="text-[14px] font-bold text-ink">Email delivery</h2>
                 <Badge className={data.emails.failed > 0 ? 'border-red-200 bg-red-50 text-red-700' : 'border-leaf-200 bg-leaf-50 text-leaf-800'}>
@@ -172,7 +172,7 @@ export function SystemHealth() {
                   { label: 'Sending', value: data.emails.sending },
                   { label: 'Failed', value: data.emails.failed },
                 ].map((entry) => (
-                  <div key={entry.label} className="rounded-xl bg-paper/60 px-3 py-2">
+                  <div key={entry.label} className="rounded-md bg-paper/60 px-3 py-2">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-ink-300">{entry.label}</p>
                     <p className="mt-0.5 text-[18px] font-extrabold leading-none text-ink">{entry.value}</p>
                   </div>
@@ -203,7 +203,7 @@ export function SystemHealth() {
             </section>
 
             <div className="space-y-3">
-              <section className="rounded-2xl border border-ink/8 bg-white p-4 sm:p-5">
+              <section className="rounded-lg border border-ink/8 bg-white p-4 sm:p-5">
                 <h2 className="text-[14px] font-bold text-ink">Layout imports</h2>
                 <p className="mt-0.5 text-[12px] text-ink-400">
                   {data.imports.total} import(s) · {data.imports.failed} failed
@@ -222,7 +222,7 @@ export function SystemHealth() {
                 )}
               </section>
 
-              <section className="rounded-2xl border border-ink/8 bg-white p-4 sm:p-5">
+              <section className="rounded-lg border border-ink/8 bg-white p-4 sm:p-5">
                 <h2 className="text-[14px] font-bold text-ink">Background maintenance</h2>
                 {data.maintenance.lastSweepAt ? (
                   <>

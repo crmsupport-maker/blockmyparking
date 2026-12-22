@@ -264,7 +264,7 @@ export default function RegisterPage() {
           />
         </Field>
 
-        <div className="rounded-2xl border border-ink/8 bg-paper/50 p-4">
+        <div className="rounded-lg border border-ink/8 bg-paper/50 p-4">
           <div className="mb-3 flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-ink shadow-sm">
               <Building2 className="h-3.5 w-3.5" aria-hidden />
@@ -392,7 +392,7 @@ export default function RegisterPage() {
                 />
               </Field>
             </div>
-            <div className="flex flex-wrap gap-x-3 gap-y-1 rounded-xl bg-paper px-3.5 py-2.5">
+            <div className="flex flex-wrap gap-x-3 gap-y-1 rounded-md bg-paper px-3.5 py-2.5">
               {[
                 { label: '8+ characters', ok: form.password.length >= 8 },
                 { label: 'A letter', ok: /[A-Za-z]/.test(form.password) },
@@ -405,7 +405,7 @@ export default function RegisterPage() {
                     item.ok ? 'text-leaf-700' : form.password.length > 0 ? 'text-sun-700' : 'text-ink-400',
                   )}
                 >
-                  {item.ok ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> : <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />}
+                  {item.ok ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> : <span className="h-1.5 w-1.5 rounded-sm bg-current" aria-hidden />}
                   {item.label}
                 </span>
               ))}
@@ -413,7 +413,7 @@ export default function RegisterPage() {
             </div>
           </>
         ) : (
-          <div className="flex items-center gap-2.5 rounded-xl border border-ink/8 bg-paper/60 px-4 py-3 text-[13px] text-ink-500">
+          <div className="flex items-center gap-2.5 rounded-md border border-ink/8 bg-paper/60 px-4 py-3 text-[13px] text-ink-500">
             <Spinner className="h-4 w-4" />
             Signing in as <span className="font-semibold text-ink">{user?.email ?? 'your account'}</span>. This profile will be created
             with the Customer role.

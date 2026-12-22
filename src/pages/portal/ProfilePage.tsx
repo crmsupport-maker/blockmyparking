@@ -164,7 +164,7 @@ export default function ProfilePage() {
               </Field>
             </div>
 
-            <div className="rounded-xl bg-paper px-4 py-3 text-[12.5px] leading-relaxed text-ink-500">
+            <div className="rounded-md bg-paper px-4 py-3 text-[12.5px] leading-relaxed text-ink-500">
               Need to change your registered project, block or customer ID? Contact your society office — only staff can update those fields.
             </div>
 
@@ -188,7 +188,7 @@ export default function ProfilePage() {
             Your login email is used to sign in. The communication email receives booking and allotment updates once verified.
           </p>
 
-          <dl className="mt-4 grid gap-2 rounded-xl bg-paper px-4 py-3 text-[12.5px] sm:grid-cols-2">
+          <dl className="mt-4 grid gap-2 rounded-md bg-paper px-4 py-3 text-[12.5px] sm:grid-cols-2">
             <div>
               <dt className="text-[10.5px] font-bold uppercase tracking-wider text-ink-300">Registered login email</dt>
               <dd className="font-semibold text-ink-700">{profile.email}</dd>
@@ -218,7 +218,7 @@ export default function ProfilePage() {
           ) : null}
 
           {pendingEmail ? (
-            <div className="mt-4 rounded-xl border border-sun-200 bg-sun-50 p-4 text-[12.5px] text-sun-800">
+            <div className="mt-4 rounded-md border border-sun-200 bg-sun-50 p-4 text-[12.5px] text-sun-800">
               <p className="font-bold">Verification pending for {pendingEmail}</p>
               <p className="mt-1 leading-relaxed">
                 Check the inbox of that address and click the verification link. Until then, {preferredEmail} stays active.
@@ -286,7 +286,7 @@ export default function ProfilePage() {
             </div>
           </section>
 
-          <div className="rounded-2xl border border-brand-100 bg-brand-50/70 p-4 text-[12.5px] leading-relaxed text-ink-600">
+          <div className="rounded-lg border border-brand-100 bg-brand-50/70 p-4 text-[12.5px] leading-relaxed text-ink-600">
             <p className="font-bold text-ink">Why can’t I edit my project or block?</p>
             <p className="mt-1">
               Parking availability is tied to your registered block. Keeping these fields office-controlled prevents accidental requests in

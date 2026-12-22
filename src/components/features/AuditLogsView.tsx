@@ -153,7 +153,7 @@ export function AuditLogsView({ scope }: { scope: 'admin' | 'developer' }) {
               }}
               placeholder="Search actor, summary, entity or ID…"
               aria-label="Search audit logs"
-              className="h-10 w-full rounded-xl border border-ink/10 bg-white pl-9 pr-3 text-[13px] text-ink placeholder:text-ink-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+              className="h-10 w-full rounded-md border border-ink/10 bg-white pl-9 pr-3 text-[13px] text-ink placeholder:text-ink-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -275,14 +275,14 @@ function LogRow({ log, expanded, onToggle }: { log: AuditLogDoc; expanded: boole
         <Chevron className={cn('mt-0.5 h-4 w-4 shrink-0 text-ink-300 transition-transform', expanded && 'text-ink-500')} aria-hidden />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-            <span className={cn('inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[10.5px] font-bold leading-tight', actionTone(log.action))}>
+            <span className={cn('inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[10.5px] font-bold leading-tight', actionTone(log.action))}>
               {log.action}
             </span>
             <span className="text-[13px] font-bold text-ink">{log.actorName}</span>
             {roleMeta ? (
               <RolePill role={log.actorRole as Role} />
             ) : (
-              <span className="rounded-full border border-ink/10 bg-paper px-2 py-0.5 text-[10.5px] font-semibold capitalize text-ink-500">{log.actorRole}</span>
+              <span className="rounded-md border border-ink/10 bg-paper px-2 py-0.5 text-[10.5px] font-semibold capitalize text-ink-500">{log.actorRole}</span>
             )}
             <span className="text-[11.5px] text-ink-300" title={formatDateTime(log.createdAt)}>
               {formatRelative(log.createdAt)}
@@ -301,7 +301,7 @@ function LogRow({ log, expanded, onToggle }: { log: AuditLogDoc; expanded: boole
 
       {expanded ? (
         <div className="px-4 pb-4 pl-11 sm:px-5 sm:pl-12">
-          <div className="rounded-xl border border-ink/8 bg-white p-4">
+          <div className="rounded-md border border-ink/8 bg-white p-4">
             <dl className="grid gap-x-6 gap-y-2 text-[12px] sm:grid-cols-2">
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-400">Log ID</dt>

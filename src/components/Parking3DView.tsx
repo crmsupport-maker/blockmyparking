@@ -60,7 +60,7 @@ export function Parking3DView({
     slot.allocatedTo === currentUserId;
 
   return (
-    <div className={cn('relative overflow-hidden rounded-2xl border border-ink/10 bg-[radial-gradient(circle_at_50%_20%,#eef5fc_0%,#ffffff_55%,#e8f8f8_100%)]', className)}>
+    <div className={cn('relative overflow-hidden rounded-lg border border-ink/10 bg-[radial-gradient(circle_at_50%_20%,#eef5fc_0%,#ffffff_55%,#e8f8f8_100%)]', className)}>
       <div
         className="relative h-[520px] cursor-grab touch-none select-none active:cursor-grabbing"
         onPointerDown={(event) => {
@@ -92,7 +92,7 @@ export function Parking3DView({
             <div className="relative" style={{ width, height }}>
               {/* Floor */}
               <div
-                className="absolute -inset-6 rounded-3xl border border-navy-200/70 bg-white/60"
+                className="absolute -inset-6 rounded-lg border border-navy-200/70 bg-white/60"
                 style={{ transform: 'translateZ(-6px)', boxShadow: '0 30px 60px -20px rgba(6,75,135,0.25)' }}
               />
               {slots.map((slot) => {
@@ -154,7 +154,7 @@ export function Parking3DView({
         </div>
 
         {/* Controls */}
-        <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-xl border border-ink/10 bg-white/95 p-1 shadow-card backdrop-blur">
+        <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-md border border-ink/10 bg-white/95 p-1 shadow-card backdrop-blur">
           <button type="button" aria-label="Zoom in" title="Zoom in" className="rounded-lg p-1.5 text-ink-500 hover:bg-paper" onClick={() => setZoom((z) => Math.min(2, +(z + 0.15).toFixed(2)))}>
             <Plus className="h-4 w-4" />
           </button>

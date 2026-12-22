@@ -266,7 +266,7 @@ export function BookingQueuePage({
       ) : null}
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="no-scrollbar flex w-full items-center gap-1 overflow-x-auto rounded-xl bg-ink/[0.05] p-1 lg:w-auto">
+        <div className="no-scrollbar flex w-full items-center gap-1 overflow-x-auto rounded-md bg-ink/[0.05] p-1 lg:w-auto">
           {(
             [
               { key: 'pending', label: 'Needs attention' },
@@ -285,7 +285,7 @@ export function BookingQueuePage({
               )}
             >
               {tab.label}
-              <span className={cn('rounded-full px-1.5 py-0.5 text-[10.5px] font-bold leading-none', filter === tab.key ? 'bg-ink text-white' : 'bg-ink/8 text-ink-400')}>
+              <span className={cn('rounded-md px-1.5 py-0.5 text-[10.5px] font-bold leading-none', filter === tab.key ? 'bg-ink text-white' : 'bg-ink/8 text-ink-400')}>
                 {counts[tab.key]}
               </span>
             </button>
@@ -298,7 +298,7 @@ export function BookingQueuePage({
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search ref, resident, parking no…"
             aria-label="Search booking requests"
-            className="h-10 w-full rounded-xl border border-ink/10 bg-white pl-9 pr-3 text-[13px] text-ink placeholder:text-ink-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+            className="h-10 w-full rounded-md border border-ink/10 bg-white pl-9 pr-3 text-[13px] text-ink placeholder:text-ink-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
           />
         </div>
       </div>
@@ -332,36 +332,36 @@ export function BookingQueuePage({
         <div className="card overflow-hidden">
           <div className="scroll-thin overflow-x-auto">
             <table className="w-full min-w-[880px] border-collapse text-left">
-              <thead>
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
                 <tr className="border-b border-ink/8 bg-paper/50 text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-400">
-                  <th className="px-5 py-3.5">Request</th>
-                  <th className="px-4 py-3.5">Resident</th>
-                  <th className="px-4 py-3.5">Parking</th>
-                  <th className="px-4 py-3.5">Submitted / due</th>
-                  <th className="px-4 py-3.5">Status</th>
-                  <th className="px-5 py-3.5 text-right">Action</th>
+                  <th className="px-4 py-3">Request</th>
+                  <th className="px-4 py-3">Resident</th>
+                  <th className="px-4 py-3">Parking</th>
+                  <th className="px-4 py-3">Submitted / due</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-ink/6">
+              <tbody className="divide-y divide-slate-100">
                 {pagedBookings.map((booking) => (
-                  <tr key={booking.id} className="group align-middle transition hover:bg-paper/40">
-                    <td className="px-5 py-3.5">
+                  <tr key={booking.id} className="group align-middle transition hover:bg-slate-50/70">
+                    <td className="px-4 py-3">
                       <p className="font-mono text-[12.5px] font-bold text-ink">{booking.bookingRef}</p>
                       {booking.allocationRef ? <p className="mt-0.5 font-mono text-[11px] text-leaf-700">{booking.allocationRef}</p> : null}
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-3">
                       <p className="text-[13px] font-semibold text-ink">{booking.customerName}</p>
                       <p className="text-[11.5px] text-ink-400">
                         {booking.customerCode ? `${booking.customerCode} · ` : ''}Flat {booking.flatNumber}
                       </p>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-3">
                       <p className="font-mono text-[12.5px] font-bold text-ink">{booking.parkingNumber}</p>
                       <p className="max-w-[190px] truncate text-[11.5px] text-ink-400" title={`${booking.projectName} · ${booking.blockName} · ${booking.basementName}`}>
                         {booking.blockName} · {booking.basementName}
                       </p>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-3">
                       <p className="text-[12px] font-medium text-ink-600">{formatDateTime(booking.submittedAt)}</p>
                       {booking.expiresAt && ACTIVE_BOOKING_STATUSES.includes(booking.status) ? (
                         <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-sun-700">
@@ -371,10 +371,10 @@ export function BookingQueuePage({
                         <p className="mt-0.5 text-[11px] text-ink-400">Approved {formatDateTime(booking.approvedAt)}</p>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-3">
                       <BookingStatusPill status={booking.status} />
                     </td>
-                    <td className="px-5 py-3.5 text-right">
+                    <td className="px-4 py-3 text-right">
                       <Button size="sm" variant={ACTIVE_BOOKING_STATUSES.includes(booking.status) ? 'dark' : 'outline'} onClick={() => openBooking(booking)}>
                         {ACTIVE_BOOKING_STATUSES.includes(booking.status) ? 'Review' : 'Open'}
                       </Button>
@@ -477,7 +477,7 @@ export function BookingQueuePage({
               <BookingStatusPill status={selected.status} />
               <SlotTypePill type={selected.slotType} />
               {selected.documentRef ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold leading-none text-brand-700">
+                <span className="inline-flex items-center gap-1 rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold leading-none text-brand-700">
                   <FileText className="h-3 w-3" aria-hidden /> {selected.documentRef}
                 </span>
               ) : null}
@@ -485,9 +485,9 @@ export function BookingQueuePage({
 
             {/* Inline action panel */}
             {action ? (
-              <div className="rounded-2xl border border-brand-200 bg-brand-50/60 p-4 sm:p-5">
+              <div className="rounded-lg border border-brand-200 bg-brand-50/60 p-4 sm:p-5">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700 shadow-sm">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white text-brand-700 shadow-sm">
                     {actionIcon(action)}
                   </span>
                   <div>
@@ -586,7 +586,7 @@ export function BookingQueuePage({
             {/* Summary */}
             <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
               <div className="space-y-4">
-                <section className="rounded-2xl border border-ink/8 bg-paper/40 p-4 sm:p-5">
+                <section className="rounded-lg border border-ink/8 bg-paper/40 p-4 sm:p-5">
                   <h3 className="text-[13px] font-bold uppercase tracking-[0.1em] text-ink-400">Request details</h3>
                   <dl className="mt-3.5 grid grid-cols-2 gap-x-5 gap-y-3.5">
                     <FieldItem label="Booking ref" value={<span className="font-mono">{selected.bookingRef}</span>} />
@@ -612,19 +612,19 @@ export function BookingQueuePage({
                     ) : null}
                   </dl>
                   {selected.note ? (
-                    <div className="mt-4 rounded-xl bg-white px-3.5 py-3 text-[12.5px] leading-relaxed text-ink-600 ring-1 ring-ink/8">
+                    <div className="mt-4 rounded-md bg-white px-3.5 py-3 text-[12.5px] leading-relaxed text-ink-600 ring-1 ring-ink/8">
                       <p className="mb-1 text-[10.5px] font-bold uppercase tracking-wider text-ink-300">Resident note</p>
                       {selected.note}
                     </div>
                   ) : null}
                   {selected.rejectionReason ? (
-                    <div className="mt-3 rounded-xl bg-red-50 px-3.5 py-3 text-[12.5px] leading-relaxed text-red-700 ring-1 ring-red-200">
+                    <div className="mt-3 rounded-md bg-red-50 px-3.5 py-3 text-[12.5px] leading-relaxed text-red-700 ring-1 ring-red-200">
                       <p className="mb-1 text-[10.5px] font-bold uppercase tracking-wider text-red-500">Rejection reason</p>
                       {selected.rejectionReason}
                     </div>
                   ) : null}
                   {selected.cancellationReason ? (
-                    <div className="mt-3 rounded-xl bg-paper px-3.5 py-3 text-[12.5px] leading-relaxed text-ink-600 ring-1 ring-ink/8">
+                    <div className="mt-3 rounded-md bg-paper px-3.5 py-3 text-[12.5px] leading-relaxed text-ink-600 ring-1 ring-ink/8">
                       <p className="mb-1 text-[10.5px] font-bold uppercase tracking-wider text-ink-300">Cancellation / revocation</p>
                       {selected.cancellationReason}
                     </div>
@@ -649,7 +649,7 @@ export function BookingQueuePage({
                 ) : null}
               </div>
 
-              <section className="rounded-2xl border border-ink/8 bg-white p-4 sm:p-5">
+              <section className="rounded-lg border border-ink/8 bg-white p-4 sm:p-5">
                 <h3 className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.1em] text-ink-400">
                   <History className="h-3.5 w-3.5" aria-hidden /> Timeline
                 </h3>

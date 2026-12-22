@@ -469,7 +469,7 @@ export function ParkingModel3D({
   const meta = basement.threeDModel;
 
   return (
-    <div className="rounded-2xl border border-ink/8 bg-white p-4 sm:p-5">
+    <div className="rounded-lg border border-ink/8 bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           <Box className="h-4 w-4 text-brand-700" />
@@ -522,18 +522,18 @@ export function ParkingModel3D({
       ) : null}
 
       {loading ? (
-        <div className="mt-3 flex items-center gap-2 rounded-xl border border-ink/8 bg-paper/50 px-4 py-10 text-[12.5px] text-ink-400">
+        <div className="mt-3 flex items-center gap-2 rounded-md border border-ink/8 bg-paper/50 px-4 py-10 text-[12.5px] text-ink-400">
           <Loader2 className="h-4 w-4 animate-spin" /> Loading the 3D model…
         </div>
       ) : !model ? (
-        <div className="mt-3 rounded-xl border border-dashed border-ink/15 bg-paper/50 px-4 py-8 text-center text-[12.5px] text-ink-400">
+        <div className="mt-3 rounded-md border border-dashed border-ink/15 bg-paper/50 px-4 py-8 text-center text-[12.5px] text-ink-400">
           No 3D model uploaded for {basement.name} yet.
           {canManage ? ' Use “Upload 3D model” (binary glTF .glb, max 3 MB).' : ''}
         </div>
       ) : (
         <div className="mt-3 grid gap-3 lg:grid-cols-[1.45fr_0.85fr]">
           <div>
-            <div ref={containerRef} className="h-[380px] w-full overflow-hidden rounded-xl border border-ink/10 bg-navy-50" />
+            <div ref={containerRef} className="h-[380px] w-full overflow-hidden rounded-md border border-ink/10 bg-navy-50" />
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
               {SLOT_STATUS_ORDER.map((status) => (
                 <span key={status} className="inline-flex items-center gap-1 text-[10.5px] font-medium text-ink-400">
@@ -549,7 +549,7 @@ export function ParkingModel3D({
           </div>
 
           <div className="space-y-3">
-            <div className="rounded-xl border border-ink/8 bg-paper/50 p-3">
+            <div className="rounded-md border border-ink/8 bg-paper/50 p-3">
               <p className="text-[11px] font-bold uppercase tracking-wider text-ink-300">Selected bay</p>
               {selectedSlot ? (
                 <>
@@ -581,7 +581,7 @@ export function ParkingModel3D({
               )}
             </div>
 
-            <div className="rounded-xl border border-ink/8 p-3">
+            <div className="rounded-md border border-ink/8 p-3">
               <p className="text-[11px] font-bold uppercase tracking-wider text-ink-300">Bays ({Object.keys(anchors).length} mapped)</p>
               <div className="scroll-thin mt-1.5 max-h-28 space-y-1 overflow-y-auto">
                 {slots.map((slot) => (
@@ -604,7 +604,7 @@ export function ParkingModel3D({
               </div>
             </div>
 
-            <div className="rounded-xl border border-brand-200 bg-brand-50/50 p-3">
+            <div className="rounded-md border border-brand-200 bg-brand-50/50 p-3">
               <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-brand-800">
                 <Sparkles className="h-3.5 w-3.5" /> Auto-attach with Gemini
               </p>

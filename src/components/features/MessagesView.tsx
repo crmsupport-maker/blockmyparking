@@ -139,11 +139,11 @@ export function MessagesView({ scope }: { scope: 'admin' | 'developer' }) {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search name, email, subject or message…"
               aria-label="Search messages"
-              className="h-10 w-full rounded-xl border border-ink/10 bg-white pl-9 pr-3 text-[13px] text-ink placeholder:text-ink-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+              className="h-10 w-full rounded-md border border-ink/10 bg-white pl-9 pr-3 text-[13px] text-ink placeholder:text-ink-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl border border-ink/10 bg-white p-0.5" role="group" aria-label="Filter by status">
+            <div className="inline-flex rounded-md border border-ink/10 bg-white p-0.5" role="group" aria-label="Filter by status">
               {(
                 [
                   { value: 'all' as const, label: 'All' },
@@ -203,13 +203,13 @@ export function MessagesView({ scope }: { scope: 'admin' | 'developer' }) {
                       <div className="flex flex-wrap items-center gap-2">
                         <span
                           className={cn(
-                            'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold leading-none',
+                            'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-semibold leading-none',
                             message.status === 'new'
                               ? 'border-sky-ink-200 bg-sky-ink-50 text-sky-ink-800'
                               : 'border-leaf-200 bg-leaf-50 text-leaf-800',
                           )}
                         >
-                          <span className={cn('h-1.5 w-1.5 rounded-full', message.status === 'new' ? 'bg-sky-ink-500' : 'bg-leaf-500')} aria-hidden />
+                          <span className={cn('h-1.5 w-1.5 rounded-sm', message.status === 'new' ? 'bg-sky-ink-500' : 'bg-leaf-500')} aria-hidden />
                           {message.status === 'new' ? 'New' : 'Resolved'}
                         </span>
                         <span className="text-[13.5px] font-bold text-ink">{message.subject}</span>
@@ -325,7 +325,7 @@ export function MessagesView({ scope }: { scope: 'admin' | 'developer' }) {
         {selected ? (
           <div className="space-y-4">
             {replyOpen ? (
-              <form onSubmit={(event) => void sendReply(event)} className="rounded-2xl border border-brand-200 bg-brand-50/40 p-4">
+              <form onSubmit={(event) => void sendReply(event)} className="rounded-lg border border-brand-200 bg-brand-50/40 p-4">
                 <p className="text-[13px] font-bold text-ink">Reply to {selected.email}</p>
                 <p className="mt-0.5 text-[11.5px] text-ink-400">
                   Sent by the BMP backend to the address recorded on this enquiry.
@@ -350,13 +350,13 @@ export function MessagesView({ scope }: { scope: 'admin' | 'developer' }) {
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-semibold leading-none',
+                  'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11.5px] font-semibold leading-none',
                   selected.status === 'new'
                     ? 'border-sky-ink-200 bg-sky-ink-50 text-sky-ink-800'
                     : 'border-leaf-200 bg-leaf-50 text-leaf-800',
                 )}
               >
-                <span className={cn('h-1.5 w-1.5 rounded-full', selected.status === 'new' ? 'bg-sky-ink-500' : 'bg-leaf-500')} aria-hidden />
+                <span className={cn('h-1.5 w-1.5 rounded-sm', selected.status === 'new' ? 'bg-sky-ink-500' : 'bg-leaf-500')} aria-hidden />
                 {selected.status === 'new' ? 'New — awaiting response' : 'Resolved'}
               </span>
               {selected.status === 'resolved' && selected.resolvedAt ? (
@@ -367,7 +367,7 @@ export function MessagesView({ scope }: { scope: 'admin' | 'developer' }) {
               ) : null}
             </div>
 
-            <div className="grid gap-3 rounded-2xl border border-ink/8 bg-paper/40 p-4 sm:grid-cols-2">
+            <div className="grid gap-3 rounded-lg border border-ink/8 bg-paper/40 p-4 sm:grid-cols-2">
               <div className="flex items-start gap-2.5">
                 <UserRound className="mt-0.5 h-4 w-4 shrink-0 text-ink-400" aria-hidden />
                 <div className="min-w-0">
@@ -402,7 +402,7 @@ export function MessagesView({ scope }: { scope: 'admin' | 'developer' }) {
 
             <div>
               <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-400">Message</p>
-              <div className="whitespace-pre-wrap rounded-2xl border border-ink/8 bg-white p-4 text-[13.5px] leading-relaxed text-ink-700">
+              <div className="whitespace-pre-wrap rounded-lg border border-ink/8 bg-white p-4 text-[13.5px] leading-relaxed text-ink-700">
                 {selected.message}
               </div>
             </div>

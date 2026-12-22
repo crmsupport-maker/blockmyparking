@@ -365,7 +365,7 @@ export function InvitationsManager() {
         </select>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-ink/8 bg-white">
+      <div className="overflow-hidden rounded-lg border border-ink/8 bg-white">
         {loading ? (
           <p className="px-5 py-12 text-center text-sm text-ink-400">Loading invitations…</p>
         ) : filtered.length === 0 ? (
@@ -389,22 +389,22 @@ export function InvitationsManager() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[980px] text-left text-[12.5px]">
-              <thead className="border-b border-ink/8 bg-paper/30 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-400">
+            <table className="w-full min-w-[980px] text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
                 <tr>
-                  <th className="px-5 py-3">Customer</th>
+                  <th className="px-4 py-3">Customer</th>
                   <th className="px-4 py-3">Customer ID</th>
                   <th className="px-4 py-3">Residence</th>
                   <th className="px-4 py-3">BHK / max</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Created / expires</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-100">
                 {filtered.map((row) => (
-                  <tr key={row.id} className="border-b border-ink/6 last:border-0 hover:bg-paper/40">
-                    <td className="px-5 py-3">
+                  <tr key={row.id} className="border-b border-ink/6 last:border-0 hover:bg-slate-50/70">
+                    <td className="px-4 py-3">
                       <p className="font-bold text-ink">{row.customerName}</p>
                       <p className="text-[11.5px] text-ink-400">{row.email}</p>
                     </td>
@@ -425,7 +425,7 @@ export function InvitationsManager() {
                       <p>{formatDateTime(row.createdAt)}</p>
                       <p>expires {formatDateTime(row.expiresAt)}</p>
                     </td>
-                    <td className="px-5 py-3">
+                    <td className="px-4 py-3">
                       <div className="flex justify-end gap-1.5">
                         <Button size="sm" variant="ghost" onClick={() => setDetails(row)}>
                           Details
@@ -533,7 +533,7 @@ export function InvitationsManager() {
           </Field>
           <div className="sm:col-span-2">
             <Field label="Eligible basements" htmlFor="inv-basements" hint="Leave empty to allow the whole block.">
-              <div id="inv-basements" className="flex flex-wrap gap-1.5 rounded-xl border border-ink/12 bg-white p-2.5">
+              <div id="inv-basements" className="flex flex-wrap gap-1.5 rounded-md border border-ink/12 bg-white p-2.5">
                 {basementOptions.length === 0 ? (
                   <span className="text-[12px] text-ink-300">Select a block first.</span>
                 ) : (
@@ -607,7 +607,7 @@ export function InvitationsManager() {
                 {result.customerCode} can activate their account from the email.
               </Alert>
             )}
-            <div className="break-all rounded-xl border border-ink/10 bg-paper p-3 font-mono text-[12px] text-ink-600">{result.inviteUrl}</div>
+            <div className="break-all rounded-md border border-ink/10 bg-paper p-3 font-mono text-[12px] text-ink-600">{result.inviteUrl}</div>
           </div>
         ) : null}
       </Modal>
@@ -673,7 +673,7 @@ export function InvitationsManager() {
                 </div>
               ))}
             </div>
-            {details.notes ? <p className="rounded-xl bg-paper p-3 text-[12.5px] text-ink-500">{details.notes}</p> : null}
+            {details.notes ? <p className="rounded-md bg-paper p-3 text-[12.5px] text-ink-500">{details.notes}</p> : null}
             <div>
               <p className="mb-1 text-[12px] font-bold text-ink">Email delivery history</p>
               {details.emailLogs.length === 0 ? (
@@ -724,7 +724,7 @@ export function InvitationsManager() {
               if (file) void importRows(file);
             }}
           />
-          <div className="rounded-xl border border-dashed border-ink/15 bg-paper/60 p-5 text-center text-[12.5px] text-ink-400">
+          <div className="rounded-md border border-dashed border-ink/15 bg-paper/60 p-5 text-center text-[12.5px] text-ink-400">
             <FileUp className="mx-auto mb-2 h-6 w-6 text-ink-300" />
             CSV or Excel, first sheet. Each valid row creates and emails one invitation.
           </div>
@@ -747,7 +747,7 @@ export function InvitationsManager() {
         </div>
       </Modal>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-ink/8 bg-white p-4 text-[12px] text-ink-400">
+      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-ink/8 bg-white p-4 text-[12px] text-ink-400">
         <RefreshCw className="h-4 w-4 text-brand-600" />
         Invitation links are single-use, hashed at rest and expire automatically. Resending creates a new link.
         <Trash2 className="ml-2 h-4 w-4 text-ink-300" />

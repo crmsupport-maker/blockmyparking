@@ -36,8 +36,8 @@ export function SlotLegend({
     return (
       <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-2', className)}>
         {CUSTOMER_LEGEND.map((item) => (
-          <span key={item.label} className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-400">
-            <span className={cn('h-2.5 w-2.5 rounded-[4px]', item.swatch)} aria-hidden />
+          <span key={item.label} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+            <span className={cn('h-2 w-2 rounded-sm', item.swatch)} aria-hidden />
             {item.label}
           </span>
         ))}
@@ -49,11 +49,11 @@ export function SlotLegend({
       {(Object.keys(SLOT_STATUS_META) as SlotStatus[]).map((status) => {
         const meta = SLOT_STATUS_META[status];
         return (
-          <span key={status} className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-400">
-            <span className={cn('h-2.5 w-2.5 rounded-[4px]', meta.swatch)} aria-hidden />
+          <span key={status} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+            <span className={cn('h-2 w-2 rounded-sm', meta.swatch)} aria-hidden />
             {meta.short}
             {counts && counts[status] !== undefined ? (
-              <span className="font-mono text-[11px] text-ink-300">({counts[status]})</span>
+              <span className="font-mono text-[11px] tabular-nums text-slate-400">({counts[status]})</span>
             ) : null}
           </span>
         );
@@ -135,7 +135,7 @@ export function SlotTile({ slot, now, mode, currentUserId, selected = false, onS
   );
 
   const baseClass = cn(
-    'relative flex h-[66px] w-full min-w-[82px] flex-col justify-between rounded-xl border-2 px-2 py-2 text-left transition-all duration-150',
+    'relative flex h-[66px] w-full min-w-[82px] flex-col justify-between rounded-md border-2 px-2 py-2 text-left transition-all duration-150',
     meta.tile,
     slot.status === 'locked' && lockedByMe && 'animate-soft-pulse',
     isMine && 'ring-2 ring-brand-500 ring-offset-1 ring-offset-white',

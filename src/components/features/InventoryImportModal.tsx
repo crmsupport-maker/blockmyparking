@@ -257,7 +257,7 @@ export function InventoryImportModal({
         {!result ? (
           <>
             {/* Template + file picker */}
-            <div className="rounded-2xl border border-ink/8 bg-paper/45 p-4">
+            <div className="rounded-lg border border-ink/8 bg-paper/45 p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-[13px] font-bold text-ink">1. Prepare your file</p>
@@ -288,10 +288,10 @@ export function InventoryImportModal({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-dashed border-ink/15 bg-white p-4">
+            <div className="rounded-lg border border-dashed border-ink/15 bg-white p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-ink-50 text-sky-ink-700">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-sky-ink-50 text-sky-ink-700">
                     <FileUp className="h-5 w-5" aria-hidden />
                   </span>
                   <div className="min-w-0">
@@ -334,14 +334,14 @@ export function InventoryImportModal({
             </div>
 
             {parsed && parsed.rows.length > 0 ? (
-              <div className="overflow-hidden rounded-2xl border border-ink/8">
+              <div className="overflow-hidden rounded-lg border border-ink/8">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/8 bg-paper/45 px-4 py-3">
                   <p className="text-[13px] font-bold text-ink">Preview — first {Math.min(parsed.rows.length, 8)} of {parsed.rows.length} rows</p>
                   <span className="text-[11.5px] text-ink-400">Nothing is saved until you press Import.</span>
                 </div>
                 <div className="scroll-thin overflow-x-auto">
-                  <table className="w-full min-w-[680px] text-left text-[12.5px]">
-                    <thead className="bg-white text-[11px] font-bold uppercase tracking-wider text-ink-400">
+                  <table className="w-full min-w-[680px] text-left text-sm">
+                    <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
                       <tr>
                         <th className="px-4 py-2.5">Row</th>
                         <th className="px-4 py-2.5">Parking no.</th>
@@ -352,7 +352,7 @@ export function InventoryImportModal({
                         <th className="px-4 py-2.5">Notes</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-ink/6">
+                    <tbody className="divide-y divide-slate-100">
                       {parsed.rows.slice(0, 8).map((row) => (
                         <tr key={row.rowNumber} className="bg-white/60">
                           <td className="px-4 py-2.5 font-mono text-[11.5px] text-ink-400">{row.rowNumber}</td>
@@ -393,7 +393,7 @@ export function InventoryImportModal({
                   <label
                     key={opt.value}
                     className={cn(
-                      'flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-left transition',
+                      'flex cursor-pointer items-start gap-3 rounded-md border p-3.5 text-left transition',
                       mode === opt.value ? 'border-brand-300 bg-brand-50/60 ring-2 ring-brand-500/15' : 'border-ink/10 bg-white hover:border-ink/20',
                     )}
                   >
@@ -415,7 +415,7 @@ export function InventoryImportModal({
               </div>
             </fieldset>
 
-            <p className="flex items-start gap-2 rounded-xl bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
+            <p className="flex items-start gap-2 rounded-md bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sun-600" aria-hidden />
               Imported bays are added as active and available. Rows with missing/invalid numbers, duplicate numbers or clashing grid
               coordinates are reported after import and skipped safely.
@@ -424,7 +424,7 @@ export function InventoryImportModal({
         ) : (
           /* Result summary */
           <div className="space-y-4">
-            <div className="flex items-start gap-3 rounded-2xl border border-leaf-200 bg-leaf-50 p-4">
+            <div className="flex items-start gap-3 rounded-lg border border-leaf-200 bg-leaf-50 p-4">
               <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-leaf-700" aria-hidden />
               <div>
                 <p className="text-[14px] font-bold text-leaf-800">Import finished</p>
@@ -441,7 +441,7 @@ export function InventoryImportModal({
               Processed {result?.total ?? 0} rows from {fileName || 'the uploaded file'}. The live slot list has been refreshed.
             </p>
             {result && result.errors.length > 0 ? (
-              <div className="overflow-hidden rounded-2xl border border-sun-200">
+              <div className="overflow-hidden rounded-lg border border-sun-200">
                 <div className="flex items-center gap-2 border-b border-sun-200 bg-sun-50 px-4 py-2.5 text-[12.5px] font-bold text-sun-800">
                   <AlertTriangle className="h-4 w-4" aria-hidden />
                   Rows that need attention ({result.errors.length})
@@ -487,7 +487,7 @@ function ResultStat({ label, value, tone }: { label: string; value: number; tone
     neutral: 'bg-paper text-ink-700 border-ink/10',
   } as const;
   return (
-    <div className={cn('rounded-xl border px-4 py-3', tones[tone])}>
+    <div className={cn('rounded-md border px-4 py-3', tones[tone])}>
       <p className="font-display text-[24px] font-extrabold leading-none">{value}</p>
       <p className="mt-1 text-[11.5px] font-semibold opacity-80">{label}</p>
     </div>

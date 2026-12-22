@@ -29,7 +29,7 @@ export default function EditorAccountPage() {
       <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
         <section className="card overflow-hidden">
           <div className="flex items-center gap-4 border-b border-ink/8 bg-paper/35 px-5 py-5 sm:px-6">
-            <Avatar name={profile.fullName} tone="ink" className="h-14 w-14 rounded-2xl text-base" />
+            <Avatar name={profile.fullName} tone="ink" className="h-14 w-14 rounded-lg text-base" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="truncate font-display text-[20px] font-bold tracking-tight text-ink">{profile.fullName}</h2>
@@ -62,8 +62,8 @@ export default function EditorAccountPage() {
                 <ShieldCheck className="h-4 w-4" aria-hidden /> Account status
               </dt>
               <dd>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-leaf-200 bg-leaf-50 px-2.5 py-1 text-[11.5px] font-semibold leading-none text-leaf-800">
-                  <span className="h-1.5 w-1.5 rounded-full bg-leaf-500" aria-hidden /> Active
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-leaf-200 bg-leaf-50 px-2.5 py-1 text-[11.5px] font-semibold leading-none text-leaf-800">
+                  <span className="h-1.5 w-1.5 rounded-sm bg-leaf-500" aria-hidden /> Active
                 </span>
               </dd>
             </div>
@@ -92,8 +92,8 @@ export default function EditorAccountPage() {
                 <span
                   className={
                     item.on
-                      ? 'inline-flex items-center gap-1.5 rounded-full border border-leaf-200 bg-leaf-50 px-2.5 py-1 text-[11px] font-semibold leading-none text-leaf-800'
-                      : 'inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-paper px-2.5 py-1 text-[11px] font-semibold leading-none text-ink-500'
+                      ? 'inline-flex items-center gap-1.5 rounded-md border border-leaf-200 bg-leaf-50 px-2.5 py-1 text-[11px] font-semibold leading-none text-leaf-800'
+                      : 'inline-flex items-center gap-1.5 rounded-md border border-ink/10 bg-paper px-2.5 py-1 text-[11px] font-semibold leading-none text-ink-500'
                   }
                 >
                   {item.on ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> : <Lock className="h-3 w-3" aria-hidden />}

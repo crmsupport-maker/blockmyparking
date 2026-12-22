@@ -54,7 +54,7 @@ export function WelcomeModal({
     >
       <div className="space-y-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 ring-1 ring-brand-100">
+          <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-50 text-brand-700 ring-1 ring-brand-100">
             <CarFront className="h-5 w-5" aria-hidden />
           </span>
           <div className="min-w-0">
@@ -123,7 +123,7 @@ export function GuideModal({
         {sections.map((section) => (
           <section key={section.name} aria-label={section.name}>
             <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-300">{section.name}</h3>
-            <ul className="mt-2 divide-y divide-ink/5 rounded-xl border border-ink/8 bg-white">
+            <ul className="mt-2 divide-y divide-ink/5 rounded-md border border-ink/8 bg-white">
               {section.steps.map((step) => (
                 <li key={step.id} className="flex items-center gap-2.5 px-3 py-2">
                   {completed.has(step.id) ? (
@@ -194,7 +194,7 @@ export function ChecklistCard({
   return (
     <section
       aria-label="Getting started checklist"
-      className="mb-6 rounded-2xl border border-brand-200 bg-brand-50/60 p-4 sm:p-5"
+      className="mb-6 rounded-lg border border-brand-200 bg-brand-50/60 p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>

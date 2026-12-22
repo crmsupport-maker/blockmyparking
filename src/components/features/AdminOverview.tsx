@@ -162,7 +162,7 @@ export function AdminOverview({ scope }: { scope: 'admin' | 'developer' }) {
             <Button variant="primary" leftIcon={<ClipboardList className="h-4 w-4" />} onClick={() => navigate('/admin/bookings')}>
               Review queue
               {stats.activeRequests > 0 ? (
-                <span className="ml-1 rounded-full bg-white/20 px-1.5 py-0.5 text-[11px] font-bold leading-none">{stats.activeRequests}</span>
+                <span className="ml-1 rounded-md bg-white/20 px-1.5 py-0.5 text-[11px] font-bold leading-none">{stats.activeRequests}</span>
               ) : null}
             </Button>
           </>
@@ -237,10 +237,10 @@ export function AdminOverview({ scope }: { scope: 'admin' | 'developer' }) {
                     <button
                       type="button"
                       onClick={() => navigate('/admin/bookings')}
-                      className="flex w-full flex-col gap-3 rounded-2xl border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30 sm:flex-row sm:items-center sm:justify-between"
+                      className="flex w-full flex-col gap-3 rounded-lg border border-ink/8 bg-white p-3.5 text-left transition hover:border-ink/20 hover:bg-paper/30 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <Avatar name={booking.customerName} tone="brand" className="h-10 w-10 rounded-xl" />
+                        <Avatar name={booking.customerName} tone="brand" className="h-10 w-10 rounded-md" />
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <p className="truncate text-[13.5px] font-bold text-ink">{booking.customerName}</p>
@@ -288,19 +288,19 @@ export function AdminOverview({ scope }: { scope: 'admin' | 'developer' }) {
                   legendClassName="sm:grid-cols-2"
                 />
                 <div className="mt-4 grid grid-cols-2 gap-2 border-t border-ink/8 pt-4 text-[12px]">
-                  <div className="rounded-xl bg-paper/60 px-3 py-2">
+                  <div className="rounded-md bg-paper/60 px-3 py-2">
                     <p className="text-ink-400">Locked holds</p>
                     <p className="mt-0.5 font-mono text-[15px] font-bold text-ink">{stats.locked}</p>
                   </div>
-                  <div className="rounded-xl bg-paper/60 px-3 py-2">
+                  <div className="rounded-md bg-paper/60 px-3 py-2">
                     <p className="text-ink-400">Pending / approved</p>
                     <p className="mt-0.5 font-mono text-[15px] font-bold text-ink">{stats.pendingSlots}</p>
                   </div>
-                  <div className="rounded-xl bg-paper/60 px-3 py-2">
+                  <div className="rounded-md bg-paper/60 px-3 py-2">
                     <p className="text-ink-400">Reserved</p>
                     <p className="mt-0.5 font-mono text-[15px] font-bold text-ink">{stats.reserved}</p>
                   </div>
-                  <div className="rounded-xl bg-paper/60 px-3 py-2">
+                  <div className="rounded-md bg-paper/60 px-3 py-2">
                     <p className="text-ink-400">Unavailable</p>
                     <p className="mt-0.5 font-mono text-[15px] font-bold text-ink">{stats.unavailable}</p>
                   </div>
@@ -341,25 +341,25 @@ export function AdminOverview({ scope }: { scope: 'admin' | 'developer' }) {
             </div>
           ) : (
             <div className="scroll-thin overflow-x-auto" role="region" tabIndex={0} aria-label="Booking activity table, scrollable">
-              <table className="w-full min-w-[680px] text-left text-[13px]">
-                <thead className="border-b border-ink/8 bg-paper/30 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-400">
+              <table className="w-full min-w-[680px] text-left text-sm">
+                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
                   <tr>
-                    <th className="px-5 py-3">Project</th>
+                    <th className="px-4 py-3">Project</th>
                     <th className="px-4 py-3 text-right">Bays</th>
                     <th className="px-4 py-3 text-right">Available</th>
                     <th className="px-4 py-3 text-right">Allocated</th>
                     <th className="px-4 py-3 text-right">Pending requests</th>
-                    <th className="px-5 py-3">Occupancy</th>
+                    <th className="px-4 py-3">Occupancy</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-ink/6">
+                <tbody className="divide-y divide-slate-100">
                   {projectRows.map((row) => {
                     const occupancy = pct(row.allocated, row.total);
                     return (
-                      <tr key={row.id} className="transition-colors hover:bg-paper/30">
-                        <td className="px-5 py-3.5">
+                      <tr key={row.id} className="transition-colors hover:bg-slate-50/70">
+                        <td className="px-4 py-3">
                           <div className="flex items-center gap-2.5">
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-paper text-ink-500">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-paper text-ink-500">
                               <Building2 className="h-4 w-4" aria-hidden />
                             </span>
                             <div className="min-w-0">
@@ -372,11 +372,11 @@ export function AdminOverview({ scope }: { scope: 'admin' | 'developer' }) {
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3.5 text-right font-mono font-semibold text-ink">{row.total}</td>
-                        <td className="px-4 py-3.5 text-right font-mono font-semibold text-leaf-700">{row.available}</td>
-                        <td className="px-4 py-3.5 text-right font-mono font-semibold text-rose-700">{row.allocated}</td>
-                        <td className="px-4 py-3.5 text-right font-mono font-semibold text-sky-ink-700">{row.pending}</td>
-                        <td className="px-5 py-3.5">
+                        <td className="px-4 py-3 text-right font-mono font-semibold text-ink">{row.total}</td>
+                        <td className="px-4 py-3 text-right font-mono font-semibold text-leaf-700">{row.available}</td>
+                        <td className="px-4 py-3 text-right font-mono font-semibold text-rose-700">{row.allocated}</td>
+                        <td className="px-4 py-3 text-right font-mono font-semibold text-sky-ink-700">{row.pending}</td>
+                        <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
                             <div className="h-1.5 w-24 overflow-hidden rounded-full bg-ink/8">
                               <div className={cn('h-full rounded-full bg-rose-500')} style={{ width: `${occupancy}%` }} />
@@ -405,9 +405,9 @@ export function AdminOverview({ scope }: { scope: 'admin' | 'developer' }) {
                   key={link.label}
                   type="button"
                   onClick={() => navigate(link.to)}
-                  className="flex items-start gap-3 rounded-2xl border border-ink/8 bg-white p-3 text-left transition hover:border-ink/20 hover:bg-paper/30"
+                  className="flex items-start gap-3 rounded-lg border border-ink/8 bg-white p-3 text-left transition hover:border-ink/20 hover:bg-paper/30"
                 >
-                  <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl', link.tone)}>
+                  <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-md', link.tone)}>
                     <link.icon className="h-4.5 w-4.5" aria-hidden />
                   </span>
                   <span className="min-w-0">
@@ -470,7 +470,7 @@ export function AdminOverview({ scope }: { scope: 'admin' | 'developer' }) {
               onClick={() => navigate('/admin/messages')}
               className="card flex items-center gap-3 p-4 text-left transition hover:border-ink/20"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-ink-50 text-sky-ink-700">
+              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-sky-ink-50 text-sky-ink-700">
                 <MessageSquare className="h-4.5 w-4.5" aria-hidden />
               </span>
               <span>
@@ -483,7 +483,7 @@ export function AdminOverview({ scope }: { scope: 'admin' | 'developer' }) {
               onClick={() => navigate('/admin/reports')}
               className="card flex items-center gap-3 p-4 text-left transition hover:border-ink/20"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-leaf-50 text-leaf-700">
+              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-leaf-50 text-leaf-700">
                 <FileSpreadsheet className="h-4.5 w-4.5" aria-hidden />
               </span>
               <span>

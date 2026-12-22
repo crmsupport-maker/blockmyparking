@@ -906,7 +906,7 @@ export function Reconstruction3DViewer({
 
   if (levels.length === 0) {
     return (
-      <div className={cn('flex h-[360px] items-center justify-center rounded-xl border border-dashed border-ink/15 bg-paper/50 px-4 text-center text-[12.5px] text-ink-400', className)}>
+      <div className={cn('flex h-[360px] items-center justify-center rounded-md border border-dashed border-ink/15 bg-paper/50 px-4 text-center text-[12.5px] text-ink-400', className)}>
         No reconstructed levels to display yet. Import a drawing to build the 3D map.
       </div>
     );
@@ -915,12 +915,12 @@ export function Reconstruction3DViewer({
   const toolBtn = 'inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-ink-600 transition hover:bg-paper';
   const toggleBtn = (on: boolean) =>
     cn(
-      'rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition',
+      'rounded-md border px-2.5 py-1 text-[10.5px] font-semibold transition',
       on ? 'border-brand-300 bg-brand-50 text-brand-900' : 'border-ink/10 bg-white/90 text-ink-400 hover:text-ink',
     );
 
   return (
-    <div ref={wrapRef} className={cn('relative flex flex-col overflow-hidden rounded-xl border border-ink/10 bg-[#9dbdd6]', isFullscreen && 'rounded-none', className)}>
+    <div ref={wrapRef} className={cn('relative flex flex-col overflow-hidden rounded-md border border-ink/10 bg-[#9dbdd6]', isFullscreen && 'rounded-none', className)}>
       <div className="flex flex-wrap items-center gap-1.5 border-b border-ink/8 bg-white/95 px-2.5 py-2">
         <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Basement level">
           {levels.map((level, index) => (

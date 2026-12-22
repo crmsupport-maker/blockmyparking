@@ -62,11 +62,11 @@ export default function MyBookingsPage() {
       />
 
       {error ? (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Could not load requests: {error}</div>
+        <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Could not load requests: {error}</div>
       ) : null}
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="no-scrollbar flex w-full items-center gap-1 overflow-x-auto rounded-xl bg-ink/[0.05] p-1 lg:w-auto">
+        <div className="no-scrollbar flex w-full items-center gap-1 overflow-x-auto rounded-md bg-ink/[0.05] p-1 lg:w-auto">
           {(
             [
               { key: 'all', label: 'All' },
@@ -85,7 +85,7 @@ export default function MyBookingsPage() {
               )}
             >
               {tab.label}
-              <span className={cn('rounded-full px-1.5 py-0.5 text-[10.5px] font-bold leading-none', filter === tab.key ? 'bg-ink text-white' : 'bg-ink/8 text-ink-400')}>
+              <span className={cn('rounded-md px-1.5 py-0.5 text-[10.5px] font-bold leading-none', filter === tab.key ? 'bg-ink text-white' : 'bg-ink/8 text-ink-400')}>
                 {counts[tab.key]}
               </span>
             </button>
@@ -98,7 +98,7 @@ export default function MyBookingsPage() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search ref or parking number…"
             aria-label="Search requests"
-            className="h-10 w-full rounded-xl border border-ink/10 bg-white pl-9 pr-3 text-[13px] text-ink placeholder:text-ink-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+            className="h-10 w-full rounded-md border border-ink/10 bg-white pl-9 pr-3 text-[13px] text-ink placeholder:text-ink-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
           />
         </div>
       </div>
@@ -159,7 +159,7 @@ function BookingCard({ booking, hasLetter }: { booking: BookingDoc; hasLetter: b
         <div className="flex min-w-0 items-start gap-4">
           <div
             className={cn(
-              'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl',
+              'flex h-12 w-12 shrink-0 items-center justify-center rounded-lg',
               isAllocated ? 'bg-leaf-50 text-leaf-700' : isActive ? 'bg-sky-ink-50 text-sky-ink-700' : 'bg-paper text-ink-400',
             )}
           >
@@ -172,7 +172,7 @@ function BookingCard({ booking, hasLetter }: { booking: BookingDoc; hasLetter: b
               </p>
               <BookingStatusPill status={booking.status} />
               {hasLetter ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold leading-none text-brand-700">
+                <span className="inline-flex items-center gap-1 rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold leading-none text-brand-700">
                   <FileText className="h-3 w-3" aria-hidden /> Letter ready
                 </span>
               ) : null}

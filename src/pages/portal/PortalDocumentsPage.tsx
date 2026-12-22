@@ -50,7 +50,7 @@ export default function PortalDocumentsPage() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="card flex items-center gap-4 p-5">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <span className="flex h-11 w-11 items-center justify-center rounded-md bg-brand-50 text-brand-700">
             <FileCheck2 className="h-5 w-5" aria-hidden />
           </span>
           <div>
@@ -59,7 +59,7 @@ export default function PortalDocumentsPage() {
           </div>
         </div>
         <div className="card flex items-center gap-4 p-5">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-ink-50 text-sky-ink-700">
+          <span className="flex h-11 w-11 items-center justify-center rounded-md bg-sky-ink-50 text-sky-ink-700">
             <FolderOpen className="h-5 w-5" aria-hidden />
           </span>
           <div>
@@ -68,7 +68,7 @@ export default function PortalDocumentsPage() {
           </div>
         </div>
         <div className="card flex items-center gap-4 p-5">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-leaf-50 text-leaf-700">
+          <span className="flex h-11 w-11 items-center justify-center rounded-md bg-leaf-50 text-leaf-700">
             <ShieldCheck className="h-5 w-5" aria-hidden />
           </span>
           <div>
@@ -78,7 +78,7 @@ export default function PortalDocumentsPage() {
         </div>
       </div>
 
-      <div className="no-scrollbar flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-ink/[0.05] p-1">
+      <div className="no-scrollbar flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-md bg-ink/[0.05] p-1">
         {(
           [
             { key: 'all', label: `All (${documents.length})` },
@@ -101,7 +101,7 @@ export default function PortalDocumentsPage() {
       </div>
 
       {error ? (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Could not load documents: {error}</div>
+        <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Could not load documents: {error}</div>
       ) : null}
 
       {loading ? (
@@ -132,14 +132,14 @@ export default function PortalDocumentsPage() {
                 <div className="flex items-start justify-between gap-3">
                   <span
                     className={cn(
-                      'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl',
+                      'flex h-11 w-11 shrink-0 items-center justify-center rounded-md',
                       isLetter ? 'bg-brand-50 text-brand-700' : 'bg-sky-ink-50 text-sky-ink-700',
                     )}
                   >
                     {isLetter ? <FileCheck2 className="h-5 w-5" aria-hidden /> : <FileText className="h-5 w-5" aria-hidden />}
                   </span>
                   <div className="flex flex-wrap justify-end gap-1.5">
-                    <span className="inline-flex items-center rounded-full border border-ink/10 bg-white px-2.5 py-1 text-[11px] font-semibold leading-none text-ink-500">
+                    <span className="inline-flex items-center rounded-md border border-ink/10 bg-white px-2.5 py-1 text-[11px] font-semibold leading-none text-ink-500">
                       {isLetter ? 'Allotment letter' : 'Shared document'}
                     </span>
                     <DocumentStatusPill status={doc.status} />

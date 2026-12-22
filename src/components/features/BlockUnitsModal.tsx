@@ -236,7 +236,7 @@ export function BlockUnitsModal({
             { label: 'Generated bays', value: generated.length, hint: `${assigned} assigned · ${unassigned} unassigned` },
             { label: 'Remaining capacity', value: remainingCapacity, hint: `${totalOccupied} of ${totalCapacity} bays used` },
           ].map((stat) => (
-            <div key={stat.label} className="rounded-2xl border border-ink/8 bg-white p-4">
+            <div key={stat.label} className="rounded-lg border border-ink/8 bg-white p-4">
               <p className="text-[10.5px] font-bold uppercase tracking-wider text-ink-300">{stat.label}</p>
               <p className="mt-1 font-display text-[24px] font-extrabold leading-none text-ink">{stat.value}</p>
               <p className="mt-1.5 truncate text-[11.5px] text-ink-400" title={stat.hint}>{stat.hint}</p>
@@ -245,7 +245,7 @@ export function BlockUnitsModal({
         </section>
 
         {/* Generated inventory */}
-        <section className="rounded-2xl border border-ink/8 bg-white p-4 sm:p-5">
+        <section className="rounded-lg border border-ink/8 bg-white p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <CarFront className="h-4 w-4 text-brand-700" />
@@ -256,13 +256,13 @@ export function BlockUnitsModal({
             </Badge>
           </div>
           {generatedSlots.length === 0 ? (
-            <p className="mt-3 rounded-xl border border-dashed border-ink/15 bg-paper/60 px-4 py-6 text-center text-[12.5px] text-ink-400">
+            <p className="mt-3 rounded-md border border-dashed border-ink/15 bg-paper/60 px-4 py-6 text-center text-[12.5px] text-ink-400">
               No generated bays yet. Configure the unit mix and generate the inventory below.
             </p>
           ) : (
-            <div className="mt-3 max-h-64 overflow-auto rounded-xl border border-ink/8">
-              <table className="w-full min-w-[620px] text-left text-[12px]">
-                <thead className="sticky top-0 bg-paper text-[10.5px] font-bold uppercase tracking-wider text-ink-300">
+            <div className="mt-3 max-h-64 overflow-auto rounded-md border border-ink/8">
+              <table className="w-full min-w-[620px] text-left text-sm">
+                <thead className="sticky top-0 border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
                   <tr>
                     <th className="px-3 py-2">Bay</th>
                     <th className="px-3 py-2">Unit type</th>
@@ -271,7 +271,7 @@ export function BlockUnitsModal({
                     <th className="px-3 py-2">Status</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-slate-100">
                   {generatedSlots.map((slot) => (
                     <tr key={slot.id} className="border-t border-ink/6">
                       <td className="px-3 py-1.5 font-mono font-bold text-ink">{slot.parkingNumber}</td>
@@ -279,7 +279,7 @@ export function BlockUnitsModal({
                       <td className="px-3 py-1.5 text-ink-500">{slot.residentialUnitNumber ?? <span className="text-ink-300">Unassigned</span>}</td>
                       <td className="px-3 py-1.5 text-ink-400">{basements.find((entry) => entry.id === slot.basementId)?.name ?? slot.basementId}</td>
                       <td className="px-3 py-1.5">
-                        <span className="rounded-full border border-ink/10 bg-paper px-2 py-0.5 text-[10.5px] font-semibold capitalize text-ink-500">
+                        <span className="rounded-md border border-ink/10 bg-paper px-2 py-0.5 text-[10.5px] font-semibold capitalize text-ink-500">
                           {slot.status.replace('_', ' ')}
                         </span>
                       </td>
@@ -291,7 +291,7 @@ export function BlockUnitsModal({
           )}
         </section>
 
-        <section className="rounded-2xl border border-ink/8 bg-white p-4 sm:p-5">
+        <section className="rounded-lg border border-ink/8 bg-white p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-[14px] font-bold text-ink">Unit mix & parking per unit</h3>
@@ -310,8 +310,8 @@ export function BlockUnitsModal({
           </div>
 
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-[12.5px]">
-              <thead className="border-b border-ink/8 text-[10.5px] font-bold uppercase tracking-wider text-ink-300">
+            <table className="w-full min-w-[760px] text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
                 <tr>
                   <th className="px-2 py-2">Unit type</th>
                   <th className="px-2 py-2">Unit numbers (optional)</th>
@@ -321,7 +321,7 @@ export function BlockUnitsModal({
                   <th className="px-2 py-2" />
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-100">
                 {rows.map((row) => {
                   const numbers = row.unitNumbers.split(',').map((s) => s.trim()).filter(Boolean);
                   const count = numbers.length > 0 ? numbers.length : Number(row.count) || 0;
@@ -398,7 +398,7 @@ export function BlockUnitsModal({
         </section>
 
         {/* Basement capacities */}
-        <section className="rounded-2xl border border-ink/8 bg-white p-4 sm:p-5">
+        <section className="rounded-lg border border-ink/8 bg-white p-4 sm:p-5">
           <div className="flex items-center gap-2">
             <Warehouse className="h-4 w-4 text-brand-700" />
             <h3 className="text-[14px] font-bold text-ink">Basement capacity</h3>
@@ -410,8 +410,8 @@ export function BlockUnitsModal({
             Capacity is the maximum number of bays a basement may hold (manual + generated). Generation is blocked when it would exceed capacity.
           </p>
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[620px] text-left text-[12.5px]">
-              <thead className="border-b border-ink/8 text-[10.5px] font-bold uppercase tracking-wider text-ink-300">
+            <table className="w-full min-w-[620px] text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
                 <tr>
                   <th className="px-2 py-2">Basement</th>
                   <th className="px-2 py-2">Level</th>
@@ -421,7 +421,7 @@ export function BlockUnitsModal({
                   <th className="px-2 py-2" />
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-100">
                 {basements.map((basement) => {
                   const occupied = occupiedByBasement.get(basement.id) ?? 0;
                   const draft = capacityDraft[basement.id] ?? (typeof basement.capacity === 'number' ? String(basement.capacity) : '');
@@ -466,7 +466,7 @@ export function BlockUnitsModal({
         </section>
 
         {/* Preview + generation */}
-        <section className="rounded-2xl border border-brand-200 bg-brand-50/40 p-4 sm:p-5">
+        <section className="rounded-lg border border-brand-200 bg-brand-50/40 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-[14px] font-bold text-ink">Preview parking generation</h3>
@@ -507,7 +507,7 @@ export function BlockUnitsModal({
             <div className="mt-4 space-y-4">
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {plan.rows.map((row) => (
-                  <div key={row.unitType} className="rounded-xl border border-ink/8 bg-white px-3 py-2 text-[12px]">
+                  <div key={row.unitType} className="rounded-md border border-ink/8 bg-white px-3 py-2 text-[12px]">
                     <p className="font-bold text-ink">{row.unitType}</p>
                     <p className="mt-0.5 text-ink-400">
                       Required {row.required} · generated {row.existing} · <span className="font-semibold text-brand-700">new {row.delta}</span>
@@ -534,7 +534,7 @@ export function BlockUnitsModal({
                 </p>
               ))}
 
-              <div className="overflow-hidden rounded-xl border border-ink/8 bg-white">
+              <div className="overflow-hidden rounded-md border border-ink/8 bg-white">
                 <div className="grid grid-cols-[1.6fr_0.7fr_0.7fr_0.7fr_0.8fr] bg-paper px-3 py-2 text-[10.5px] font-bold uppercase tracking-wider text-ink-300">
                   <span>Basement</span>
                   <span>Capacity</span>
@@ -578,7 +578,7 @@ export function BlockUnitsModal({
               </div>
             </div>
           ) : (
-            <div className="mt-3 flex items-center gap-2 rounded-xl border border-dashed border-ink/15 bg-white/60 px-4 py-6 text-[12.5px] text-ink-400">
+            <div className="mt-3 flex items-center gap-2 rounded-md border border-dashed border-ink/15 bg-white/60 px-4 py-6 text-[12.5px] text-ink-400">
               <Layers className="h-4 w-4" /> Save your configuration, then preview to see the requirement, capacities and distribution before generating.
             </div>
           )}
@@ -594,7 +594,7 @@ export function BlockUnitsModal({
         loading={generating}
         onConfirm={() => void generate()}
       >
-        <div className="space-y-1.5 rounded-xl bg-paper p-3 text-[12px] text-ink-500">
+        <div className="space-y-1.5 rounded-md bg-paper p-3 text-[12px] text-ink-500">
           {plan?.basements
             .filter((basement) => (distributionNumbers()[basement.id] ?? 0) > 0)
             .map((basement) => (

@@ -89,7 +89,7 @@ export default function PortalNotificationsPage() {
       />
 
       {error ? (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Could not load notifications: {error}</div>
+        <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Could not load notifications: {error}</div>
       ) : null}
 
       {loading ? (
@@ -119,7 +119,7 @@ export default function PortalNotificationsPage() {
                   item.read ? 'bg-white hover:bg-paper/50' : 'bg-brand-50/40 hover:bg-brand-50/70',
                 )}
               >
-                <span className={cn('mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', style.className)}>
+                <span className={cn('mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-md', style.className)}>
                   <Icon className="h-4.5 w-4.5" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -132,7 +132,7 @@ export default function PortalNotificationsPage() {
                     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                       <p className={cn('text-[14px] leading-snug', item.read ? 'font-medium text-ink-600' : 'font-bold text-ink')}>
                         {item.title}
-                        {!item.read ? <span className="ml-2 inline-block h-2 w-2 rounded-full bg-brand-600 align-middle" aria-label="Unread" /> : null}
+                        {!item.read ? <span className="ml-2 inline-block h-2 w-2 rounded-sm bg-brand-600 align-middle" aria-label="Unread" /> : null}
                       </p>
                       <span className="shrink-0 text-[11.5px] font-medium text-ink-400" title={formatDateTime(item.createdAt)}>
                         {formatRelative(item.createdAt)}
@@ -140,7 +140,7 @@ export default function PortalNotificationsPage() {
                     </div>
                     <p className="mt-1 text-[13px] leading-relaxed text-ink-500">{item.message}</p>
                     {item.parkingNumber ? (
-                      <span className="mt-2 inline-block rounded-full bg-paper px-2 py-0.5 font-mono text-[11.5px] font-semibold text-ink-500">
+                      <span className="mt-2 inline-block rounded-md bg-paper px-2 py-0.5 font-mono text-[11.5px] font-semibold text-ink-500">
                         Parking {item.parkingNumber}
                       </span>
                     ) : null}
