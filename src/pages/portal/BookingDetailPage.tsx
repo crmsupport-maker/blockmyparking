@@ -248,7 +248,7 @@ export default function BookingDetailPage() {
               <Detail label="Submitted on" value={formatDateTime(booking.submittedAt)} />
               <Detail label="Last updated" value={formatDateTime(booking.updatedAt)} />
               {booking.reviewedByName ? <Detail label="Reviewed by" value={booking.reviewedByName} /> : null}
-              {booking.approvedByName ? <Detail label="Approved by" value={`${booking.approvedByName} · ${formatDateTime(booking.approvedAt)}`} /> : null}
+              {booking.approvedByName ? <Detail label="Approved & allotted by" value={`${booking.approvedByName} · ${formatDateTime(booking.approvedAt)}`} /> : null}
               {booking.allocationRef ? <Detail label="Allocation reference" value={<span className="font-mono">{booking.allocationRef}</span>} /> : null}
               {booking.documentRef ? <Detail label="Letter reference" value={<span className="font-mono text-[12px]">{booking.documentRef}</span>} /> : null}
               {booking.note ? <Detail label="Your note" value={booking.note} className="sm:col-span-2" /> : null}

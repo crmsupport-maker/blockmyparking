@@ -69,6 +69,7 @@ export interface LetterData {
   approvalDate: Date;
   bookingRef: string;
   allocationRef: string;
+  allocationDate: Date;
   customerName: string;
   customerCode: string;
   customerMobile: string;
@@ -84,6 +85,8 @@ export interface LetterData {
   orgName: string;
   signatoryName: string;
   signatoryTitle: string;
+  /** Full name of the staff member who approved/allotted the bay. */
+  allocatedByName: string;
   supportEmail: string;
   supportPhone: string;
   terms: string;
@@ -206,6 +209,7 @@ function renderAllotmentLetter(data: LetterData): Promise<Buffer> {
       ['Parking number', data.parkingNumber, 'Document reference', data.docRef],
       ['Slot type', data.slotTypeLabel, 'Zone / floor', data.floorOrZone],
       ['Dimensions', data.dimensions || 'Not specified', 'Flat / Unit', data.flatNumber],
+      ['Allotted by', data.allocatedByName, 'Allocation date', formatDate(data.allocationDate)],
     ];
     const rowH = 27;
     const tableTop = y;
@@ -437,6 +441,7 @@ export async function generateLetterForBooking(
     approvalDate: toDate(booking.approvedAt ?? booking.createdAt),
     bookingRef: booking.bookingRef,
     allocationRef: allocation.allocationRef,
+    allocationDate: toDate(allocation.allocatedAt),
     customerName: booking.customerName,
     customerCode: booking.customerCode || '—',
     customerMobile: booking.customerMobile || '—',
@@ -452,6 +457,7 @@ export async function generateLetterForBooking(
     orgName: general.orgName,
     signatoryName: general.signatoryName,
     signatoryTitle: general.signatoryTitle,
+    allocatedByName: allocation.allocatedByName || booking.approvedByName || 'Ratna Corp. Parking Office',
     supportEmail: general.supportEmail,
     supportPhone: general.supportPhone,
     terms: general.termsAndConditions,
