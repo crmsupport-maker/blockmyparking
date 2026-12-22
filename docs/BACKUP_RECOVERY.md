@@ -149,3 +149,28 @@ state between runs. Never point local scripts at production.
 - R2 mirror bucket or versioning.
 - Auth export schedule and secure storage.
 - An owner who periodically **tests a restore** (an untested backup is not a backup).
+
+---
+
+## 9. Application-level snapshot (no billing required)
+
+Firestore PITR and scheduled backups require a billing account. Until Blaze is enabled,
+use the application-level snapshot scripts instead:
+
+```bash
+# Export every collection (and subcollection) to a folder OUTSIDE the repo
+node scripts/export-data.mjs --emulators --out %TEMP%\bmp-snapshot       # local
+node scripts/export-data.mjs --service-account <key.json> --out <dir>    # remote (read-only)
+
+# Verify a restore into a SCRATCH project first (dry run by default)
+node scripts/restore-data.mjs --input <dir> --project <scratch-id> --service-account <key.json>
+node scripts/restore-data.mjs --input <dir> --project <scratch-id> --service-account <key.json> --apply
+```
+
+The restore script refuses the production project. A snapshot is a JSON copy of documents
+(including Timestamps and stored file bytes), **not** an atomic Firestore backup: indexes,
+rules, Auth users and Storage objects outside Firestore are not included.
+
+**RPO/RTO without billing:** RPO = time since the last manual snapshot (unbounded if none);
+RTO = several hours, depending on the snapshot size and the scratch project verification.
+With PITR + daily backups enabled: RPO 5-10 minutes / 24 hours, RTO 4-8 hours.
