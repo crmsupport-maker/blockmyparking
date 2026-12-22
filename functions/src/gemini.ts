@@ -26,6 +26,8 @@ export interface GeminiOptions {
   random?: () => number;
   /** Overrides GEMINI_FALLBACK_MODEL when provided. */
   fallbackModel?: string | null;
+  /** Total time budget for all attempts and models (default 45s). */
+  deadlineMs?: number;
 }
 
 export function geminiModel(): string {
@@ -81,6 +83,7 @@ async function attemptModel(
   model: string,
   parts: GeminiPart[],
   options: GeminiOptions,
+  deadline: number,
 ): Promise<AttemptOutcome> {
   const apiKey = process.env.GEMINI_API_KEY as string;
   const maxRetries = options.maxRetries ?? 3;
@@ -90,6 +93,8 @@ async function attemptModel(
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
   for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    const remaining = deadline - Date.now();
+    if (remaining < 1500) return { ok: false, status: 0, retryable: true };
     const startedAt = Date.now();
     let status = 0;
     let text = '';
@@ -104,7 +109,7 @@ async function attemptModel(
             responseMimeType: 'application/json',
           },
         }),
-        signal: AbortSignal.timeout(options.timeoutMs ?? 25_000),
+        signal: AbortSignal.timeout(Math.max(1000, Math.min(options.timeoutMs ?? 25_000, remaining))),
       });
       status = response.status;
       text = await response.text();
@@ -126,7 +131,9 @@ async function attemptModel(
     if (!retryable || attempt === maxRetries) {
       return { ok: false, status, retryable };
     }
-    await sleep(geminiBackoffMs(attempt, baseDelay, random));
+    const delay = Math.min(geminiBackoffMs(attempt, baseDelay, random), Math.max(0, deadline - Date.now() - 1000));
+    if (delay <= 0) return { ok: false, status, retryable: true };
+    await sleep(delay);
   }
   return { ok: false, status: 0, retryable: true };
 }
@@ -151,8 +158,9 @@ export async function geminiGenerateJsonParts(parts: GeminiPart[], options: Gemi
   const models = [primary, ...(fallback && fallback !== primary ? [fallback] : [])];
 
   let last: AttemptOutcome = { ok: false, status: 0, retryable: true };
+  const deadline = Date.now() + (options.deadlineMs ?? 45_000);
   for (const model of models) {
-    last = await attemptModel(model, parts, options);
+    last = await attemptModel(model, parts, options, deadline);
     if (last.ok) {
       return { text: parseGeminiPayload(last.text ?? ''), model };
     }
