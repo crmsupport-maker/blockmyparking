@@ -233,7 +233,7 @@ Reviewed commits `6cd05b1`, `a6c08c5`, `437fb9c` and the current `main`.
 | `npm run build:app` | ✅ Pass |
 | `npm test` | ✅ 69 passing (10 files) |
 | Firestore rules tests | ✅ 22 passing |
-| Full E2E | ✅ Last completed run passed; gate re-run result recorded in the deployment report |
+| Full E2E | ✅ ALL PASSED in 95.3s (gate run) |
 | CSP injection test | ✅ No violations |
 | Claim propagation test | ✅ Passed |
 | R2 integration check | ⛔ Not run - not configured |
