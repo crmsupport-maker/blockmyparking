@@ -9,12 +9,23 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
+# This repository uses Git's SHA-256 object format. actions/checkout runs a
+# plain `git init`, which defaults to SHA-1 and cannot fetch a SHA-256 remote;
+# GIT_DEFAULT_HASH makes the initialised repository use the same format.
+env:
+  GIT_DEFAULT_HASH: sha256
+
 jobs:
   app:
     name: Typecheck, unit tests, build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Verify repository object format
+        run: test "$(git rev-parse --show-object-format)" = "sha256"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -22,6 +33,7 @@ jobs:
       - run: npm ci
       - run: npm --prefix functions ci
       - run: npm run typecheck
+      - run: npm run functions:build
       - run: npm test
       - run: npm run build:app
       - name: Dependency audit (fails only on critical)
@@ -39,6 +51,6 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       - run: npm ci
       - run: npm run test:rules
