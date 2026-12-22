@@ -87,6 +87,15 @@ export {
   suggestParking3DMapping,
 } from './threeD';
 
+// ── Universal layout import ─────────────────────────────────────────────────
+export {
+  createLayoutImport,
+  listLayoutImports,
+  getLayoutImport,
+  saveLayoutImportEdits,
+  publishLayoutImport,
+} from './layoutImport';
+
 // ── Customer invitations ────────────────────────────────────────────────────
 export {
   createCustomerInvitation,

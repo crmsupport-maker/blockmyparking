@@ -109,9 +109,11 @@ export async function callApi<TRequest = Record<string, unknown>, TResponse = un
 import type {
   BookingSettings,
   BulkImportResult,
+  DetectedLevel,
   DocumentDownload,
   GeneralSettings,
   InvitationPreview,
+  LayoutImportRecord,
   NotificationSettings,
   ParkingPlan,
   PermissionCentreData,
@@ -182,6 +184,43 @@ export const api = {
       typeof payload,
       { matches: { parkingNumber: string; nodeName: string; confidence: number }[]; model: string; message: string }
     >('suggestParking3DMapping', payload),
+
+  // Universal layout import
+  createLayoutImport: (payload: { basementId: string; fileName: string; mimeType: string; base64: string }) =>
+    callApi<
+      typeof payload,
+      {
+        importId: string;
+        format: string;
+        parser: string;
+        levels: { name: string; bays: number; structures: number }[];
+        warnings: string[];
+        message: string;
+      }
+    >('createLayoutImport', payload),
+  listLayoutImports: (payload: { basementId: string }) =>
+    callApi<
+      typeof payload,
+      {
+        imports: {
+          id: string;
+          fileName: string;
+          format: string;
+          parser: string;
+          status: string;
+          createdAt: number | null;
+          levelCount: number;
+          bayCount: number;
+          publishedAt: number | null;
+        }[];
+      }
+    >('listLayoutImports', payload),
+  getLayoutImport: (payload: { importId: string }) =>
+    callApi<typeof payload, LayoutImportRecord | null>('getLayoutImport', payload),
+  saveLayoutImportEdits: (payload: { importId: string; levels: DetectedLevel[] }) =>
+    callApi<typeof payload, { message: string; levels: number; bays: number }>('saveLayoutImportEdits', payload),
+  publishLayoutImport: (payload: { importId: string; mappings: Record<string, string | null> }) =>
+    callApi<typeof payload, { mapped: number; message: string }>('publishLayoutImport', payload),
 
   // Booking engine
   lockSlot: (payload: { slotId: string }) =>

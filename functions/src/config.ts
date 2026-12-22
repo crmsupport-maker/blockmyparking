@@ -198,3 +198,5 @@ export function sanitizeFileName(name: string): string {
     .replace(/^-|-$/g, '')
     .slice(0, 80);
 }
+
+export const MAX_LAYOUT_IMPORT_BYTES = 3 * 1024 * 1024; // 3 MB (Vercel request limit)

@@ -22,8 +22,21 @@ export function isGeminiConfigured(): boolean {
   return Boolean(process.env.GEMINI_API_KEY);
 }
 
+export interface GeminiPart {
+  text?: string;
+  inlineData?: { mimeType: string; data: string };
+}
+
 export async function geminiGenerateJson(
   prompt: string,
+  options: { temperature?: number; timeoutMs?: number } = {},
+): Promise<GeminiResult> {
+  return geminiGenerateJsonParts([{ text: prompt }], options);
+}
+
+/** Multimodal variant used for PDF / image drawing recognition. */
+export async function geminiGenerateJsonParts(
+  parts: GeminiPart[],
   options: { temperature?: number; timeoutMs?: number } = {},
 ): Promise<GeminiResult> {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -39,7 +52,7 @@ export async function geminiGenerateJson(
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        contents: [{ role: 'user', parts }],
         generationConfig: {
           temperature: options.temperature ?? 0.2,
           responseMimeType: 'application/json',

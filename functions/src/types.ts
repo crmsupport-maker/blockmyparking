@@ -135,6 +135,14 @@ export interface BasementDoc {
   } | null;
   /** Maximum number of parking bays the basement can hold. */
   capacity?: number | null;
+  /** Published reconstruction from an imported architectural drawing. */
+  layoutReconstruction?: {
+    importId: string;
+    levels: { name: string; bays: number }[];
+    publishedAt: Timestamp;
+    updatedAt: Timestamp;
+    updatedBy: string;
+  } | null;
   createdAt: Timestamp;
   updatedAt: Timestamp;
   createdBy: string;
@@ -176,6 +184,8 @@ export interface SlotDoc {
   generationBatchId?: string | null;
   /** Anchor on the uploaded 3D parking model (world coordinates). */
   model3d?: { x: number; y: number; z: number; nodeName?: string | null } | null;
+  /** Layout import that produced the anchor, when applicable. */
+  layoutImportId?: string | null;
   createdAt: Timestamp;
   updatedAt: Timestamp;
   createdBy: string;
