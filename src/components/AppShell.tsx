@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import {
@@ -7,6 +7,7 @@ import {
   Bell,
   Building2,
   CarFront,
+  ChevronRight,
   ClipboardList,
   FileText,
   History,
@@ -15,6 +16,8 @@ import {
   Mail,
   Menu,
   MessageSquare,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   Settings,
   ShieldCheck,
@@ -38,6 +41,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  Tip,
 } from './ui/controls';
 
 interface NavItem {
@@ -51,12 +55,49 @@ interface NavSection {
   items: NavItem[];
 }
 
+const SIDEBAR_STORAGE_KEY = 'bmp.sidebar.collapsed';
+
 const WORKSPACE_LABEL: Record<Role, string> = {
   viewer: 'Resident portal',
   editor: 'Editor workspace',
   admin: 'Admin console',
   developer: 'Developer console',
 };
+
+function Breadcrumbs({ nav, role, homePath }: { nav: NavSection[]; role: Role; homePath: string }) {
+  const { pathname } = useLocation();
+  const match = [...nav.flatMap((section) => section.items)]
+    .sort((a, b) => b.to.length - a.to.length)
+    .find((item) => pathname === item.to || pathname.startsWith(`${item.to}/`));
+
+  const workspace = { label: WORKSPACE_LABEL[role], to: homePath };
+  const page = match ? [{ label: match.label, to: match.to }] : [];
+  const crumbs = [{ label: 'BMP', to: '/' }, workspace, ...page].filter(
+    (crumb, index, all) => all.findIndex((entry) => entry.to === crumb.to && entry.label === crumb.label) === index,
+  );
+
+  return (
+    <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center text-[11.5px] font-medium text-ink-400 sm:flex">
+      {crumbs.map((crumb, index) => {
+        const last = index === crumbs.length - 1;
+        return (
+          <span key={`${crumb.to}-${index}`} className="flex min-w-0 items-center">
+            {index > 0 ? <ChevronRight className="mx-0.5 h-3 w-3 shrink-0 text-ink-300" aria-hidden /> : null}
+            {last ? (
+              <span aria-current="page" className="truncate font-semibold text-ink-600">
+                {crumb.label}
+              </span>
+            ) : (
+              <NavLink to={crumb.to} className="truncate transition hover:text-ink">
+                {crumb.label}
+              </NavLink>
+            )}
+          </span>
+        );
+      })}
+    </nav>
+  );
+}
 
 function buildNav(role: Role, settings: AllSettings): NavSection[] {
   if (role === 'viewer') {
@@ -158,7 +199,7 @@ function buildNav(role: Role, settings: AllSettings): NavSection[] {
   ];
 }
 
-function SidebarBody({ nav, onNavigate }: { nav: NavSection[]; onNavigate?: () => void }) {
+function SidebarBody({ nav, onNavigate, collapsed = false }: { nav: NavSection[]; onNavigate?: () => void; collapsed?: boolean }) {
   const { profile, role, signOut, homePath } = useAuth();
   const navigate = useNavigate();
   if (!role || !profile) return null;
@@ -171,51 +212,67 @@ function SidebarBody({ nav, onNavigate }: { nav: NavSection[]; onNavigate?: () =
 
   return (
     <div className="flex h-full flex-col bg-cream">
-      <div className="flex items-center justify-between px-5 pb-4 pt-5">
-        <Brand to={homePath} />
+      <div className={cn('flex pb-4 pt-5', collapsed ? 'justify-center px-2' : 'justify-between px-5')}>
+        <Brand to={homePath} compact={collapsed} />
       </div>
-      <div className="mx-5 mb-4 rounded-xl border border-ink/8 bg-white px-3.5 py-2.5">
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink-300">Workspace</p>
-        <div className="mt-1">
-          <p className="text-[13px] font-semibold text-ink">{WORKSPACE_LABEL[role]}</p>
+      {collapsed ? null : (
+        <div className="mx-5 mb-4 rounded-xl border border-ink/8 bg-white px-3.5 py-2.5">
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink-300">Workspace</p>
+          <div className="mt-1">
+            <p className="text-[13px] font-semibold text-ink">{WORKSPACE_LABEL[role]}</p>
+          </div>
         </div>
-      </div>
+      )}
 
-      <nav className="scroll-thin min-h-0 flex-1 overflow-y-auto px-3.5 pb-4" aria-label="Main navigation">
+      <nav className={cn('scroll-thin min-h-0 flex-1 overflow-y-auto pb-4', collapsed ? 'px-2.5' : 'px-3.5')} aria-label="Main navigation">
         <div className="space-y-5">
-          {nav.map((section) => (
+          {nav.map((section, sectionIndex) => (
             <div key={section.title}>
-              <p className="mb-1.5 px-2.5 text-[10.5px] font-bold uppercase tracking-[0.15em] text-ink-300">{section.title}</p>
+              {collapsed ? (
+                sectionIndex > 0 ? <div className="mx-auto mb-3 h-px w-8 bg-ink/10" /> : null
+              ) : (
+                <p className="mb-1.5 px-2.5 text-[10.5px] font-bold uppercase tracking-[0.15em] text-ink-300">{section.title}</p>
+              )}
               <div className="space-y-0.5">
-                {section.items.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    onClick={onNavigate}
-                    className={({ isActive }) =>
-                      cn(
-                        'group flex items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-[13.5px] font-semibold transition-all',
-                        isActive
-                          ? 'bg-ink text-white shadow-[0_6px_16px_-8px_rgba(11,18,32,0.6)]'
-                          : 'text-ink-500 hover:bg-ink/[0.05] hover:text-ink',
-                      )
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <item.icon
-                          className={cn(
-                            'h-4.5 w-4.5 shrink-0 transition-colors',
-                            isActive ? 'text-white' : 'text-ink-400 group-hover:text-ink',
-                          )}
-                          aria-hidden
-                        />
-                        <span className="truncate">{item.label}</span>
-                      </>
-                    )}
-                  </NavLink>
-                ))}
+                {section.items.map((item) => {
+                  const link = (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.end}
+                      onClick={onNavigate}
+                      className={({ isActive }) =>
+                        cn(
+                          'group flex items-center rounded-xl text-[13.5px] font-semibold transition-all',
+                          collapsed ? 'justify-center px-0 py-3' : 'gap-2.5 px-2.5 py-2.5',
+                          isActive
+                            ? 'bg-ink text-white shadow-[0_6px_16px_-8px_rgba(11,18,32,0.6)]'
+                            : 'text-ink-500 hover:bg-ink/[0.05] hover:text-ink',
+                        )
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          <item.icon
+                            className={cn(
+                              'h-4.5 w-4.5 shrink-0 transition-colors',
+                              isActive ? 'text-white' : 'text-ink-400 group-hover:text-ink',
+                            )}
+                            aria-hidden
+                          />
+                          {collapsed ? null : <span className="truncate">{item.label}</span>}
+                        </>
+                      )}
+                    </NavLink>
+                  );
+                  return collapsed ? (
+                    <Tip key={item.to} label={item.label} side="right">
+                      {link}
+                    </Tip>
+                  ) : (
+                    link
+                  );
+                })}
               </div>
             </div>
           ))}
@@ -223,16 +280,20 @@ function SidebarBody({ nav, onNavigate }: { nav: NavSection[]; onNavigate?: () =
       </nav>
 
       <div className="border-t border-ink/8 p-3.5">
-        <div className="flex items-center gap-2.5 rounded-xl bg-white p-2.5 shadow-sm ring-1 ring-ink/8">
-          <Avatar name={profile.fullName} tone={role === 'viewer' ? 'brand' : 'ink'} className="h-9 w-9" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-semibold text-ink">{profile.fullName}</p>
-            <p className="truncate text-[11px] text-ink-400">{profile.email}</p>
-          </div>
+        <div className={cn('flex items-center rounded-xl bg-white shadow-sm ring-1 ring-ink/8', collapsed ? 'flex-col gap-1.5 p-1.5' : 'gap-2.5 p-2.5')}>
+          <Tip label={`${profile.fullName} · ${profile.email}`} side="right">
+            <Avatar name={profile.fullName} tone={role === 'viewer' ? 'brand' : 'ink'} className="h-9 w-9" />
+          </Tip>
+          {collapsed ? null : (
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13px] font-semibold text-ink">{profile.fullName}</p>
+              <p className="truncate text-[11px] text-ink-400">{profile.email}</p>
+            </div>
+          )}
           <button
             type="button"
             onClick={() => void handleSignOut()}
-            className="rounded-lg p-2 text-ink-400 transition hover:bg-red-50 hover:text-red-600"
+            className="rounded-lg p-2 text-ink-400 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
             aria-label="Sign out"
             title="Sign out"
           >
@@ -248,8 +309,23 @@ export function AppShell() {
   const { profile, role, signOut, homePath, hasPerm } = useAuth();
   const { settings } = useSettings(role !== 'viewer');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SIDEBAR_STORAGE_KEY, collapsed ? '1' : '0');
+    } catch {
+      /* storage can be unavailable in private mode - the layout still works */
+    }
+  }, [collapsed]);
 
   const nav = useMemo(() => (role ? buildNav(role, settings) : []), [role, settings]);
 
@@ -262,9 +338,21 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen bg-paper">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Skip to content
+      </a>
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[266px] border-r border-ink/8 lg:block">
-        <SidebarBody nav={nav} />
+      <aside
+        className={cn(
+          'fixed inset-y-0 left-0 z-40 hidden border-r border-ink/8 transition-[width] duration-200 ease-out lg:block',
+          collapsed ? 'w-[84px]' : 'w-[266px]',
+        )}
+        aria-label="Sidebar"
+      >
+        <SidebarBody nav={nav} collapsed={collapsed} />
       </aside>
 
       {/* Mobile drawer */}
@@ -290,7 +378,12 @@ export function AppShell() {
         </DialogPrimitive.Portal>
       </DialogPrimitive.Root>
 
-      <div className="flex min-h-screen flex-col lg:pl-[266px]">
+      <div
+        className={cn(
+          'flex min-h-screen flex-col transition-[padding] duration-200 ease-out',
+          collapsed ? 'lg:pl-[84px]' : 'lg:pl-[266px]',
+        )}
+      >
         <header className="nav-blur sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-ink/8 px-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
@@ -298,14 +391,23 @@ export function AppShell() {
               onClick={() => setMobileOpen(true)}
               className="flex h-10 w-10 items-center justify-center rounded-xl border border-ink/10 bg-white text-ink-600 lg:hidden"
               aria-label="Open navigation menu"
+              aria-expanded={mobileOpen}
             >
               <Menu className="h-5 w-5" />
             </button>
+            <button
+              type="button"
+              onClick={() => setCollapsed((value) => !value)}
+              className="hidden h-10 w-10 items-center justify-center rounded-xl border border-ink/10 bg-white text-ink-600 transition hover:border-ink/20 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 lg:flex"
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-pressed={collapsed}
+              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            >
+              {collapsed ? <PanelLeftOpen className="h-4.5 w-4.5" /> : <PanelLeftClose className="h-4.5 w-4.5" />}
+            </button>
             <div className="min-w-0">
-              <p className="hidden text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-300 sm:block">
-                BMP · {WORKSPACE_LABEL[role]}
-              </p>
-              <p className="truncate text-sm font-semibold text-ink">
+              <Breadcrumbs nav={nav} role={role} homePath={homePath} />
+              <p className="truncate text-sm font-semibold text-ink sm:hidden">
                 {role === 'viewer' && profile.projectName
                   ? `${profile.projectName} · ${profile.blockName ?? ''}`
                   : `Welcome back, ${profile.fullName.split(' ')[0]}`}
@@ -372,7 +474,7 @@ export function AppShell() {
           </div>
         </header>
 
-        <main className="flex-1">
+        <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
           <div key={location.pathname} className="mx-auto w-full max-w-[1340px] animate-fade-up px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pt-8">
             <Outlet />
           </div>
