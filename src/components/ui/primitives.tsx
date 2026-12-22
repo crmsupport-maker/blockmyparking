@@ -217,7 +217,7 @@ export function StatCard({
       {loading ? (
         <Skeleton className="mt-3 h-8 w-20" />
       ) : (
-        <p className="mt-2 font-display text-[28px] font-bold leading-none tracking-tight text-ink">{value}</p>
+        <p className="mt-2 font-display text-[28px] font-bold leading-none tracking-tight tabular-nums text-ink">{value}</p>
       )}
       {hint ? <p className="mt-2 text-xs leading-relaxed text-ink-400">{hint}</p> : null}
     </div>
@@ -243,8 +243,8 @@ export function PageHeader({
     <div className={cn('mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between', className)}>
       <div className="min-w-0">
         {eyebrow ? <p className="eyebrow mb-1.5">{eyebrow}</p> : null}
-        <h1 className="font-display text-[26px] font-bold leading-tight tracking-tight text-ink sm:text-[30px]">{title}</h1>
-        {description ? <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ink-400">{description}</p> : null}
+        <h1 className="font-display text-[24px] font-bold leading-tight tracking-tight text-ink sm:text-[28px]">{title}</h1>
+        {description ? <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-ink-400">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
