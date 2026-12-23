@@ -779,7 +779,7 @@ export const uploadCustomerDocument = defineCallable<
 >({ region: REGION, timeoutSeconds: 60 }, async (request) => {
   const actor = await requirePermission(request, 'documents.upload');
   if (actor.role === 'editor') {
-    const { getPermissionSettings } = await import('./settings');
+    const { getPermissionSettings } = await import('./settings.js');
     const perms = await getPermissionSettings();
     if (!perms.editorCanUploadDocuments) {
       throw badRequest('Document uploads have been disabled for Editor accounts by the Developer.');
@@ -900,7 +900,7 @@ export const uploadCustomerDocument = defineCallable<
 /** Mirrors uploadCustomerDocument's Editor toggle check. */
 async function requireDocumentUploadAccess(actor: Actor): Promise<void> {
   if (actor.role !== 'editor') return;
-  const { getPermissionSettings } = await import('./settings');
+  const { getPermissionSettings } = await import('./settings.js');
   const perms = await getPermissionSettings();
   if (!perms.editorCanUploadDocuments) {
     throw badRequest('Document uploads have been disabled for Editor accounts by the Developer.');

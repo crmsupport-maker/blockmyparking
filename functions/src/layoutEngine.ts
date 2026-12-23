@@ -267,6 +267,8 @@ export function validateEngineResponse(mode: LayoutMode, raw: Record<string, unk
 /** Parse + validate in one step (never throws). */
 export function parseEngineResponse(mode: LayoutMode, text: string, context: EngineContext = {}): ValidationResult {
   const parsed = parseEngineJson(text);
-  if (!parsed.ok) return { ok: false, errors: [{ path: '$', message: parsed.error }] };
+  // `'error' in parsed` keeps this narrowing valid even without strictNullChecks
+  // (the Vercel @vercel/node build compiles with different TS settings).
+  if (!parsed.ok) return { ok: false, errors: [{ path: '$', message: 'error' in parsed ? parsed.error : 'Invalid JSON response.' }] };
   return validateEngineResponse(mode, parsed.value, context);
 }

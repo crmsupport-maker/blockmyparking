@@ -289,8 +289,9 @@ export const suggestParking3DMapping = defineCallable<
   const { text, model } = await geminiGenerateJson(prompt);
   const engine = parseEngineResponse('MAP_SUGGEST', text, { parkingNumbers, nodeNames: nodes.map((node) => node.name) });
   if (!engine.ok) {
+    const issues = 'errors' in engine ? engine.errors : [];
     throw badRequest(
-      `The AI mapping response was rejected: ${engine.errors.slice(0, 3).map((error) => `${error.path} ${error.message}`).join('; ')}`,
+      `The AI mapping response was rejected: ${issues.slice(0, 3).map((error) => `${error.path} ${error.message}`).join('; ')}`,
     );
   }
   const parsed = engine.value as { matches?: unknown };

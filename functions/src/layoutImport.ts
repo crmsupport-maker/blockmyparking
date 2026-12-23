@@ -181,8 +181,9 @@ export const createLayoutImport = defineCallable<
       const result = await geminiGenerateJsonParts(parts, { timeoutMs: 60_000 });
       const engine = parseEngineResponse('DETECT_LAYOUT', result.text);
       if (!engine.ok) {
+        const issues = 'errors' in engine ? engine.errors : [];
         throw badRequest(
-          `The AI layout response was rejected: ${engine.errors.slice(0, 3).map((error) => `${error.path} ${error.message}`).join('; ')}`,
+          `The AI layout response was rejected: ${issues.slice(0, 3).map((error) => `${error.path} ${error.message}`).join('; ')}`,
         );
       }
       if (engine.value.error === 'not_a_layout') {
@@ -587,8 +588,9 @@ export const readLayoutLabels = defineCallable<
   );
   const parsed = parseEngineResponse('READ_LABELS', result.text);
   if (!parsed.ok) {
+    const issues = 'errors' in parsed ? parsed.errors : [];
     throw badRequest(
-      `The AI label response was rejected: ${parsed.errors.slice(0, 3).map((error) => `${error.path} ${error.message}`).join('; ')}`,
+      `The AI label response was rejected: ${issues.slice(0, 3).map((error) => `${error.path} ${error.message}`).join('; ')}`,
     );
   }
   const rawLabels = Array.isArray(parsed.value.labels) ? (parsed.value.labels as Record<string, unknown>[]) : [];
