@@ -198,6 +198,7 @@ export function ParkingLayout({
       {view === '3d' ? (
         <Parking3DView
           slots={visible}
+          allSlots={slots}
           mode={mode}
           currentUserId={currentUserId}
           selectedSlotId={selectedSlotId}

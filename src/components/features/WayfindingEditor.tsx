@@ -64,6 +64,7 @@ export function WayfindingEditor({
   const [connectFrom, setConnectFrom] = useState('');
   const [connectTo, setConnectTo] = useState('');
   const [connectKind, setConnectKind] = useState<NavEdgeKind>('corridor');
+  const [coord, setCoord] = useState({ x: 0, z: 0, kind: 'bay' as NavNodeKind });
   const [saving, setSaving] = useState(false);
   const [map, setMap] = useState<BasementMap | null>(null);
   const [mapLoading, setMapLoading] = useState(false);
@@ -126,8 +127,7 @@ export function WayfindingEditor({
     return `n${index}`;
   };
 
-  const addNodeAt = (x: number, z: number) => {
-    if (addKind === 'none') return;
+  const appendNode = (kind: NavNodeKind, x: number, z: number) => {
     const id = nextNodeId();
     setNodes((prev) => [
       ...prev,
@@ -136,11 +136,16 @@ export function WayfindingEditor({
         x: Math.round(x * 100) / 100,
         z: Math.round(z * 100) / 100,
         level: activeLevel,
-        kind: addKind,
-        label: `${NODE_LABELS[addKind].split(' ')[0]} ${id}`,
+        kind,
+        label: `${NODE_LABELS[kind].split(' ')[0]} ${id}`,
       },
     ]);
     setSelectedNodeId(id);
+  };
+
+  const addNodeAt = (x: number, z: number) => {
+    if (addKind === 'none') return;
+    appendNode(addKind, x, z);
   };
 
   const suggestBays = () => {
@@ -335,7 +340,14 @@ export function WayfindingEditor({
                 const p = toSvg(node.x, node.z);
                 const selected = node.id === selectedNodeId;
                 return (
-                  <g key={node.id}>
+                  <g
+                    key={node.id}
+                    className="cursor-pointer"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setSelectedNodeId(node.id);
+                    }}
+                  >
                     <circle
                       cx={p.x}
                       cy={p.y}
@@ -386,6 +398,42 @@ export function WayfindingEditor({
                   </select>
                   <Button size="sm" variant="outline" onClick={connect} disabled={saving}>Add</Button>
                 </div>
+              </div>
+            </div>
+
+            <div className="rounded-md border border-ink/8 bg-paper/40 p-3">
+              <p className="text-[12px] font-bold text-ink">Add point by coordinates</p>
+              <p className="mt-0.5 text-[10.5px] text-ink-400">Keyboard-friendly alternative to clicking the plan.</p>
+              <div className="mt-2 grid grid-cols-2 gap-1.5">
+                <input
+                  type="number"
+                  step={0.1}
+                  value={coord.x}
+                  onChange={(event) => setCoord((prev) => ({ ...prev, x: Number(event.target.value || 0) }))}
+                  className="field-input h-8 font-mono text-[11.5px]"
+                  aria-label="New point X coordinate in metres"
+                />
+                <input
+                  type="number"
+                  step={0.1}
+                  value={coord.z}
+                  onChange={(event) => setCoord((prev) => ({ ...prev, z: Number(event.target.value || 0) }))}
+                  className="field-input h-8 font-mono text-[11.5px]"
+                  aria-label="New point Z coordinate in metres"
+                />
+              </div>
+              <div className="mt-1.5 flex gap-1.5">
+                <select
+                  value={coord.kind}
+                  onChange={(event) => setCoord((prev) => ({ ...prev, kind: event.target.value as NavNodeKind }))}
+                  className="field-select h-8 flex-1 text-[11.5px]"
+                  aria-label="New point kind"
+                >
+                  {NAV_NODE_KINDS.map((kind) => (
+                    <option key={kind} value={kind}>{kind}</option>
+                  ))}
+                </select>
+                <Button size="sm" variant="outline" onClick={() => appendNode(coord.kind, coord.x, coord.z)}>Add</Button>
               </div>
             </div>
 

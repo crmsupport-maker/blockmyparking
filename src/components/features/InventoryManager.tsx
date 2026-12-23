@@ -869,6 +869,10 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
                       style={{ maxHeight: INVENTORY_VIEWPORT_H }}
                     >
                       <table className="w-full min-w-[960px] text-left text-sm">
+                        <caption className="sr-only">
+                          Parking bays in {selectedBasement.name}. {filteredSlots.length} bays match the current filters; use the search and
+                          filters above to narrow the list.
+                        </caption>
                         <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
                           <tr>
                             <th className="px-4 py-3">Parking</th>

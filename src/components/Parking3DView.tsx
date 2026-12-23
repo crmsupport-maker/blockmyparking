@@ -37,6 +37,7 @@ export function Parking3DView({
   onSelect,
   className,
   mode = 'staff',
+  allSlots,
 }: {
   slots: SlotDoc[];
   currentUserId?: string | null;
@@ -44,6 +45,8 @@ export function Parking3DView({
   onSelect?: (slot: SlotDoc) => void;
   className?: string;
   mode?: 'customer' | 'staff';
+  /** Unfiltered slots: keeps "your bays" and directions correct while filters hide them. */
+  allSlots?: SlotDoc[];
 }) {
   const [rotate, setRotate] = useState(-34);
   const [zoom, setZoom] = useState(1);
@@ -61,25 +64,26 @@ export function Parking3DView({
   const width = Math.max(cols * CELL_W + 40, 320);
   const height = Math.max(rows * CELL_H + 40, 220);
 
+  const boardSlots = allSlots && allSlots.length > 0 ? allSlots : slots;
   const myBays = useMemo(
     () =>
       currentUserId
-        ? slots.filter((slot) => slot.lockedBy === currentUserId || slot.pendingUserId === currentUserId || slot.allocatedTo === currentUserId)
+        ? boardSlots.filter((slot) => slot.lockedBy === currentUserId || slot.pendingUserId === currentUserId || slot.allocatedTo === currentUserId)
         : [],
-    [slots, currentUserId],
+    [boardSlots, currentUserId],
   );
 
   // Keep the destination valid as the live board changes.
   useEffect(() => {
-    if (destinationId && slots.some((slot) => slot.id === destinationId)) return;
-    const own = myBays[0]?.id ?? slots[0]?.id ?? '';
+    if (destinationId && boardSlots.some((slot) => slot.id === destinationId)) return;
+    const own = myBays[0]?.id ?? boardSlots[0]?.id ?? '';
     setDestinationId(own);
-  }, [slots, destinationId, myBays]);
+  }, [boardSlots, destinationId, myBays]);
 
   const navGraph = useMemo(
     () =>
       buildGridNavGraph(
-        slots.map((slot) => ({
+        boardSlots.map((slot) => ({
           id: slot.id,
           label: slot.parkingNumber,
           row: slot.row || 1,
@@ -89,7 +93,7 @@ export function Parking3DView({
         })),
         { entranceLabel: 'Lift / entrance' },
       ),
-    [slots],
+    [boardSlots],
   );
 
   const route = useMemo<RouteResult | null>(
@@ -327,7 +331,7 @@ export function Parking3DView({
               onChange={(event) => setDestinationId(event.target.value)}
               className="field-select h-9 text-[12.5px]"
             >
-              {[...slots]
+              {[...boardSlots]
                 .sort((a, b) => a.parkingNumber.localeCompare(b.parkingNumber, undefined, { numeric: true }))
                 .map((slot) => (
                   <option key={slot.id} value={slot.id}>
