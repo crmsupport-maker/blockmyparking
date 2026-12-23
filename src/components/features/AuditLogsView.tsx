@@ -40,7 +40,7 @@ function csvEscape(value: unknown): string {
 }
 
 export function AuditLogsView({ scope }: { scope: 'admin' | 'developer' }) {
-  const { logs, loading, error } = useAuditLogs(true, 500);
+  const { logs, loading, error, hasMore, loadingMore, loadMore } = useAuditLogs(true, 500);
 
   const [search, setSearch] = useState('');
   const [actionFilter, setActionFilter] = useState('all');
@@ -135,7 +135,7 @@ export function AuditLogsView({ scope }: { scope: 'admin' | 'developer' }) {
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Entries loaded" value={stats.total} hint="Latest 500 records, live" icon={<History />} tone="sky" loading={loading} />
+        <StatCard label="Entries loaded" value={stats.total} hint="Newest page live · older pages on demand" icon={<History />} tone="sky" loading={loading} />
         <StatCard label="Activity in last 24h" value={stats.last24h} hint="All privileged operations" icon={<Activity />} tone="leaf" loading={loading} />
         <StatCard label="Distinct actors" value={stats.actors} hint="Residents, staff and system" icon={<Users />} tone="sun" loading={loading} />
       </div>
@@ -245,6 +245,10 @@ export function AuditLogsView({ scope }: { scope: 'admin' | 'developer' }) {
               {visible.length < filtered.length ? (
                 <Button variant="outline" size="sm" onClick={() => setVisibleCount((n) => n + 150)}>
                   Load more entries
+                </Button>
+              ) : hasMore ? (
+                <Button variant="outline" size="sm" loading={loadingMore} onClick={() => void loadMore()}>
+                  Load older entries
                 </Button>
               ) : (
                 <span className="inline-flex items-center gap-1.5">

@@ -71,6 +71,12 @@ export interface OnboardingDoc {
   updatedAt: number | null;
 }
 
+export interface NotificationPreferences {
+  bookingUpdates: boolean;
+  documentReady: boolean;
+  expiryReminders: boolean;
+}
+
 export interface UserDoc {
   uid: string;
   email: string;
@@ -104,6 +110,10 @@ export interface UserDoc {
   permissionOverrides?: { granted: string[]; denied: string[] } | null;
   /** Guided-tour progress keyed by role (raw server shape; normalised by the onboarding lib). */
   onboarding?: unknown;
+  /** Interface language (en|hi|gu|mr), saved via saveMyLocale. */
+  locale?: string | null;
+  /** Push notification categories, saved via saveNotificationPreferences. */
+  notificationPrefs?: NotificationPreferences | null;
   invitationId?: string | null;
   disabledReason?: string | null;
   createdAt: Timestamp;
@@ -182,6 +192,15 @@ export interface ResidentialConfig {
   updatedByName: string;
 }
 
+/** Stored indoor-navigation graph on a basement (admin-configured). */
+export interface WayfindingGraphDoc {
+  nodes: { id: string; x: number; z: number; level: number; kind: string; label?: string; accessible?: boolean }[];
+  edges: { from: string; to: string; kind: string; blocked?: boolean }[];
+  updatedAt?: Timestamp | null;
+  updatedBy?: string | null;
+  updatedByName?: string | null;
+}
+
 export interface BasementDoc {
   id: string;
   projectId: string;
@@ -212,6 +231,8 @@ export interface BasementDoc {
     updatedAt: Timestamp;
     updatedBy: string;
   } | null;
+  /** Admin-configured indoor navigation graph (see saveWayfindingGraph). */
+  wayfinding?: WayfindingGraphDoc | null;
   createdAt: Timestamp;
   updatedAt: Timestamp;
   createdBy: string;
@@ -723,6 +744,31 @@ export interface MyQueueStatus {
   overdueByMs: number;
   estimateLabel: string | null;
   lastUpdated: number;
+}
+
+/** Published reconstruction returned to residents for the 3D basement map. */
+export interface BasementMap {
+  basementName: string;
+  levels: DetectedLevel[];
+  ramps: DetectedRamp[];
+  /** Admin-configured navigation graph (null until configured). */
+  wayfinding: WayfindingGraphDoc | null;
+}
+
+export interface BulkReassignResult {
+  batchId: string;
+  moved: number;
+  lettersRegenerated: number;
+  warnings: { bookingId: string; message: string }[];
+  moves: {
+    bookingId: string;
+    bookingRef: string;
+    customerName: string;
+    fromParkingNumber: string;
+    toParkingNumber: string;
+    letterPending: boolean;
+  }[];
+  message: string;
 }
 
 export interface SwapResult {

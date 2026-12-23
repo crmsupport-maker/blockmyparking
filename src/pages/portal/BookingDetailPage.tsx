@@ -22,6 +22,7 @@ import { ConfirmDialog, Modal } from '@/components/ui/Dialog';
 import { Alert, EmptyState, PageLoader } from '@/components/ui/primitives';
 import { BookingStatusPill } from '@/components/StatusPills';
 import { QueueStatusCard } from '@/components/features/QueueStatusCard';
+import { BasementDirectionsCard } from '@/components/features/BasementDirectionsCard';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { useBooking, useMyBookings } from '@/hooks/useBookings';
@@ -231,6 +232,8 @@ export default function BookingDetailPage() {
       ) : null}
 
       <QueueStatusCard bookingId={booking.id} status={booking.status} />
+
+      <BasementDirectionsCard basementId={booking.basementId} parkingNumber={booking.parkingNumber} />
 
       <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
         {/* Details */}

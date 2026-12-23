@@ -1,6 +1,7 @@
 import { CheckCircle2, Clock, ListOrdered, RefreshCw, Timer, TrendingUp, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/primitives';
+import { useI18n } from '@/context/LanguageContext';
 import { useQueueStatus } from '@/hooks/useSla';
 import { cn, formatDateTime, formatDurationCompact } from '@/lib/utils';
 import type { MyQueueStatus } from '@/types';
@@ -32,6 +33,7 @@ function stageLabel(stage: MyQueueStatus['stage']): string {
 }
 
 export function QueueStatusCard({ bookingId, status, className }: { bookingId: string; status?: string; className?: string }) {
+  const { t } = useI18n();
   const active = status ? ['submitted', 'pending_review'].includes(status) : true;
   const { queue, loading, error, refresh } = useQueueStatus(bookingId, true, active);
 
@@ -39,7 +41,7 @@ export function QueueStatusCard({ bookingId, status, className }: { bookingId: s
     <section className={cn('card p-5 sm:p-6', className)} aria-label="Queue position and response target">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-display text-[18px] font-bold tracking-tight text-ink">
-          <ListOrdered className="h-4.5 w-4.5 text-brand-600" aria-hidden /> Queue &amp; response target
+          <ListOrdered className="h-4.5 w-4.5 text-brand-600" aria-hidden /> {t('queue.title')}
         </h2>
         <Button
           size="sm"
@@ -90,6 +92,7 @@ export function QueueStatusCard({ bookingId, status, className }: { bookingId: s
               )}
             </div>
             <span
+              aria-live="polite"
               className={cn('inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11.5px] font-semibold leading-none', SLA_STATE_META[queue.state].chip)}
             >
               <span className={cn('h-1.5 w-1.5 rounded-full', SLA_STATE_META[queue.state].dot)} aria-hidden />
@@ -120,8 +123,7 @@ export function QueueStatusCard({ bookingId, status, className }: { bookingId: s
             <p className="flex items-start gap-2 text-[12px] leading-relaxed text-ink-400">
               <TrendingUp className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
               <span>
-                <span className="font-semibold text-ink-600">{queue.estimateLabel}.</span> This is an estimate based on the society’s published
-                response targets and current queue, not a promise of a decision time.
+                <span className="font-semibold text-ink-600">{queue.estimateLabel}.</span> {t('queue.estimate')}
               </span>
             </p>
           ) : null}

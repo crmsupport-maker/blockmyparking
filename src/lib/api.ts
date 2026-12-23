@@ -108,14 +108,17 @@ export async function callApi<TRequest = Record<string, unknown>, TResponse = un
 
 import type {
   AllotmentVerification,
+  BasementMap,
   BookingSettings,
   BulkImportResult,
+  BulkReassignResult,
   DetectedLevel,
   DocumentDownload,
   GeneralSettings,
   InvitationPreview,
   LayoutImportRecord,
   MyQueueStatus,
+  NotificationPreferences,
   NotificationSettings,
   ParkingPlan,
   PermissionCentreData,
@@ -130,6 +133,7 @@ import type {
   SwapResult,
   SweepResult,
   SystemHealth,
+  WayfindingGraphDoc,
 } from '@/types';
 
 export const api = {
@@ -279,6 +283,12 @@ export const api = {
     callApi<typeof payload, ReassignResult>('reassignBooking', payload),
   swapBookingSlots: (payload: { bookingAId: string; bookingBId: string; note?: string }) =>
     callApi<typeof payload, SwapResult>('swapBookingSlots', payload),
+  bulkReassignParking: (payload: {
+    projectId: string;
+    blockId?: string | null;
+    moves: { bookingId: string; toSlotId: string }[];
+    note?: string;
+  }) => callApi<typeof payload, BulkReassignResult>('bulkReassignParking', payload),
   revokeAllocation: (payload: { bookingId: string; reason: string }) =>
     callApi<typeof payload, { status: string; message: string }>('revokeAllocation', payload),
 
@@ -342,9 +352,26 @@ export const api = {
     callApi<typeof payload, { message: string }>('setBookingQueuePriority', payload),
   // Device notifications (web push subscriptions are validated server-side)
   savePushSubscription: (payload: { subscription: { endpoint: string; keys: { p256dh: string; auth: string } } }) =>
-    callApi<typeof payload, { subscriptionId: string; message: string }>('savePushSubscription', payload),
+    callApi<typeof payload, { subscriptionId: string; deliveryConfigured: boolean; message: string }>('savePushSubscription', payload),
+  removePushSubscription: (payload: { endpoint: string }) =>
+    callApi<typeof payload, { removed: boolean; message: string }>('removePushSubscription', payload),
+  /** Alias kept for older clients. */
   deletePushSubscription: (payload: { endpoint: string }) =>
     callApi<typeof payload, { removed: boolean; message: string }>('deletePushSubscription', payload),
+
+  // Resident preferences
+  saveMyLocale: (payload: { locale: string }) =>
+    callApi<typeof payload, { locale: string; message: string }>('saveMyLocale', payload),
+  saveNotificationPreferences: (payload: {
+    preferences: { bookingUpdates: boolean; documentReady: boolean; expiryReminders: boolean };
+  }) =>
+    callApi<typeof payload, { preferences: NotificationPreferences; message: string }>('saveNotificationPreferences', payload),
+
+  // Indoor wayfinding
+  saveWayfindingGraph: (payload: { basementId: string; graph: WayfindingGraphDoc | null }) =>
+    callApi<typeof payload, { nodes: number; edges: number; message: string }>('saveWayfindingGraph', payload),
+  getBasementMap: (payload: { basementId: string }) =>
+    callApi<typeof payload, BasementMap | null>('getBasementMap', payload),
 
   saveOnboardingProgress: (payload: {
     role: string;

@@ -103,7 +103,7 @@ export function usePushNotifications() {
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.getSubscription();
       if (subscription) {
-        await api.deletePushSubscription({ endpoint: subscription.endpoint });
+        await api.removePushSubscription({ endpoint: subscription.endpoint });
         await subscription.unsubscribe();
       }
       setState('default');

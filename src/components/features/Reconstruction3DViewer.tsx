@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { Maximize2, Minus, Plus, RotateCcw } from 'lucide-react';
+import { Compass, Maximize2, Minus, Plus, RotateCcw, X } from 'lucide-react';
 import { SLOT_STATUS_META, SLOT_STATUS_ORDER } from '@/lib/constants';
 import { bayDisplaySize, elevationsEstimated, levelExtent, levelFloorY, PRESENTATION } from '@/lib/layoutGeometry';
+import { planRoute, type NavGraph, type NavNode, type RouteFailure } from '@/lib/wayfinding';
 import { cn } from '@/lib/utils';
 import type { DetectedBay, DetectedLevel, DetectedRamp, SlotDoc } from '@/types';
 
@@ -30,9 +31,22 @@ export interface Reconstruction3DViewerProps {
   ramps?: DetectedRamp[];
   basementName?: string;
   className?: string;
+  /** Admin-configured indoor navigation graph. When present the direction panel is available. */
+  wayfindingGraph?: NavGraph | null;
+  /** Opens the directions panel by default (resident view). */
+  wayfindingEnabled?: boolean;
+  /** Bay number to preselect as the destination (e.g. the resident's own bay). */
+  wayfindingPreferredLabel?: string;
 }
 
 type ViewMode = 'iso' | 'top' | 'front';
+
+const ROUTE_FAILURE_TEXT: Record<RouteFailure, string> = {
+  start_not_found: 'The starting landmark is not part of this map.',
+  destination_not_found: 'That parking bay is not part of this map.',
+  no_route: 'No walkable route joins this landmark and bay in the configured navigation.',
+  insufficient_geometry: 'Navigation has not been configured for this basement yet.',
+};
 type LevelMode = number | 'all';
 
 const CONCRETE = 0xc9d6e2;
@@ -355,9 +369,13 @@ export function Reconstruction3DViewer({
   ramps,
   basementName,
   className,
+  wayfindingGraph,
+  wayfindingEnabled = false,
+  wayfindingPreferredLabel,
 }: Reconstruction3DViewerProps) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const summaryId = useId();
   const cameraRef = useRef<{
     camera: THREE.PerspectiveCamera;
     controls: OrbitControls;
@@ -375,6 +393,39 @@ export function Reconstruction3DViewer({
   const [hoveredBayId, setHoveredBayId] = useState<string | null>(null);
   const [hoverPos, setHoverPos] = useState<{ x: number; y: number } | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [directionsOpen, setDirectionsOpen] = useState(wayfindingEnabled);
+  const [startId, setStartId] = useState('');
+  const [destinationId, setDestinationId] = useState('');
+
+  const navStarts = useMemo<NavNode[]>(
+    () => (wayfindingGraph?.nodes ?? []).filter((node) => node.kind === 'landmark' || node.kind === 'entrance' || node.kind === 'ramp'),
+    [wayfindingGraph],
+  );
+  const navDestinations = useMemo<NavNode[]>(() => {
+    const bays = (wayfindingGraph?.nodes ?? []).filter((node) => node.kind === 'bay');
+    if (!wayfindingPreferredLabel) return bays;
+    const norm = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const wanted = norm(wayfindingPreferredLabel);
+    const score = (node: NavNode) => (norm(node.label ?? node.id) === wanted ? 2 : norm(node.label ?? node.id).includes(wanted) ? 1 : 0);
+    return [...bays].sort((a, b) => score(b) - score(a));
+  }, [wayfindingGraph, wayfindingPreferredLabel]);
+
+  useEffect(() => {
+    setStartId((prev) => (navStarts.some((node) => node.id === prev) ? prev : (navStarts[0]?.id ?? '')));
+  }, [navStarts]);
+  useEffect(() => {
+    setDestinationId((prev) => (navDestinations.some((node) => node.id === prev) ? prev : (navDestinations[0]?.id ?? '')));
+  }, [navDestinations]);
+
+  const route = useMemo(
+    () => (directionsOpen && startId && destinationId && wayfindingGraph ? planRoute(wayfindingGraph, startId, destinationId) : null),
+    [directionsOpen, startId, destinationId, wayfindingGraph],
+  );
+  const routeNodes = useMemo<NavNode[]>(() => {
+    if (!route?.ok || !wayfindingGraph) return [];
+    const byId = new Map(wayfindingGraph.nodes.map((node) => [node.id, node]));
+    return route.path.map((id) => byId.get(id)).filter((node): node is NavNode => Boolean(node));
+  }, [route, wayfindingGraph]);
 
   // Keep the viewer's single-level selection in sync when the parent changes it.
   useEffect(() => {
@@ -709,6 +760,27 @@ export function Reconstruction3DViewer({
       }
     }
 
+    // Wayfinding ribbon: the planned route drawn on the active floor.
+    if (routeNodes.length > 1) {
+      const baseY = displayY(visible[0].level, visible[0].index) + 0.09;
+      const points = routeNodes.map((node) => new THREE.Vector3(node.x, baseY, node.z));
+      scene.add(
+        new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(points),
+          new THREE.LineBasicMaterial({ color: 0x1e40af }),
+        ),
+      );
+      points.forEach((point, index) => {
+        const last = index === points.length - 1;
+        const marker = new THREE.Mesh(
+          new THREE.SphereGeometry(last || index === 0 ? 0.55 : 0.3, 16, 12),
+          new THREE.MeshBasicMaterial({ color: last ? 0x1e40af : 0xffffff }),
+        );
+        marker.position.copy(point);
+        scene.add(marker);
+      });
+    }
+
     // Inter-level ramps (combined view): sloped slabs between stacked floors.
     if (combined && ramps && ramps.length > 0) {
       levels.forEach((level, index) => {
@@ -860,7 +932,7 @@ export function Reconstruction3DViewer({
       delete (container as HTMLElement & { __fitCamera?: unknown }).__fitCamera;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [levels, levelMode, showLabels, showWalls, showStructures, showVehicles, slotByBayId, ramps, selectedBayId]);
+  }, [levels, levelMode, showLabels, showWalls, showStructures, showVehicles, slotByBayId, ramps, selectedBayId, routeNodes]);
 
   const statusesPresent = useMemo(() => {
     const present = new Set<string>();
@@ -969,11 +1041,27 @@ export function Reconstruction3DViewer({
           <button type="button" className={toolBtn} onClick={() => void toggleFullscreen()} title="Toggle fullscreen" aria-label="Toggle fullscreen">
             <Maximize2 className="h-3.5 w-3.5" />
           </button>
+          {wayfindingGraph ? (
+            <button
+              type="button"
+              className={cn(toolBtn, directionsOpen && 'bg-brand-50 text-brand-900')}
+              aria-pressed={directionsOpen}
+              onClick={() => setDirectionsOpen((open) => !open)}
+              title="Walking directions"
+            >
+              <Compass className="h-3.5 w-3.5" /> Directions
+            </button>
+          ) : null}
         </div>
       </div>
 
       <div className="relative h-[420px] w-full sm:h-[480px]" data-testid="reconstruction-3d">
-        <div ref={containerRef} className="absolute inset-0" />
+        <p id={summaryId} className="sr-only">
+          Interactive 3D reconstruction{basementName ? ` of ${basementName}` : ''} with {levels.length} level{levels.length === 1 ? '' : 's'}:{' '}
+          {levels.map((level) => `${level.name}, ${level.bays.length} bays`).join('; ')}. Use the level buttons to filter the view and the
+          Directions panel for a text route with step-by-step directions.
+        </p>
+        <div ref={containerRef} aria-describedby={summaryId} className="absolute inset-0" />
         {hovered && hoverPos ? (
           <div
             className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-lg border border-ink/10 bg-white/95 px-2.5 py-1.5 text-[11px] shadow-card"
@@ -984,6 +1072,76 @@ export function Reconstruction3DViewer({
             <span className="font-semibold" style={{ color: hoveredSlot ? SLOT_STATUS_META[hoveredSlot.status].hex : '#64748b' }}>
               {hoveredSlot ? SLOT_STATUS_META[hoveredSlot.status].label : 'Not mapped'}
             </span>
+          </div>
+        ) : null}
+        {wayfindingGraph && directionsOpen ? (
+          <div className="absolute left-2 top-2 z-10 w-[270px] max-w-[calc(100%-1rem)] rounded-lg border border-ink/10 bg-white/95 p-3 shadow-card backdrop-blur">
+            <div className="flex items-center justify-between gap-2">
+              <p className="flex items-center gap-1.5 text-[12.5px] font-bold text-ink">
+                <Compass className="h-3.5 w-3.5 text-brand-600" aria-hidden /> Walk to a bay
+              </p>
+              <button
+                type="button"
+                onClick={() => setDirectionsOpen(false)}
+                className="rounded p-0.5 text-ink-400 hover:bg-paper hover:text-ink"
+                aria-label="Close directions"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <div className="mt-2 grid gap-2">
+              <div>
+                <label htmlFor="wf-start" className="field-label">
+                  From
+                </label>
+                <select id="wf-start" value={startId} onChange={(event) => setStartId(event.target.value)} className="field-select h-8 text-[12px]">
+                  {navStarts.map((node) => (
+                    <option key={node.id} value={node.id}>
+                      {node.label ?? node.id}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="wf-destination" className="field-label">
+                  To
+                </label>
+                <select
+                  id="wf-destination"
+                  value={destinationId}
+                  onChange={(event) => setDestinationId(event.target.value)}
+                  className="field-select h-8 text-[12px]"
+                >
+                  {navDestinations.map((node) => (
+                    <option key={node.id} value={node.id}>
+                      {node.label ?? node.id}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            {route && !route.ok ? (
+              <p className="mt-2 rounded-md border border-sun-200 bg-sun-50 px-2.5 py-2 text-[11.5px] leading-relaxed text-sun-800">
+                {ROUTE_FAILURE_TEXT[route.reason]}
+              </p>
+            ) : null}
+            {route?.ok ? (
+              <div className="mt-2">
+                <p className="text-[11.5px] font-semibold text-ink-600">
+                  {route.distanceM} m · about {Math.max(1, Math.round(route.distanceM / 1.2 / 60))} min walk
+                </p>
+                <ol className="scroll-thin mt-1.5 max-h-[150px] space-y-1 overflow-y-auto pr-1" aria-live="polite">
+                  {route.directions.map((direction, index) => (
+                    <li key={`${direction}-${index}`} className="flex gap-1.5 text-[11.5px] leading-relaxed text-ink-500">
+                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[9px] font-bold text-brand-700">
+                        {index + 1}
+                      </span>
+                      {direction}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : null}
           </div>
         ) : null}
         <div className="absolute bottom-2 right-2 flex flex-wrap justify-end gap-1.5">

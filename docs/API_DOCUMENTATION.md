@@ -72,6 +72,7 @@ permission from `functions/src/permissionRegistry.ts`.
 | `cancelBooking` | Owner Viewer or Admin/Developer | `bookingId, reason?` | `{ status, message }` |
 | `reassignBooking` | `perm:booking_requests.reassign` | `bookingId, newSlotId, note?` | `ReassignResult` |
 | `swapBookingSlots` | `perm:booking_requests.reassign` | `bookingAId, bookingBId, note?` | `SwapResult` (atomic bay exchange, both letters regenerated) |
+| `bulkReassignParking` | `perm:booking_requests.reassign` | `projectId, blockId?, moves[{bookingId, toSlotId}], note?` | `BulkReassignResult` (plan re-validated on fresh data inside one transaction; documents + QR verifications superseded; audit per move; letters regenerated after commit) |
 | `setBookingQueuePriority` | `perm:booking_requests.manage` | `bookingId, priority(0–10), reason?` | `{ message }` (audit-logged) |
 | `revokeAllocation` | `perm:allocations.revoke` | `bookingId, reason` | `{ status, message }` |
 
@@ -88,8 +89,25 @@ permission from `functions/src/permissionRegistry.ts`.
 
 | Function | Access | Input | Output |
 | --- | --- | --- | --- |
-| `savePushSubscription` | Viewer | `subscription{endpoint, keys{p256dh, auth}}` | `{ subscriptionId, message }` |
-| `deletePushSubscription` | Viewer, own subscription | `endpoint` | `{ removed, message }` |
+| `savePushSubscription` | Viewer | `subscription{endpoint, keys{p256dh, auth}}` | `{ subscriptionId, deliveryConfigured, message }` |
+| `removePushSubscription` | Viewer, own subscription | `endpoint` | `{ removed, message }` |
+| `deletePushSubscription` | Alias of `removePushSubscription` (older clients) | `endpoint` | `{ removed, message }` |
+
+Delivery uses `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` (names only; key material is deployment configuration and never committed). Without the key pair, subscriptions are still stored and in-app notifications plus email keep working.
+
+## Resident preferences
+
+| Function | Access | Input | Output |
+| --- | --- | --- | --- |
+| `saveMyLocale` | Signed in, own profile | `locale('en'\|'hi'\|'gu'\|'mr')` | `{ locale, message }` |
+| `saveNotificationPreferences` | Signed in, own profile | `preferences{bookingUpdates, documentReady, expiryReminders}` | `{ preferences, message }` |
+
+## Indoor wayfinding
+
+| Function | Access | Input | Output |
+| --- | --- | --- | --- |
+| `saveWayfindingGraph` | `perm:parking_layouts.manage` | `basementId, graph{nodes[], edges[]} \| null` | `{ nodes, edges, message }` (sanitised and bounded server-side) |
+| `getBasementMap` | Signed in; Viewers scoped to their project/block | `basementId` | `{ basementName, levels[], ramps[], wayfinding } \| null` (latest published reconstruction only) |
 
 ## Documents
 

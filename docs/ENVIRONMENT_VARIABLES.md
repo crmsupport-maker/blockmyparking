@@ -70,6 +70,8 @@ password, as a Firebase Functions secret. Locally they go in `functions/.env.loc
 | `RESEND_API_KEY` | For Resend | Resend API key (provider path only). |
 | `SENDGRID_API_KEY` | For SendGrid | SendGrid API key (provider path only). |
 | `APP_BASE_URL` | Recommended | Public app URL used in invitation and verification links, e.g. `https://blockmyparking.vercel.app`. Falls back to `PUBLIC_APP_URL` / `VITE_APP_URL` / the Vercel alias. |
+| `VAPID_PUBLIC_KEY` | For web push | VAPID public key (also exposed to the frontend as `VITE_VAPID_PUBLIC_KEY`). Never commit key material. |
+| `VAPID_PRIVATE_KEY` | For web push | VAPID private key used when delivering push notifications. Set as a Functions secret. |
 
 `functions/.env.example`:
 

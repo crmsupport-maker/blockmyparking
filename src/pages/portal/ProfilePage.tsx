@@ -7,6 +7,7 @@ import { DeviceNotificationsCard } from '@/components/features/DeviceNotificatio
 import { LanguageCard } from '@/components/features/LanguageCard';
 import { RolePill } from '@/components/StatusPills';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/LanguageContext';
 import { useToast } from '@/context/ToastContext';
 import { api } from '@/lib/api';
 import { formatDateTime, getErrorMessage } from '@/lib/utils';
@@ -14,6 +15,7 @@ import { isMobile, validateRequired } from '@/lib/validation';
 
 export default function ProfilePage() {
   const { profile, refreshProfile } = useAuth();
+  const { t } = useI18n();
   const toast = useToast();
   const [fullName, setFullName] = useState('');
   const [mobile, setMobile] = useState('');
@@ -138,7 +140,7 @@ export default function ProfilePage() {
                 {formError}
               </Alert>
             ) : null}
-            <Field label="Full name" htmlFor="profile-name" error={errors.fullName} required>
+            <Field label={t('profile.fullName')} htmlFor="profile-name" error={errors.fullName} required>
               <input
                 id="profile-name"
                 value={fullName}
@@ -149,7 +151,7 @@ export default function ProfilePage() {
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Mobile number" htmlFor="profile-mobile" error={errors.mobile} required>
+              <Field label={t('profile.mobile')} htmlFor="profile-mobile" error={errors.mobile} required>
                 <div className="relative">
                   <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-300" aria-hidden />
                   <input
@@ -163,7 +165,7 @@ export default function ProfilePage() {
                   />
                 </div>
               </Field>
-              <Field label="Flat / unit number" htmlFor="profile-flat" error={errors.flatNumber} required>
+              <Field label={t('profile.flat')} htmlFor="profile-flat" error={errors.flatNumber} required>
                 <input
                   id="profile-flat"
                   value={flatNumber}

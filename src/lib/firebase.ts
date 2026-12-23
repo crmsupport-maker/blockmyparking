@@ -1,6 +1,13 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth';
-import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore';
+import {
+  connectFirestoreEmulator,
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  type Firestore,
+} from 'firebase/firestore';
 import { connectFunctionsEmulator, getFunctions, type Functions } from 'firebase/functions';
 
 const env = import.meta.env;
@@ -36,8 +43,26 @@ export const EMULATOR_PORTS = {
 
 export const app: FirebaseApp = initializeApp(firebaseConfig);
 export const auth: Auth = getAuth(app);
-export const db: Firestore = getFirestore(app);
 export const functions: Functions = getFunctions(app, FUNCTIONS_REGION);
+
+/**
+ * Firestore with a persistent (IndexedDB) cache so the portal keeps working
+ * offline: previously loaded requests, slots and letters stay readable and
+ * queued writes flush on reconnect. Falls back to the default cache when
+ * IndexedDB is unavailable (private mode, old browsers).
+ */
+function createFirestore(): Firestore {
+  try {
+    return initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    });
+  } catch (error) {
+    console.warn('[BMP] Persistent Firestore cache unavailable; using the in-memory cache.', error);
+    return getFirestore(app);
+  }
+}
+
+export const db: Firestore = createFirestore();
 
 // Connect SDKs to the local Firebase Emulator Suite once per browser runtime.
 const flag = globalThis as typeof globalThis & { __bmpEmulatorsConnected?: boolean };

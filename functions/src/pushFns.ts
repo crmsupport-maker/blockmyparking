@@ -1,4 +1,4 @@
-import { REGION } from './config';
+import { pushDeliveryConfigured, REGION } from './config';
 import { db, Timestamp } from './firebase';
 import { defineCallable } from './https';
 import { requireViewer } from './guards';
@@ -23,7 +23,7 @@ function endpointOf(raw: unknown): string {
 
 export const savePushSubscription = defineCallable<
   { subscription: unknown },
-  { subscriptionId: string; message: string }
+  { subscriptionId: string; deliveryConfigured: boolean; message: string }
 >({ region: REGION }, async (request) => {
   const actor = await requireViewer(request);
   const payload = asRecord(request.data);
@@ -49,13 +49,17 @@ export const savePushSubscription = defineCallable<
       { merge: true },
     );
 
+  const deliveryConfigured = pushDeliveryConfigured();
   return {
     subscriptionId: id,
-    message: 'This device is registered for notifications when web push is configured.',
+    deliveryConfigured,
+    message: deliveryConfigured
+      ? 'This device is registered for notifications.'
+      : 'This device is registered. Push delivery switches on when the deployment is configured.',
   };
 });
 
-export const deletePushSubscription = defineCallable<
+const removePushSubscriptionHandler = defineCallable<
   { endpoint: string },
   { removed: boolean; message: string }
 >({ region: REGION }, async (request) => {
@@ -69,3 +73,7 @@ export const deletePushSubscription = defineCallable<
   await ref.delete();
   return { removed: true, message: 'This device will no longer receive notifications.' };
 });
+
+/** Current name; `deletePushSubscription` stays as an alias for older clients. */
+export const removePushSubscription = removePushSubscriptionHandler;
+export const deletePushSubscription = removePushSubscriptionHandler;

@@ -84,9 +84,16 @@ export { saveSlaPolicy, getSlaPolicy, getSlaOverview, getMyQueueStatus, setBooki
 
 // ── Reassignment & swap centre ──────────────────────────────────────────────
 export { swapBookingSlots } from './reassignment';
+export { bulkReassignParking } from './bulkReassignment';
 
 // ── Device notifications (web push subscriptions) ───────────────────────────
-export { savePushSubscription, deletePushSubscription } from './pushFns';
+export { savePushSubscription, removePushSubscription, deletePushSubscription } from './pushFns';
+
+// ── Resident preferences (language & notification categories) ───────────────
+export { saveMyLocale, saveNotificationPreferences } from './preferences';
+
+// ── Indoor wayfinding configuration & resident map data ─────────────────────
+export { saveWayfindingGraph, getBasementMap } from './wayfindingFns';
 
 // ── Residential units & automatic parking generation ───────────────────────
 export { previewBlockParking, saveBlockUnitConfig, generateBlockParking } from './units';

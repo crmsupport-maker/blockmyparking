@@ -145,6 +145,80 @@ export function planRoute(graph: NavGraph, startId: string, destinationId: strin
   return { ok: true, path, distanceM: Math.round(dist.get(destinationId) ?? 0), directions, levelsCrossed };
 }
 
+export const NAV_NODE_KINDS: NavNodeKind[] = ['landmark', 'junction', 'bay', 'ramp', 'entrance'];
+export const NAV_EDGE_KINDS: NavEdgeKind[] = ['corridor', 'ramp', 'lift', 'stairs'];
+
+const NODE_ID_RE = /^[A-Za-z0-9_:.-]{1,64}$/;
+export const MAX_NAV_NODES = 200;
+export const MAX_NAV_EDGES = 400;
+
+export interface SanitisedGraph {
+  graph: NavGraph;
+  /** Entries that were malformed, duplicated or referenced missing nodes. */
+  dropped: number;
+}
+
+/**
+ * Bounds and cleans an admin-supplied navigation graph. Never invents nodes:
+ * dangling edges are dropped, coordinates are clamped to the basement bounds,
+ * and unknown kinds are rejected. The server runs the same function before
+ * storing anything.
+ */
+export function sanitizeWayfindingGraph(raw: unknown): SanitisedGraph {
+  const record = (raw ?? {}) as Record<string, unknown>;
+  const rawNodes = Array.isArray(record.nodes) ? record.nodes : [];
+  const rawEdges = Array.isArray(record.edges) ? record.edges : [];
+  let dropped = 0;
+  const nodes: NavNode[] = [];
+  const seen = new Set<string>();
+  for (const entry of rawNodes) {
+    if (nodes.length >= MAX_NAV_NODES) {
+      dropped += 1;
+      continue;
+    }
+    const node = (entry ?? {}) as Record<string, unknown>;
+    const id = typeof node.id === 'string' ? node.id.trim() : '';
+    const x = Number(node.x);
+    const z = Number(node.z);
+    const level = Number(node.level ?? 0);
+    const kind = node.kind as NavNodeKind;
+    if (!NODE_ID_RE.test(id) || seen.has(id) || !Number.isFinite(x) || !Number.isFinite(z) || !NAV_NODE_KINDS.includes(kind)) {
+      dropped += 1;
+      continue;
+    }
+    seen.add(id);
+    nodes.push({
+      id,
+      x: Math.round(Math.min(Math.max(x, -10000), 10000) * 100) / 100,
+      z: Math.round(Math.min(Math.max(z, -10000), 10000) * 100) / 100,
+      level: Math.min(Math.max(Math.trunc(Number.isFinite(level) ? level : 0), -10), 10),
+      kind,
+      ...(typeof node.label === 'string' && node.label.trim() ? { label: node.label.trim().slice(0, 80) } : {}),
+      ...(node.accessible === false ? { accessible: false } : {}),
+    });
+  }
+  const edges: NavEdge[] = [];
+  const edgeKeys = new Set<string>();
+  for (const entry of rawEdges) {
+    if (edges.length >= MAX_NAV_EDGES) {
+      dropped += 1;
+      continue;
+    }
+    const edge = (entry ?? {}) as Record<string, unknown>;
+    const from = typeof edge.from === 'string' ? edge.from.trim() : '';
+    const to = typeof edge.to === 'string' ? edge.to.trim() : '';
+    const kind = edge.kind as NavEdgeKind;
+    const key = [from, to].sort().join('|') + `|${kind}`;
+    if (!seen.has(from) || !seen.has(to) || from === to || !NAV_EDGE_KINDS.includes(kind) || edgeKeys.has(key)) {
+      dropped += 1;
+      continue;
+    }
+    edgeKeys.add(key);
+    edges.push({ from, to, kind, ...(edge.blocked === true ? { blocked: true } : {}) });
+  }
+  return { graph: { nodes, edges }, dropped };
+}
+
 export interface GridBay {
   id: string;
   label?: string;

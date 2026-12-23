@@ -4,6 +4,7 @@ import {
   Building2,
   CarFront,
   CheckCircle2,
+  ClipboardCheck,
   Search,
   Shuffle,
   TriangleAlert,
@@ -14,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/contro
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { useAllBookings } from '@/hooks/useBookings';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useAllSlots } from '@/hooks/useSlots';
 import { api } from '@/lib/api';
 import { ALLOCATED_BOOKING_STATUSES } from '@/lib/constants';
@@ -27,6 +29,7 @@ import {
 } from '@/lib/reassignmentPlan';
 import { computeWindow, searchDebounceMs } from '@/lib/virtualList';
 import { cn, getErrorMessage } from '@/lib/utils';
+import { BulkReassignPanel } from './BulkReassignPanel';
 import type { BookingDoc, SlotDoc } from '@/types';
 
 /**
@@ -63,15 +66,6 @@ function toPlanAllocation(booking: BookingDoc): PlanAllocation {
     parkingNumber: booking.parkingNumber,
     status: 'active',
   };
-}
-
-function useDebounced(value: string): string {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const timer = window.setTimeout(() => setDebounced(value), searchDebounceMs(value));
-    return () => window.clearTimeout(timer);
-  }, [value]);
-  return debounced;
 }
 
 function PlanPreview({ plan }: { plan: PlanResult | null }) {
@@ -209,9 +203,9 @@ export function ReassignmentCentre() {
   const { bookings, loading: bookingsLoading, error: bookingsError } = useAllBookings(true);
   const { slots, loading: slotsLoading, error: slotsError } = useAllSlots(canReassign);
 
-  const [tab, setTab] = useState<'move' | 'swap'>('move');
+  const [tab, setTab] = useState<'move' | 'swap' | 'bulk'>('move');
   const [search, setSearch] = useState('');
-  const debouncedSearch = useDebounced(search);
+  const debouncedSearch = useDebouncedValue(search, searchDebounceMs(search));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [targetSlotId, setTargetSlotId] = useState<string | null>(null);
   const [targetSearch, setTargetSearch] = useState('');
@@ -377,13 +371,16 @@ export function ReassignmentCentre() {
           description="Once a booking is approved and allotted, it appears here for reassignment or swapping."
         />
       ) : (
-        <Tabs value={tab} onValueChange={(value) => setTab(value as 'move' | 'swap')} className="space-y-5">
+        <Tabs value={tab} onValueChange={(value) => setTab(value as 'move' | 'swap' | 'bulk')} className="space-y-5">
           <TabsList>
             <TabsTrigger value="move" className="gap-1.5">
               <Shuffle className="h-4 w-4" aria-hidden /> Move a resident
             </TabsTrigger>
             <TabsTrigger value="swap" className="gap-1.5">
               <ArrowLeftRight className="h-4 w-4" aria-hidden /> Swap two bays
+            </TabsTrigger>
+            <TabsTrigger value="bulk" className="gap-1.5">
+              <ClipboardCheck className="h-4 w-4" aria-hidden /> Bulk plan
             </TabsTrigger>
           </TabsList>
 
@@ -576,6 +573,10 @@ export function ReassignmentCentre() {
                 </Button>
               </div>
             </section>
+          </TabsContent>
+
+          <TabsContent value="bulk">
+            <BulkReassignPanel allocations={allocations} slots={slots} />
           </TabsContent>
         </Tabs>
       )}

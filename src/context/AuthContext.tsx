@@ -19,6 +19,7 @@ import {
   type Permission,
 } from '@/lib/permissions';
 import { api } from '@/lib/api';
+import { clearAppCaches } from '@/lib/pwa';
 import { roleHome } from '@/lib/utils';
 import type { Role, UserDoc } from '@/types';
 
@@ -187,6 +188,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     claimSyncAttempted.current = null;
     setEffectivePermissionsList(null);
     clearEffectivePermissions();
+    // Leave no offline copy of the app shell behind on a shared device.
+    await clearAppCaches();
     await firebaseSignOut(auth);
   }, []);
 

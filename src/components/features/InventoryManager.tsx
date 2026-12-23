@@ -4,6 +4,7 @@ import {
   Ban,
   Building2,
   CarFront,
+  Compass,
   Download,
   Eye,
   FileSpreadsheet,
@@ -40,12 +41,14 @@ import { Alert, EmptyState, Field, ListSkeleton, PageHeader } from '@/components
 import { Pagination } from '@/components/ui/Pagination';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useSettings } from '@/hooks/useAdminData';
 import { useStaffCatalog } from '@/hooks/useCatalog';
 import { useAllSlots } from '@/hooks/useSlots';
 import { api } from '@/lib/api';
 import { SLOT_STATUS_META, SLOT_STATUS_ORDER, SLOT_TYPE_META, SLOT_TYPE_ORDER } from '@/lib/constants';
 import { exportRowsToCsv, exportRowsToXlsx, slotsToRows } from '@/lib/importExport';
+import { computeWindow, searchDebounceMs } from '@/lib/virtualList';
 import {
   ALLOWED_LAYOUT_MIME,
   MAX_LAYOUT_BYTES,
@@ -60,6 +63,7 @@ import {
 import type { SlotDoc, SlotStatus, SlotType } from '@/types';
 import { InventoryImportModal } from './InventoryImportModal';
 import { SlotFormModal } from './SlotFormModal';
+import { WayfindingEditor } from './WayfindingEditor';
 
 type ViewMode = 'table' | 'layout';
 type OverrideAction = 'reserve' | 'mark_unavailable' | 'mark_available' | 'mark_occupied';
@@ -175,7 +179,9 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
-  const [page, setPage] = useState(1);
+  const [tableScrollTop, setTableScrollTop] = useState(0);
+  const tableScrollRef = useRef<HTMLDivElement | null>(null);
+  const debouncedSearch = useDebouncedValue(search, searchDebounceMs(search));
 
   const basementSlots = useMemo(
     () => (basementId ? slots.filter((s) => s.basementId === basementId) : []),
@@ -188,7 +194,8 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
     return counts;
   }, [basementSlots]);
 
-  const filteredSlots = useMemo(() => {    const needle = search.trim().toLowerCase();
+  const filteredSlots = useMemo(() => {
+    const needle = debouncedSearch.trim().toLowerCase();
     return basementSlots.filter((slot) => {
       if (statusFilter !== 'all' && slot.status !== statusFilter) return false;
       if (typeFilter !== 'all' && slot.slotType !== typeFilter) return false;
@@ -202,16 +209,42 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
       }
       return true;
     });
-  }, [basementSlots, search, statusFilter, typeFilter]);
+  }, [basementSlots, debouncedSearch, statusFilter, typeFilter]);
+
+  // Windowing: only the rows inside the scroll viewport are rendered, with
+  // spacer rows keeping the scrollbar honest for thousands of bays.
+  const INVENTORY_PAGE_SIZE = 10;
+  const INVENTORY_ROW_H = 57;
+  const INVENTORY_VIEWPORT_H = 520;
 
   useEffect(() => {
-    setPage(1);
-  }, [search, statusFilter, typeFilter, basementId]);
+    if (tableScrollRef.current) tableScrollRef.current.scrollTop = 0;
+    setTableScrollTop(0);
+  }, [debouncedSearch, statusFilter, typeFilter, basementId]);
 
-  const INVENTORY_PAGE_SIZE = 10;
+  const inventoryWindow = useMemo(
+    () =>
+      computeWindow({
+        itemCount: filteredSlots.length,
+        rowHeight: INVENTORY_ROW_H,
+        viewportHeight: INVENTORY_VIEWPORT_H,
+        scrollTop: tableScrollTop,
+        overscan: 10,
+      }),
+    [filteredSlots.length, tableScrollTop],
+  );
+  const visibleSlots = filteredSlots.slice(inventoryWindow.start, inventoryWindow.end);
+  const tailSpacer = Math.max(
+    0,
+    inventoryWindow.totalHeight - inventoryWindow.offsetTop - visibleSlots.length * INVENTORY_ROW_H,
+  );
   const totalPages = Math.max(1, Math.ceil(filteredSlots.length / INVENTORY_PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const pagedSlots = filteredSlots.slice((currentPage - 1) * INVENTORY_PAGE_SIZE, currentPage * INVENTORY_PAGE_SIZE);
+  const currentPage = Math.min(Math.floor(tableScrollTop / (INVENTORY_PAGE_SIZE * INVENTORY_ROW_H)) + 1, totalPages);
+  const jumpToPage = (next: number) => {
+    const top = (next - 1) * INVENTORY_PAGE_SIZE * INVENTORY_ROW_H;
+    if (tableScrollRef.current) tableScrollRef.current.scrollTop = top;
+    setTableScrollTop(top);
+  };
 
   const typesPresent = useMemo(
     () => SLOT_TYPE_ORDER.filter((t) => basementSlots.some((s) => s.slotType === t)),
@@ -326,6 +359,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
   const [layoutModalOpen, setLayoutModalOpen] = useState(false);
   const [layoutLoading, setLayoutLoading] = useState(false);
   const [layoutUploading, setLayoutUploading] = useState(false);
+  const [wayfindingOpen, setWayfindingOpen] = useState(false);
 
   useEffect(() => {
     setLayoutPreview(null);
@@ -670,6 +704,27 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
 
                   <LayoutImporter basement={selectedBasement} slots={basementSlots} canManage={canUploadLayout} />
 
+                  {canUploadLayout ? (
+                    <div className="flex flex-col gap-3 rounded-lg border border-ink/8 bg-paper/40 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white text-brand-700 shadow-sm ring-1 ring-ink/8">
+                          <Compass className="h-4.5 w-4.5" aria-hidden />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-bold text-ink">Indoor wayfinding</p>
+                          <p className="truncate text-[12px] text-ink-400">
+                            {selectedBasement.wayfinding?.nodes?.length
+                              ? `${selectedBasement.wayfinding.nodes.length} points · ${selectedBasement.wayfinding.edges?.length ?? 0} connections configured.`
+                              : 'Not configured yet — residents cannot get walking directions on the 3D map.'}
+                          </p>
+                        </div>
+                      </div>
+                      <Button size="sm" variant="outline" onClick={() => setWayfindingOpen(true)} leftIcon={<Compass className="h-3.5 w-3.5" />}>
+                        Configure navigation
+                      </Button>
+                    </div>
+                  ) : null}
+
                   <ParkingLayout
                     slots={basementSlots}
                     mode="staff"
@@ -807,9 +862,14 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
                       </button>
                     </div>
                   ) : (
-                    <div className="scroll-thin overflow-x-auto">
+                    <div
+                      ref={tableScrollRef}
+                      onScroll={(event) => setTableScrollTop(event.currentTarget.scrollTop)}
+                      className="scroll-thin overflow-auto"
+                      style={{ maxHeight: INVENTORY_VIEWPORT_H }}
+                    >
                       <table className="w-full min-w-[960px] text-left text-sm">
-                        <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+                        <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
                           <tr>
                             <th className="px-4 py-3">Parking</th>
                             <th className="px-4 py-3">Type &amp; position</th>
@@ -821,7 +881,12 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                          {pagedSlots.map((slot) => (
+                          {inventoryWindow.offsetTop > 0 ? (
+                            <tr aria-hidden>
+                              <td colSpan={7} className="p-0" style={{ height: inventoryWindow.offsetTop }} />
+                            </tr>
+                          ) : null}
+                          {visibleSlots.map((slot) => (
                             <SlotRow
                               key={slot.id}
                               slot={slot}
@@ -835,6 +900,11 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
                               onDelete={() => setDeleteTarget(slot)}
                             />
                           ))}
+                          {tailSpacer > 0 ? (
+                            <tr aria-hidden>
+                              <td colSpan={7} className="p-0" style={{ height: tailSpacer }} />
+                            </tr>
+                          ) : null}
                         </tbody>
                       </table>
                     </div>
@@ -845,7 +915,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
                       <span>
                         {basementSlots.length} bays in {selectedBasement.name}
                       </span>
-                      <Pagination page={currentPage} pageSize={INVENTORY_PAGE_SIZE} total={filteredSlots.length} onPageChange={setPage} />
+                      <Pagination page={currentPage} pageSize={INVENTORY_PAGE_SIZE} total={filteredSlots.length} onPageChange={jumpToPage} />
                       <span className="hidden items-center gap-1.5 sm:inline-flex">
                         <Lock className="h-3.5 w-3.5" aria-hidden /> Staff view includes deactivated bays
                       </span>
@@ -871,6 +941,11 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'editor' }) {
         defaultBasementId={basementId}
         onSaved={(message) => toast.success(editingSlot ? 'Parking updated' : 'Parking added', message)}
       />
+
+      {/* ── Indoor wayfinding configuration ─────────────────────────────── */}
+      {selectedBasement ? (
+        <WayfindingEditor open={wayfindingOpen} onOpenChange={setWayfindingOpen} basement={selectedBasement} />
+      ) : null}
 
       {/* ── Bulk import ─────────────────────────────────────────────────── */}
       {canImport ? (

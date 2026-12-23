@@ -28,12 +28,14 @@ counters · rateLimits · fileBlobs · pushSubscriptions (server-only)
 | `allocatedSlotCount` | number | Active allocated bays |
 | `lastLockSlotId` | string \| null | Current temporary hold |
 | `permissionOverrides` | `{granted[], denied[]}` \| null | Developer-managed |
+| `locale` | string \| null | Interface language (`en\|hi\|gu\|mr`), written via `saveMyLocale` |
+| `notificationPrefs` | `{bookingUpdates, documentReady, expiryReminders}` \| null | Push categories, written via `saveNotificationPreferences` |
 | `invitationId`, `disabledReason`, timestamps | mixed | |
 
 ## projects · blocks · basements
 - `projects/{id}`: `name, code, description, address, city, status, parkingPolicy{bhkEntitlements}, timestamps, createdBy/updatedBy`.
 - `blocks/{id}`: `projectId, name, code, description, status, residentialConfig{rows[], updatedAt/By/Name}, inventoryGeneration{lockedAt/By, lastGeneratedAt, lastBatchId}, timestamps`.
-- `basements/{id}`: `projectId, blockId, name, code, level, description, status, capacity, layoutReference{path,fileName,contentType,size,updatedAt,updatedBy,storageProvider}, threeDModel{...}, layoutReconstruction{importId, levels[], publishedAt, updatedAt, updatedBy}, timestamps`.
+- `basements/{id}`: `projectId, blockId, name, code, level, description, status, capacity, layoutReference{path,fileName,contentType,size,updatedAt,updatedBy,storageProvider}, threeDModel{...}, layoutReconstruction{importId, levels[], publishedAt, updatedAt, updatedBy}, wayfinding{nodes[{id,x,z,level,kind,label?,accessible?}], edges[{from,to,kind,blocked?}], updatedAt, updatedBy, updatedByName}, timestamps`.
 
 ## parkingSlots
 `id, parkingId, projectId, blockId, basementId, parkingNumber, slotType, floorOrZone, row, col, dimensions, notes, status (available|locked|pending|approved|allocated|occupied|reserved|unavailable), isActive, lockedBy/At/ExpiresAt, pendingUserId/pendingExpiresAt, activeBookingId, allocatedTo/Name/At, allocationId, statusNote/At/By, unitType, residentialUnitNumber, generatedFromConfig, generationBatchId, layoutImportId, model3d{x,y,z,nodeName}, timestamps, createdBy/updatedBy`.

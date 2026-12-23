@@ -39,6 +39,7 @@ import { useSettings } from '@/hooks/useAdminData';
 import { cn } from '@/lib/utils';
 import type { AllSettings, Role } from '@/types';
 import { NotificationBell } from './NotificationBell';
+import { OfflineIndicator } from './OfflineIndicator';
 import { Avatar } from './ui/primitives';
 import {
   DropdownMenu,
@@ -507,6 +508,7 @@ function AppShellInner() {
           </div>
         </header>
 
+        <OfflineIndicator />
         <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
           <div key={location.pathname} className="mx-auto w-full max-w-[1280px] animate-fade-up p-4 sm:p-6 lg:p-8">
             <OnboardingChecklistCard />

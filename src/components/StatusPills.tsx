@@ -1,9 +1,13 @@
+import { useLocale } from '@/context/LanguageContext';
 import { BOOKING_STATUS_META, ROLE_META, SLOT_STATUS_META, SLOT_TYPE_META } from '@/lib/constants';
+import { translateOr } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { BookingStatus, Role, SlotStatus, SlotType } from '@/types';
 
 export function SlotStatusPill({ status, className, short = false }: { status: SlotStatus; className?: string; short?: boolean }) {
+  const { locale } = useLocale();
   const meta = SLOT_STATUS_META[status];
+  const label = translateOr(locale, `slotStatus.${status}`, short ? meta.short : meta.label);
   return (
     <span
       className={cn(
@@ -13,13 +17,15 @@ export function SlotStatusPill({ status, className, short = false }: { status: S
       )}
     >
       <span className={cn('h-2 w-2 rounded-sm', meta.dot)} aria-hidden />
-      {short ? meta.short : meta.label}
+      {label}
     </span>
   );
 }
 
 export function BookingStatusPill({ status, className }: { status: BookingStatus; className?: string }) {
+  const { locale } = useLocale();
   const meta = BOOKING_STATUS_META[status] ?? BOOKING_STATUS_META.submitted;
+  const label = translateOr(locale, `bookingStatus.${status}`, meta.label);
   return (
     <span
       className={cn(
@@ -29,7 +35,7 @@ export function BookingStatusPill({ status, className }: { status: BookingStatus
       )}
     >
       <span className={cn('h-2 w-2 rounded-sm', meta.dot)} aria-hidden />
-      {meta.label}
+      {label}
     </span>
   );
 }

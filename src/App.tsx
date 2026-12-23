@@ -113,10 +113,10 @@ export default function App() {
   return (
     <BrowserRouter>
       <ToastProvider>
-        <LanguageProvider>
-          <AuthProvider>
+        <AuthProvider>
+          <LanguageProvider>
             <ScrollToTop />
-          <Routes>
+            <Routes>
             {/* Public */}
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
@@ -216,9 +216,9 @@ export default function App() {
             </Route>
 
             <Route path="*" element={<PublicNotFound />} />
-          </Routes>
-          </AuthProvider>
-        </LanguageProvider>
+            </Routes>
+          </LanguageProvider>
+        </AuthProvider>
       </ToastProvider>
     </BrowserRouter>
   );

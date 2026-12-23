@@ -6,6 +6,7 @@ import { BookingStatusPill } from '@/components/StatusPills';
 import { QueueStatusChip } from '@/components/features/QueueStatusCard';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/LanguageContext';
 import { useMyDocuments } from '@/hooks/useDocuments';
 import { useMyBookings } from '@/hooks/useBookings';
 import { ACTIVE_BOOKING_STATUSES, SLOT_TYPE_META } from '@/lib/constants';
@@ -19,6 +20,7 @@ const CLOSED = ['rejected', 'expired', 'cancelled'];
 
 export default function MyBookingsPage() {
   const { profile } = useAuth();
+  const { t } = useI18n();
   const { bookings, loading, error } = useMyBookings(profile?.uid, true);
   const { documents } = useMyDocuments(profile?.uid, true);
   const [filter, setFilter] = useState<Filter>('all');
@@ -70,10 +72,10 @@ export default function MyBookingsPage() {
         <div className="no-scrollbar flex w-full items-center gap-1 overflow-x-auto rounded-md bg-ink/[0.05] p-1 lg:w-auto">
           {(
             [
-              { key: 'all', label: 'All' },
-              { key: 'active', label: 'Awaiting decision' },
-              { key: 'allocated', label: 'Allocated' },
-              { key: 'closed', label: 'Closed' },
+              { key: 'all', label: t('bookings.all') },
+              { key: 'active', label: t('bookings.awaitingDecision') },
+              { key: 'allocated', label: t('bookings.allocated') },
+              { key: 'closed', label: t('bookings.closed') },
             ] as { key: Filter; label: string }[]
           ).map((tab) => (
             <button

@@ -70,6 +70,17 @@ export const ALLOWED_LAYOUT_IMAGE_MIME = ['image/jpeg', 'image/png', 'image/webp
 export const EMAIL_PROVIDERS = ['console', 'resend', 'sendgrid'] as const;
 export type EmailProvider = (typeof EMAIL_PROVIDERS)[number];
 
+// ── Web push (VAPID) ────────────────────────────────────────────────────────
+// Only the variable *names* live here; key material is set in the deployment
+// environment and is never committed.
+export const VAPID_PUBLIC_KEY_ENV = 'VAPID_PUBLIC_KEY';
+export const VAPID_PRIVATE_KEY_ENV = 'VAPID_PRIVATE_KEY';
+
+/** Whether this deployment has the VAPID key pair needed to deliver pushes. */
+export function pushDeliveryConfigured(): boolean {
+  return Boolean(process.env[VAPID_PUBLIC_KEY_ENV] && process.env[VAPID_PRIVATE_KEY_ENV]);
+}
+
 // ── System settings ─────────────────────────────────────────────────────────
 
 export interface BookingSettings {

@@ -1,15 +1,59 @@
-import { BellRing, CheckCircle2, MonitorSmartphone, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { BellRing, CheckCircle2, Mail, MonitorSmartphone, Save, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { Switch } from '@/components/ui/controls';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
-import { cn } from '@/lib/utils';
+import { api } from '@/lib/api';
+import { cn, getErrorMessage } from '@/lib/utils';
+import type { NotificationPreferences } from '@/types';
+
+const DEFAULT_PREFS: NotificationPreferences = { bookingUpdates: true, documentReady: true, expiryReminders: true };
+
+const PREF_META: { key: keyof NotificationPreferences; label: string; description: string }[] = [
+  { key: 'bookingUpdates', label: 'Booking decisions', description: 'Approval, rejection, cancellation and reassignment updates.' },
+  { key: 'documentReady', label: 'Allotment letters', description: 'When a new or revised letter is ready to download.' },
+  { key: 'expiryReminders', label: 'Holds & expiry', description: 'When a temporary hold or an unreviewed request expires.' },
+];
 
 /**
  * Push settings card: registers this browser for device notifications when
- * the deployment is configured for web push. In-app notifications are always
- * delivered regardless of this device setting.
+ * the deployment is configured for web push, and stores which notification
+ * categories the resident wants. In-app notifications are always delivered;
+ * email follows the communication preferences. Never re-prompts after denial.
  */
 export function DeviceNotificationsCard({ className }: { className?: string }) {
+  const { profile, refreshProfile } = useAuth();
+  const toast = useToast();
   const { state, busy, error, enable, disable } = usePushNotifications();
+  const [prefs, setPrefs] = useState<NotificationPreferences>(profile?.notificationPrefs ?? DEFAULT_PREFS);
+  const [savingPrefs, setSavingPrefs] = useState(false);
+  const [prefsError, setPrefsError] = useState<string | null>(null);
+  const prefsKey = JSON.stringify(profile?.notificationPrefs ?? DEFAULT_PREFS);
+
+  // Adopt the profile value when it (re)loads - keyed by value, not identity.
+  useEffect(() => {
+    setPrefs(JSON.parse(prefsKey) as NotificationPreferences);
+  }, [prefsKey]);
+
+  const dirty = JSON.stringify(prefs) !== prefsKey;
+
+  const savePrefs = async () => {
+    setSavingPrefs(true);
+    setPrefsError(null);
+    try {
+      const res = await api.saveNotificationPreferences({ preferences: prefs });
+      toast.success('Notification preferences saved', res.message);
+      await refreshProfile();
+    } catch (err) {
+      const message = getErrorMessage(err, 'Could not save notification preferences.');
+      setPrefsError(message);
+      toast.error('Preferences not saved', message);
+    } finally {
+      setSavingPrefs(false);
+    }
+  };
 
   const statusChip =
     state === 'subscribed' ? (
@@ -26,7 +70,7 @@ export function DeviceNotificationsCard({ className }: { className?: string }) {
       </span>
     ) : state === 'unconfigured' ? (
       <span className="inline-flex items-center gap-1.5 rounded-md border border-sun-200 bg-sun-50 px-2.5 py-1 text-[11px] font-semibold leading-none text-sun-800">
-        Not configured on this deployment
+        Push not configured here
       </span>
     ) : (
       <span className="inline-flex items-center gap-1.5 rounded-md border border-ink/10 bg-white px-2.5 py-1 text-[11px] font-semibold leading-none text-ink-500">
@@ -42,8 +86,8 @@ export function DeviceNotificationsCard({ className }: { className?: string }) {
         <span className="ml-auto">{statusChip}</span>
       </div>
       <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-400">
-        Get a short, redacted alert on this device when a request is decided or an allotment letter is ready. Your in-app notification
-        bell is always updated, and email follows your communication preferences.
+        Get a short, redacted alert on this device when a request is decided or an allotment letter is ready. The in-app bell is always
+        updated, and email follows your communication preferences.
       </p>
 
       {error ? (
@@ -70,7 +114,7 @@ export function DeviceNotificationsCard({ className }: { className?: string }) {
 
       {state === 'denied' ? (
         <p className="mt-3 text-[12px] leading-relaxed text-ink-400">
-          Allow notifications for this site in your browser settings, then reload this page to enable them.
+          Notifications are blocked for this site. BMP will not ask again — allow them in your browser settings, then reload this page.
         </p>
       ) : null}
       {state === 'unconfigured' ? (
@@ -78,6 +122,52 @@ export function DeviceNotificationsCard({ className }: { className?: string }) {
           Web push needs a VAPID key pair from the deployment. You will still see everything in the notification bell and by email.
         </p>
       ) : null}
+
+      <div className="mt-5 border-t border-ink/8 pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-[13px] font-bold text-ink">What should notify me</h3>
+          <span className="inline-flex items-center gap-1.5 text-[11px] text-ink-400">
+            <Mail className="h-3 w-3" aria-hidden /> Email copies follow your communication email settings
+          </span>
+        </div>
+        <div className="mt-3 space-y-2.5">
+          {PREF_META.map((entry) => (
+            <div key={entry.key} className="flex items-start justify-between gap-3 rounded-md border border-ink/8 bg-white p-3.5">
+              <div className="min-w-0">
+                <label htmlFor={`notify-${entry.key}`} className="block text-[13px] font-bold text-ink">
+                  {entry.label}
+                </label>
+                <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink-400">{entry.description}</p>
+              </div>
+              <Switch
+                id={`notify-${entry.key}`}
+                checked={prefs[entry.key]}
+                onCheckedChange={(value) => setPrefs((prev) => ({ ...prev, [entry.key]: value }))}
+                disabled={savingPrefs}
+                className="mt-0.5"
+              />
+            </div>
+          ))}
+        </div>
+        {prefsError ? (
+          <p className="mt-2 text-[12px] font-medium text-red-600" role="alert">
+            {prefsError}
+          </p>
+        ) : null}
+        <div className="mt-3 flex items-center justify-between gap-2">
+          <p className="text-[11.5px] text-ink-400">{dirty ? 'You have unsaved preferences.' : 'Preferences are saved.'}</p>
+          <Button
+            size="sm"
+            variant="outline"
+            loading={savingPrefs}
+            disabled={!dirty}
+            onClick={() => void savePrefs()}
+            leftIcon={<Save className="h-3.5 w-3.5" />}
+          >
+            Save preferences
+          </Button>
+        </div>
+      </div>
     </section>
   );
 }

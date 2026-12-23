@@ -40,6 +40,14 @@ export interface UserDoc {
   permissionOverrides?: { granted: string[]; denied: string[] } | null;
   /** Guided-tour progress, keyed by role (written only via saveOnboardingProgress). */
   onboarding?: Record<string, unknown> | null;
+  /** Interface language (en|hi|gu|mr), written only via saveMyLocale. */
+  locale?: string | null;
+  /** Push notification categories, written only via saveNotificationPreferences. */
+  notificationPrefs?: {
+    bookingUpdates: boolean;
+    documentReady: boolean;
+    expiryReminders: boolean;
+  } | null;
   invitationId?: string | null;
   mustChangePassword?: boolean;
   disabledReason?: string | null;
@@ -148,6 +156,14 @@ export interface BasementDoc {
     publishedAt: Timestamp;
     updatedAt: Timestamp;
     updatedBy: string;
+  } | null;
+  /** Admin-configured indoor navigation graph (see saveWayfindingGraph). */
+  wayfinding?: {
+    nodes: { id: string; x: number; z: number; level: number; kind: string; label?: string; accessible?: boolean }[];
+    edges: { from: string; to: string; kind: string; blocked?: boolean }[];
+    updatedAt?: Timestamp;
+    updatedBy?: string;
+    updatedByName?: string;
   } | null;
   createdAt: Timestamp;
   updatedAt: Timestamp;

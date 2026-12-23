@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { collection, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { collection, getDocs, limit, onSnapshot, orderBy, query, startAfter, type QueryDocumentSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type {
   AllSettings,
@@ -109,16 +109,27 @@ export function useSettings(enabled: boolean) {
   return { settings, loaded, error };
 }
 
-/** Admin + Developer: newest audit log entries (client-side filtering for views). */
+/**
+ * Admin + Developer: newest audit log entries with cursor pagination.
+ *
+ * The live listener keeps the newest page fresh; `loadMore` fetches older
+ * pages with startAfter(cursor) so the log can be browsed without loading the
+ * whole collection. Single-field createdAt ordering needs no composite index.
+ */
 export function useAuditLogs(enabled: boolean, max = 500) {
   const [logs, setLogs] = useState<AuditLogDoc[]>([]);
   const [loading, setLoading] = useState(enabled);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const cursorRef = useRef<QueryDocumentSnapshot | null>(null);
 
   useEffect(() => {
     if (!enabled) {
       setLogs([]);
       setLoading(false);
+      setHasMore(false);
+      cursorRef.current = null;
       return undefined;
     }
     setLoading(true);
@@ -127,6 +138,8 @@ export function useAuditLogs(enabled: boolean, max = 500) {
       q,
       (snap) => {
         setLogs(snap.docs.map((d) => ({ ...(d.data() as AuditLogDoc), id: d.id })));
+        cursorRef.current = snap.docs[snap.docs.length - 1] ?? null;
+        setHasMore(snap.size === max);
         setError(null);
         setLoading(false);
       },
@@ -138,7 +151,25 @@ export function useAuditLogs(enabled: boolean, max = 500) {
     return unsub;
   }, [enabled, max]);
 
-  return { logs, loading, error };
+  const loadMore = useCallback(async () => {
+    const cursor = cursorRef.current;
+    if (!cursor || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const q = query(collection(db, 'auditLogs'), orderBy('createdAt', 'desc'), startAfter(cursor), limit(max));
+      const snap = await getDocs(q);
+      setLogs((prev) => [...prev, ...snap.docs.map((d) => ({ ...(d.data() as AuditLogDoc), id: d.id }))]);
+      cursorRef.current = snap.docs[snap.docs.length - 1] ?? cursor;
+      setHasMore(snap.size === max);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load older audit entries.');
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [loadingMore, max]);
+
+  return { logs, loading, loadingMore, hasMore, loadMore, error };
 }
 
 /** Admin + Developer: contact enquiries from the landing page. */
