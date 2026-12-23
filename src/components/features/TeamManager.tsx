@@ -38,6 +38,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/controls';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/LanguageContext';
 import { useToast } from '@/context/ToastContext';
 import { useUsersByRoles } from '@/hooks/useUsers';
 import { api } from '@/lib/api';
@@ -72,6 +73,7 @@ export interface CreateStaffModalProps {
 
 export function CreateStaffModal({ open, onOpenChange, actorRole, onCreated }: CreateStaffModalProps) {
   const toast = useToast();
+  const { locale } = useI18n();
   const allowedRoles = useMemo(() => assignableRoles(actorRole), [actorRole]);
 
   const [fullName, setFullName] = useState('');
@@ -107,7 +109,7 @@ export function CreateStaffModal({ open, onOpenChange, actorRole, onCreated }: C
     if (!allowedRoles.includes(role)) next.role = 'You cannot assign this role.';
     if (password.length > 72) next.password = 'Password must be 72 characters or fewer.';
     else {
-      const issues = passwordIssues(password);
+      const issues = passwordIssues(password, locale);
       if (issues.length > 0) next.password = `Password needs ${issues.join(', ')}.`;
     }
     setErrors(next);

@@ -6,6 +6,7 @@ import { AuthLayout } from '@/components/AuthLayout';
 import { Button } from '@/components/ui/Button';
 import { Alert, Field } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/LanguageContext';
 import { auth } from '@/lib/firebase';
 import { authErrorMessage, isEmail } from '@/lib/validation';
 
@@ -15,6 +16,7 @@ interface LocationState {
 
 export default function LoginPage() {
   const { status, homePath, signOut } = useAuth();
+  const { locale } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as LocationState | null)?.from;
@@ -43,7 +45,7 @@ export default function LoginPage() {
       if (code === 'auth/user-disabled') {
         await signOut().catch(() => undefined);
       }
-      setErrors({ form: authErrorMessage(code) });
+      setErrors({ form: authErrorMessage(code, locale) });
     }
   };
 

@@ -2,6 +2,7 @@ import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { logger } from 'firebase-functions';
 import { REGION } from './config';
 import { deliverNotificationEmail } from './emailQueue';
+import { deliverNotificationPush } from './pushQueue';
 import { SMTP_PASS_SECRET } from './mail';
 
 /**
@@ -19,6 +20,10 @@ export const onNotificationCreated = onDocumentCreated(
     if (!snapshot) return;
     await deliverNotificationEmail(snapshot.ref).catch((error) => {
       logger.error('[email] delivery failed', { notificationId: event.params.notificationId, error });
+    });
+    // Device notifications are best-effort and never affect the in-app record.
+    await deliverNotificationPush(event.params.notificationId).catch((error) => {
+      logger.error('[push] delivery failed', { notificationId: event.params.notificationId, error });
     });
   },
 );

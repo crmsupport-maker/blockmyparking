@@ -5,10 +5,12 @@ import { ArrowLeft, Mail, MailCheck } from 'lucide-react';
 import { AuthLayout } from '@/components/AuthLayout';
 import { Button } from '@/components/ui/Button';
 import { Alert, Field } from '@/components/ui/primitives';
+import { useI18n } from '@/context/LanguageContext';
 import { auth } from '@/lib/firebase';
 import { authErrorMessage, isEmail } from '@/lib/validation';
 
 export default function ForgotPasswordPage() {
+  const { locale } = useI18n();
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -31,7 +33,7 @@ export default function ForgotPasswordPage() {
       if (code === 'auth/user-not-found') {
         setSentTo(email.trim());
       } else {
-        setError(authErrorMessage(code));
+        setError(authErrorMessage(code, locale));
       }
     } finally {
       setSubmitting(false);

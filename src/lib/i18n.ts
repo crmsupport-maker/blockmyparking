@@ -57,6 +57,19 @@ const en: Dictionary = {
   'bookings.closed': 'Closed',
   'queue.title': 'Queue & response target',
   'queue.estimate': 'Estimate only, not a promise of a decision time.',
+  'auth.invalidCredentials': 'Incorrect email or password. Please try again.',
+  'auth.invalidEmail': 'That email address does not look right.',
+  'auth.emailInUse': 'An account with this email already exists. Try signing in instead.',
+  'auth.weakPassword': 'Password is too weak. Use at least 8 characters with a letter and a number.',
+  'auth.tooManyRequests': 'Too many attempts. Please wait a few minutes and try again.',
+  'auth.userDisabled': 'This account has been disabled. Please contact the administrator.',
+  'auth.network': 'Network error. Check your connection and try again.',
+  'auth.notAllowed': 'Email/password sign-in is not enabled for this Firebase project yet.',
+  'auth.missingEmail': 'Please enter your email address.',
+  'auth.generic': 'We could not complete that request. Please try again.',
+  'password.minLength': 'at least 8 characters',
+  'password.letter': 'a letter',
+  'password.number': 'a number',
 };
 
 const hi: Dictionary = {
@@ -98,6 +111,19 @@ const hi: Dictionary = {
   'bookings.closed': 'बंद',
   'queue.title': 'कतार और प्रतिक्रिया लक्ष्य',
   'queue.estimate': 'केवल अनुमान, निर्णय समय का वादा नहीं।',
+  'auth.invalidCredentials': 'ईमेल या पासवर्ड गलत है। कृपया फिर से प्रयास करें।',
+  'auth.invalidEmail': 'यह ईमेल पता सही नहीं लगता।',
+  'auth.emailInUse': 'इस ईमेल से खाता पहले से मौजूद है। कृपया साइन इन करें।',
+  'auth.weakPassword': 'पासवर्ड बहुत कमज़ोर है। कम से कम 8 अक्षर, एक अक्षर और एक अंक का प्रयोग करें।',
+  'auth.tooManyRequests': 'बहुत अधिक प्रयास। कृपया कुछ मिनट रुककर फिर प्रयास करें।',
+  'auth.userDisabled': 'यह खाता निष्क्रिय कर दिया गया है। कृपया व्यवस्थापक से संपर्क करें।',
+  'auth.network': 'नेटवर्क त्रुटि। कनेक्शन जाँचें और फिर प्रयास करें।',
+  'auth.notAllowed': 'इस Firebase प्रोजेक्ट में ईमेल/पासवर्ड साइन-इन अभी सक्षम नहीं है।',
+  'auth.missingEmail': 'कृपया अपना ईमेल पता दर्ज करें।',
+  'auth.generic': 'हम वह अनुरोध पूरा नहीं कर सके। कृपया फिर प्रयास करें।',
+  'password.minLength': 'कम से कम 8 अक्षर',
+  'password.letter': 'एक अक्षर',
+  'password.number': 'एक अंक',
 };
 
 const gu: Dictionary = {
@@ -139,6 +165,19 @@ const gu: Dictionary = {
   'bookings.closed': 'બંધ',
   'queue.title': 'કતાર અને પ્રતિભાવ લક્ષ્ય',
   'queue.estimate': 'ફક્ત અંદાજ, નિર્ણય સમયનું વચન નહીં.',
+  'auth.invalidCredentials': 'ઈમેલ અથવા પાસવર્ડ ખોટો છે. ફરી પ્રયાસ કરો.',
+  'auth.invalidEmail': 'આ ઈમેલ સરનામું સાચું લાગતું નથી.',
+  'auth.emailInUse': 'આ ઈમેલ સાથે ખાતું પહેલેથી છે. સાઇન ઇન કરો.',
+  'auth.weakPassword': 'પાસવર્ડ ખૂબ નબળો છે. ઓછામાં ઓછા 8 અક્ષર, એક અક્ષર અને એક અંક વાપરો.',
+  'auth.tooManyRequests': 'ઘણા બધા પ્રયાસો. થોડી મિનિટ રાહ જોઈ ફરી પ્રયાસ કરો.',
+  'auth.userDisabled': 'આ ખાતું બંધ કરવામાં આવ્યું છે. એડમિનિસ્ટ્રેટરનો સંપર્ક કરો.',
+  'auth.network': 'નેટવર્ક ભૂલ. કનેક્શન ચકાસો અને ફરી પ્રયાસ કરો.',
+  'auth.notAllowed': 'આ Firebase પ્રોજેક્ટમાં ઈમેલ/પાસવર્ડ સાઇન-ઇન હજુ ચાલુ નથી.',
+  'auth.missingEmail': 'કૃપા કરી તમારું ઈમેલ સરનામું દાખલ કરો.',
+  'auth.generic': 'અમે એ વિનંતી પૂરી કરી શક્યા નહીં. ફરી પ્રયાસ કરો.',
+  'password.minLength': 'ઓછામાં ઓછા 8 અક્ષર',
+  'password.letter': 'એક અક્ષર',
+  'password.number': 'એક અંક',
 };
 
 const mr: Dictionary = {
@@ -180,6 +219,19 @@ const mr: Dictionary = {
   'bookings.closed': 'बंद',
   'queue.title': 'रांग आणि प्रतिसाद लक्ष्य',
   'queue.estimate': 'फक्त अंदाज, निर्णयाच्या वेळेचे वचन नाही.',
+  'auth.invalidCredentials': 'ईमेल किंवा पासवर्ड चुकीचा आहे. पुन्हा प्रयत्न करा.',
+  'auth.invalidEmail': 'हा ईमेल पत्ता योग्य वाटत नाही.',
+  'auth.emailInUse': 'या ईमेलसह खाते आधीच आहे. साइन इन करा.',
+  'auth.weakPassword': 'पासवर्ड खूप कमजोर आहे. किमान 8 अक्षरे, एक अक्षर आणि एक अंक वापरा.',
+  'auth.tooManyRequests': 'खूप प्रयत्न झाले. काही मिनिटे थांबून पुन्हा प्रयत्न करा.',
+  'auth.userDisabled': 'हे खाते बंद केले आहे. कृपया प्रशासकाशी संपर्क करा.',
+  'auth.network': 'नेटवर्क त्रुटी. कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.',
+  'auth.notAllowed': 'या Firebase प्रकल्पात ईमेल/पासवर्ड साइन-इन अद्याप सुरू नाही.',
+  'auth.missingEmail': 'कृपया तुमचा ईमेल पत्ता टाका.',
+  'auth.generic': 'आम्ही ती विनंती पूर्ण करू शकलो नाही. पुन्हा प्रयत्न करा.',
+  'password.minLength': 'किमान 8 अक्षरे',
+  'password.letter': 'एक अक्षर',
+  'password.number': 'एक अंक',
 };
 
 export const DICTIONARIES: Record<Locale, Dictionary> = { en, hi, gu, mr };

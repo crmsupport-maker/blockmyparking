@@ -441,6 +441,10 @@ export interface NotificationDoc {
   readAt: Timestamp | null;
   createdAt: Timestamp;
   email: EmailPayload | null;
+  /** Device-notification delivery state (server-managed). */
+  pushState?: 'pending' | 'sent' | 'skipped' | 'failed';
+  pushAttempts?: number;
+  pushSummary?: string;
 }
 
 export interface AuditLogDoc {

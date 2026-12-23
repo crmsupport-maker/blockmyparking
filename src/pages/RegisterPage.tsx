@@ -6,6 +6,7 @@ import { AuthLayout } from '@/components/AuthLayout';
 import { Button } from '@/components/ui/Button';
 import { Alert, Field, FullscreenLoader, Spinner } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/LanguageContext';
 import { useToast } from '@/context/ToastContext';
 import { usePublicCatalog } from '@/hooks/useCatalog';
 import { api } from '@/lib/api';
@@ -24,6 +25,7 @@ type Errors = Record<string, string>;
 
 export default function RegisterPage() {
   const { status, user, profile, homePath, refreshProfile } = useAuth();
+  const { locale } = useI18n();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const toast = useToast();
@@ -102,7 +104,7 @@ export default function RegisterPage() {
     if (flatErr) next.flatNumber = flatErr;
     if (!completing) {
       if (!isEmail(form.email)) next.email = 'Enter a valid email address.';
-      const pw = passwordIssues(form.password);
+      const pw = passwordIssues(form.password, locale);
       if (pw.length > 0) next.password = `Password needs ${pw.join(', ')}.`;
       if (form.confirmPassword !== form.password) next.confirmPassword = 'Passwords do not match.';
     }
@@ -135,7 +137,7 @@ export default function RegisterPage() {
           createdUid = cred.user.uid;
           await updateProfile(cred.user, { displayName: payload.fullName }).catch(() => undefined);
         } catch (error) {
-          setErrors({ form: authErrorMessage((error as { code?: string })?.code ?? '') });
+          setErrors({ form: authErrorMessage((error as { code?: string })?.code ?? '', locale) });
           return;
         }
         try {
@@ -175,7 +177,7 @@ export default function RegisterPage() {
     }
   };
 
-  const pwIssues = passwordIssues(form.password);
+  const pwIssues = passwordIssues(form.password, locale);
 
   return (
     <AuthLayout

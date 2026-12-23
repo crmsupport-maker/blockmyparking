@@ -7,6 +7,7 @@ import { api } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Alert, Badge } from '@/components/ui/primitives';
 import { Brand, RatnaCorpLockup } from '@/components/Brand';
+import { useI18n } from '@/context/LanguageContext';
 import { getErrorMessage } from '@/lib/utils';
 import { passwordIssues } from '@/lib/validation';
 import type { InvitationPreview } from '@/types';
@@ -33,6 +34,7 @@ function tokenFromInput(value: string): string {
 
 export default function InvitePage() {
   const { token: routeToken } = useParams();
+  const { locale } = useI18n();
   const navigate = useNavigate();
   const [manual, setManual] = useState('');
   const [token, setToken] = useState(routeToken ?? '');
@@ -73,7 +75,7 @@ export default function InvitePage() {
     };
   }, [token]);
 
-  const passwordProblems = useMemo(() => passwordIssues(password), [password]);
+  const passwordProblems = useMemo(() => passwordIssues(password, locale), [password, locale]);
   const canActivate =
     preview?.valid === true && password.length > 0 && passwordProblems.length === 0 && password === confirm && !activating;
 

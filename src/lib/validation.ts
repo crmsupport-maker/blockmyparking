@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, translateOr, type Locale } from './i18n';
+
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const MOBILE_RE = /^\+?[0-9][0-9\s-]{7,16}$/;
 export const CUSTOMER_CODE_RE = /^[A-Za-z0-9][A-Za-z0-9/-]{1,29}$/;
@@ -19,11 +21,11 @@ export function isCustomerCode(value: string): boolean {
   return CUSTOMER_CODE_RE.test(value.trim());
 }
 
-export function passwordIssues(password: string): string[] {
+export function passwordIssues(password: string, locale: Locale = DEFAULT_LOCALE): string[] {
   const issues: string[] = [];
-  if (password.length < 8) issues.push('at least 8 characters');
-  if (!/[A-Za-z]/.test(password)) issues.push('a letter');
-  if (!/[0-9]/.test(password)) issues.push('a number');
+  if (password.length < 8) issues.push(translateOr(locale, 'password.minLength', 'at least 8 characters'));
+  if (!/[A-Za-z]/.test(password)) issues.push(translateOr(locale, 'password.letter', 'a letter'));
+  if (!/[0-9]/.test(password)) issues.push(translateOr(locale, 'password.number', 'a number'));
   return issues;
 }
 
@@ -34,30 +36,22 @@ export function validateRequired(value: string, label: string, min = 1, max = 20
   return null;
 }
 
-/** Converts Firebase Auth error codes into human-friendly copy. */
-export function authErrorMessage(code: string): string {
-  switch (code) {
-    case 'auth/invalid-credential':
-    case 'auth/wrong-password':
-    case 'auth/user-not-found':
-      return 'Incorrect email or password. Please try again.';
-    case 'auth/invalid-email':
-      return 'That email address does not look right.';
-    case 'auth/email-already-in-use':
-      return 'An account with this email already exists. Try signing in instead.';
-    case 'auth/weak-password':
-      return 'Password is too weak. Use at least 8 characters with a letter and a number.';
-    case 'auth/too-many-requests':
-      return 'Too many attempts. Please wait a few minutes and try again.';
-    case 'auth/user-disabled':
-      return 'This account has been disabled. Please contact the administrator.';
-    case 'auth/network-request-failed':
-      return 'Network error. Check your connection and try again.';
-    case 'auth/operation-not-allowed':
-      return 'Email/password sign-in is not enabled for this Firebase project yet.';
-    case 'auth/missing-email':
-      return 'Please enter your email address.';
-    default:
-      return 'We could not complete that request. Please try again.';
-  }
+const AUTH_ERROR_KEYS: Record<string, string> = {
+  'auth/invalid-credential': 'auth.invalidCredentials',
+  'auth/wrong-password': 'auth.invalidCredentials',
+  'auth/user-not-found': 'auth.invalidCredentials',
+  'auth/invalid-email': 'auth.invalidEmail',
+  'auth/email-already-in-use': 'auth.emailInUse',
+  'auth/weak-password': 'auth.weakPassword',
+  'auth/too-many-requests': 'auth.tooManyRequests',
+  'auth/user-disabled': 'auth.userDisabled',
+  'auth/network-request-failed': 'auth.network',
+  'auth/operation-not-allowed': 'auth.notAllowed',
+  'auth/missing-email': 'auth.missingEmail',
+};
+
+/** Converts Firebase Auth error codes into human-friendly, localised copy. */
+export function authErrorMessage(code: string, locale: Locale = DEFAULT_LOCALE): string {
+  const key = AUTH_ERROR_KEYS[code] ?? 'auth.generic';
+  return translateOr(locale, key, 'We could not complete that request. Please try again.');
 }

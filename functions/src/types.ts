@@ -392,4 +392,9 @@ export interface NotificationDoc {
   readAt: Timestamp | null;
   createdAt: Timestamp;
   email: EmailPayload | null;
+  /** Device-notification delivery state (drained by pushQueue.ts). */
+  pushState?: 'pending' | 'sent' | 'skipped' | 'failed';
+  pushAttempts?: number;
+  pushSummary?: string;
+  pushUpdatedAt?: Timestamp;
 }

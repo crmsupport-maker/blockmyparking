@@ -125,5 +125,8 @@ export function buildNotification(input: NewNotification, now: Timestamp = Times
     readAt: null,
     createdAt: now,
     email,
+    // Drained by pushQueue.ts (device notifications); 'pending' until then.
+    pushState: 'pending',
+    pushAttempts: 0,
   };
 }

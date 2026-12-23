@@ -2,9 +2,11 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { applyExpressShims, NON_CALLABLE_EXPORTS, resolveModuleExports } from './_backend';
 import * as callablesModule from '../functions/src/index';
 import * as emailQueueModule from '../functions/src/emailQueue';
+import * as pushQueueModule from '../functions/src/pushQueue';
 
 type CallableHandler = (req: VercelRequest, res: VercelResponse) => Promise<void>;
 type EmailQueue = { processPendingEmails?: (limit: number) => Promise<{ sent: number; failed: number }> };
+type PushQueue = { processPendingPushes?: (limit: number) => Promise<{ sent: number; skipped: number; failed: number }> };
 
 interface EndpointShape {
   callableTrigger?: unknown;
@@ -26,7 +28,9 @@ function isCallableHandler(handler: unknown): handler is CallableHandler {
 
 const callables = resolveModuleExports<Record<string, unknown>>(callablesModule);
 const emailQueue = resolveModuleExports<EmailQueue>(emailQueueModule);
+const pushQueue = resolveModuleExports<PushQueue>(pushQueueModule);
 const processPendingEmails = emailQueue.processPendingEmails;
+const processPendingPushes = pushQueue.processPendingPushes;
 
 /**
  * Free-mode callable dispatcher (SPARK plan + Vercel):
@@ -55,8 +59,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   req.body = { data: body.data ?? {} };
   await callable(req, res);
 
-  // No Firestore triggers on Vercel: drain queued notification emails inline.
-  if (res.statusCode < 400 && processPendingEmails) {
-    await processPendingEmails(5).catch(() => undefined);
+  // No Firestore triggers on Vercel: drain queued notification emails and
+  // device notifications inline.
+  if (res.statusCode < 400) {
+    if (processPendingEmails) await processPendingEmails(5).catch(() => undefined);
+    if (processPendingPushes) await processPendingPushes(3).catch(() => undefined);
   }
 }

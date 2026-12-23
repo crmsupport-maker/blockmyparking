@@ -50,7 +50,7 @@ counters · rateLimits · fileBlobs · pushSubscriptions (server-only)
 `docRef (BMP/AL/... or BMP/DOC/YYYY/NNNNN), type (allotment_letter|customer_document), label, userId, bookingId, allocationId, projectId/Name, slotId, parkingNumber, version, status (active|superseded|revoked), fileName, mimeType, size, storagePath, storageProvider, uploadStatus, generatedAt/By/Name, supersededAt, revokedAt/Reason, createdAt`.
 
 ## notifications
-`userId, type, title, message, bookingId, documentId, slotId, parkingNumber, read, readAt, createdAt, email{to,subject,html,text,status(pending|sending|sent|failed|skipped),provider,sentAt,error,attempts,lastAttemptAt,claimedAt,nextRetryAt}`.
+`userId, type, title, message, bookingId, documentId, slotId, parkingNumber, read, readAt, createdAt, email{to,subject,html,text,status(pending|sending|sent|failed|skipped),provider,sentAt,error,attempts,lastAttemptAt,claimedAt,nextRetryAt}, pushState(pending|sent|skipped|failed), pushAttempts, pushSummary, pushUpdatedAt`.
 
 ## auditLogs
 `actor{uid,name,role}, action, entityType, entityId, projectId, summary, metadata, request{ip,userAgent}, createdAt`. Append-only; Admin/Developer read only.
@@ -92,7 +92,9 @@ counters · rateLimits · fileBlobs · pushSubscriptions (server-only)
 4. `parkingSlots`: projectId + blockId + basementId + isActive
 5. `bookings`: status + expiresAt
 6. `bookings`: userId + isActive
-7. `notifications`: userId + createdAt desc
+7. `bookings`: projectId + isActive
+8. `notifications`: userId + createdAt desc
+9. `notifications`: pushState + createdAt asc (web push drain)
 
 ## Key data flows
 - **Booking:** `lockSlot` (slot transaction) → `createBooking` (slot pending, booking submitted, counter) → review → `approveBooking` (allocation + slot allocated + user counters) → letter document.
