@@ -190,6 +190,12 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Web push subscriptions: managed only by the push callables. Endpoints
+    // and encryption keys are device secrets and are never readable by clients.
+    match /pushSubscriptions/{subscriptionId} {
+      allow read, write: if false;
+    }
+
     // Explicit catch-all deny.
     match /{document=**} {
       allow read, write: if false;

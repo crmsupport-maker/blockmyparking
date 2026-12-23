@@ -3,6 +3,8 @@ import { Building2, CheckCircle2, Mail, MapPin, Phone, Save, ShieldCheck, UserRo
 import { Button } from '@/components/ui/Button';
 import { Alert, Field, PageHeader } from '@/components/ui/primitives';
 import { HouseholdVehiclesCard } from '@/components/features/HouseholdVehiclesCard';
+import { DeviceNotificationsCard } from '@/components/features/DeviceNotificationsCard';
+import { LanguageCard } from '@/components/features/LanguageCard';
 import { RolePill } from '@/components/StatusPills';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -118,6 +120,11 @@ export default function ProfilePage() {
       />
 
       <HouseholdVehiclesCard />
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <LanguageCard />
+        <DeviceNotificationsCard />
+      </div>
 
       <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
         <section className="card p-5 sm:p-6">

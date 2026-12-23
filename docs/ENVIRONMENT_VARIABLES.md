@@ -21,6 +21,7 @@ and forces production defaults.
 | `VITE_FIREBASE_MEASUREMENT_ID` | Optional | Enables Analytics in non-emulator builds when present. |
 | `VITE_FUNCTIONS_REGION` | Yes | `asia-south1` (must match `REGION` in `functions/src/config.ts`). |
 | `VITE_USE_EMULATORS` | Local only | `true` connects Auth/Firestore/Functions emulators. Never `true` in Vercel. |
+| `VITE_VAPID_PUBLIC_KEY` | Optional | Enables the device-notification card (`public/sw.js`). Without it, in-app notifications and email still work and the card explains push is unconfigured. The matching private key stays server-side and is never committed. |
 
 `.env.production` (committed):
 

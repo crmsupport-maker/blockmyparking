@@ -8,9 +8,9 @@ projects ──< blocks ──< basements ──< parkingSlots ──< bookings 
                                         │                  │
                                         └──── documents <───┘
 users ──< bookings / allocations / documents / notifications
-systemSettings (general, booking, notifications, permissions, rolePermissions, eligibility)
+systemSettings (general, booking, notifications, permissions, rolePermissions, eligibility, sla)
 customerInvitations · permissionPresets · layoutImports · contactMessages
-counters · rateLimits · fileBlobs (server-only)
+counters · rateLimits · fileBlobs · pushSubscriptions (server-only)
 ```
 
 ## users
@@ -39,7 +39,7 @@ counters · rateLimits · fileBlobs (server-only)
 `id, parkingId, projectId, blockId, basementId, parkingNumber, slotType, floorOrZone, row, col, dimensions, notes, status (available|locked|pending|approved|allocated|occupied|reserved|unavailable), isActive, lockedBy/At/ExpiresAt, pendingUserId/pendingExpiresAt, activeBookingId, allocatedTo/Name/At, allocationId, statusNote/At/By, unitType, residentialUnitNumber, generatedFromConfig, generationBatchId, layoutImportId, model3d{x,y,z,nodeName}, timestamps, createdBy/updatedBy`.
 
 ## bookings
-`bookingRef (BMP-YYYY-NNNNNN), userId, customer snapshot (name/email/communicationEmail/mobile/code), project/block/basement snapshots, slotId, parkingNumber, slotType, floorOrZone, dimensions, flatNumber, note, status (submitted|pending_review|approved|rejected|expired|cancelled|allocated|occupied), isActive, allocationId/Ref, documentId/Ref, rejectionReason, cancellationReason, createdAt/updatedAt/submittedAt, expiresAt, reviewedAt/By/Name, approvedAt/By/Name, timeline[]`.
+`bookingRef (BMP-YYYY-NNNNNN), userId, customer snapshot (name/email/communicationEmail/mobile/code), project/block/basement snapshots, slotId, parkingNumber, slotType, floorOrZone, dimensions, flatNumber, note, status (submitted|pending_review|approved|rejected|expired|cancelled|allocated|occupied), isActive, queuePriority (manual 0–10 priority, audit-logged), allocationId/Ref, documentId/Ref, rejectionReason, cancellationReason, createdAt/updatedAt/submittedAt, expiresAt, reviewedAt/By/Name, approvedAt/By/Name, timeline[]`.
 
 ## allocations
 `allocationRef (ALC-YYYY-NNNNNN), bookingId/Ref, userId, customer snapshot, project/block/basement, slotId, parkingNumber, slotType, flatNumber, status (active|revoked|transferred), allocatedAt/By/Name, releasedAt/By, releaseReason, replacedByAllocationId, supersedesAllocationId, documentId, timestamps`.
@@ -60,6 +60,7 @@ counters · rateLimits · fileBlobs (server-only)
 - `permissions`: editorCanManageInventory/ReviewBookings/UploadDocuments/ViewReports.
 - `rolePermissions`: `matrix{role: {permissionId: boolean}}`, updatedBy/At/Name.
 - `eligibility`: global BHK fallback `bhkEntitlements`.
+- `sla`: acknowledgementMinutes, decisionMinutes, businessHoursOnly, businessHours{startHour,endHour,days}, holidays[], timezoneOffsetMinutes, updatedBy/At/Name.
 
 ## customerInvitations
 `tokenHash (SHA-256 only), customerName, email, mobile, customerCode, project/block/flat, basementIds/Names, bhkType, maxEntitlement, notes, status (draft|sent|opened|activated|booking_submitted|completed|expired|revoked), createdBy/Name, createdAt/updatedAt, expiresAt, sentAt, openedAt, activatedAt, usedAt, revokedAt/Reason, userId, bookingId, emailLogs[]`.
@@ -77,6 +78,7 @@ counters · rateLimits · fileBlobs (server-only)
 - `counters/{bookingRef|allocationRef|documentRef|docVersion_<bookingId>|customerDocumentRef|customerRef}`: `{ seq }` used inside transactions.
 - `rateLimits/{key_action}`: `{ count, windowStart, updatedAt }` sliding windows.
 - `fileBlobs/{sha256(path)[0..40]}` + `parts/*`: chunked file bytes when `FILE_STORAGE=firestore`. Denied to all clients.
+- `pushSubscriptions/{sha256(endpoint)[0..32]}`: `{ userId, endpoint, keys{p256dh,auth}, userAgent, createdAt, updatedAt }`. Written only by the push callables; never readable by clients.
 
 ## Auth custom claims
 `{ role, status }` for everyone; Viewers also carry `{ projectId, blockId }` so parking reads can be scoped without per-document lookups. Claims are derived from the profile and refreshed when stale.

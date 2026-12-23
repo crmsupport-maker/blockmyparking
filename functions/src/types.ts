@@ -250,6 +250,8 @@ export interface BookingDoc {
   isActive: boolean;
   allocationId: string | null;
   allocationRef: string | null;
+  /** Manual queue priority (higher first), audit-logged when changed. */
+  queuePriority?: number | null;
   documentId: string | null;
   documentRef: string | null;
   rejectionReason: string | null;

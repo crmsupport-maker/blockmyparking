@@ -23,6 +23,8 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  Shuffle,
+  Timer,
   UserCog,
   UserRound,
   Users,
@@ -30,6 +32,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/LanguageContext';
 import { OnboardingChecklistCard, OnboardingProvider, useOnboarding } from '@/components/features/onboarding/OnboardingContext';
 import { ContextualHelp } from '@/components/features/onboarding/ContextualHelp';
 import { useSettings } from '@/hooks/useAdminData';
@@ -102,23 +105,23 @@ function Breadcrumbs({ nav, role, homePath }: { nav: NavSection[]; role: Role; h
   );
 }
 
-function buildNav(role: Role, settings: AllSettings): NavSection[] {
+function buildNav(role: Role, settings: AllSettings, t: (key: string) => string): NavSection[] {
   if (role === 'viewer') {
     return [
       {
         title: 'My parking',
         items: [
-          { to: '/portal', label: 'Overview', icon: LayoutDashboard, end: true },
-          { to: '/portal/find', label: 'Find parking', icon: Search },
-          { to: '/portal/bookings', label: 'My requests', icon: ClipboardList },
-          { to: '/portal/documents', label: 'Documents', icon: FileText },
+          { to: '/portal', label: t('nav.overview'), icon: LayoutDashboard, end: true },
+          { to: '/portal/find', label: t('nav.findParking'), icon: Search },
+          { to: '/portal/bookings', label: t('nav.myRequests'), icon: ClipboardList },
+          { to: '/portal/documents', label: t('nav.documents'), icon: FileText },
         ],
       },
       {
         title: 'Account',
         items: [
-          { to: '/portal/notifications', label: 'Notifications', icon: Bell },
-          { to: '/portal/profile', label: 'My profile', icon: UserRound },
+          { to: '/portal/notifications', label: t('nav.notifications'), icon: Bell },
+          { to: '/portal/profile', label: t('nav.profile'), icon: UserRound },
         ],
       },
     ];
@@ -148,6 +151,8 @@ function buildNav(role: Role, settings: AllSettings): NavSection[] {
         items: [
           { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
           { to: '/admin/bookings', label: 'Booking requests', icon: ClipboardList },
+          { to: '/admin/reassignments', label: 'Reassignment & swap', icon: Shuffle },
+          { to: '/admin/sla', label: 'SLA dashboard', icon: Timer },
           { to: '/admin/inventory', label: 'Parking inventory', icon: CarFront },
           { to: '/admin/projects', label: 'Projects & blocks', icon: Building2 },
           { to: '/admin/eligibility', label: 'Parking eligibility', icon: CarFront },
@@ -189,6 +194,8 @@ function buildNav(role: Role, settings: AllSettings): NavSection[] {
       items: [
         { to: '/admin', label: 'Admin overview', icon: LayoutDashboard, end: true },
         { to: '/admin/bookings', label: 'Booking requests', icon: ClipboardList },
+        { to: '/admin/reassignments', label: 'Reassignment & swap', icon: Shuffle },
+        { to: '/admin/sla', label: 'SLA dashboard', icon: Timer },
         { to: '/admin/inventory', label: 'Parking inventory', icon: CarFront },
         { to: '/admin/projects', label: 'Projects & blocks', icon: Building2 },
         { to: '/admin/eligibility', label: 'Parking eligibility', icon: CarFront },
@@ -323,6 +330,7 @@ function SidebarBody({ nav, onNavigate, collapsed = false }: { nav: NavSection[]
 
 function AppShellInner() {
   const { profile, role, signOut, homePath, hasPerm } = useAuth();
+  const { t } = useI18n();
   const onboarding = useOnboarding();
   const { settings } = useSettings(role !== 'viewer');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -344,7 +352,7 @@ function AppShellInner() {
     }
   }, [collapsed]);
 
-  const nav = useMemo(() => (role ? buildNav(role, settings) : []), [role, settings]);
+  const nav = useMemo(() => (role ? buildNav(role, settings, t) : []), [role, settings, t]);
 
   if (!role || !profile) return null;
 

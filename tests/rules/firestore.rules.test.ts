@@ -101,6 +101,9 @@ const seed = {
   rateLimits: {
     'lockSlot:viewer-1': { count: 3 },
   },
+  pushSubscriptions: {
+    'push-1': { userId: VIEWER_1, endpoint: 'https://push.example/device-1' },
+  },
 };
 
 async function seedData() {
@@ -163,6 +166,7 @@ describe('unauthenticated clients', () => {
       ['systemSettings', 'general'],
       ['counters', 'bookingRef'],
       ['rateLimits', 'lockSlot:viewer-1'],
+      ['pushSubscriptions', 'push-1'],
     ];
     for (const [col, id] of targets) {
       await assertFails(getDoc(doc(db, col, id)));
@@ -264,6 +268,7 @@ describe('viewer reads', () => {
       ['systemSettings', 'booking'],
       ['counters', 'bookingRef'],
       ['rateLimits', 'lockSlot:viewer-1'],
+      ['pushSubscriptions', 'push-1'],
     ] as const) {
       await assertFails(getDoc(doc(db, col, id)));
       await assertFails(getDocs(collection(db, col)));
@@ -332,6 +337,8 @@ describe('blocked client writes', () => {
     await assertFails(updateDoc(doc(db, 'contactMessages', 'msg-1'), { status: 'resolved' }));
     await assertFails(setDoc(doc(db, 'counters', 'bookingRef'), { seq: 0 }));
     await assertFails(setDoc(doc(db, 'rateLimits', 'x'), { count: 0 }));
+    await assertFails(setDoc(doc(db, 'pushSubscriptions', 'push-2'), { userId: VIEWER_1, endpoint: 'https://push.example/device-2' }));
+    await assertFails(updateDoc(doc(db, 'pushSubscriptions', 'push-1'), { userId: VIEWER_2 }));
   });
 
   it('staff cannot bypass Cloud Functions to write data from the client SDK', async () => {
@@ -385,6 +392,7 @@ describe('staff reads', () => {
       ['contactMessages', 'msg-1'],
       ['counters', 'bookingRef'],
       ['rateLimits', 'lockSlot:viewer-1'],
+      ['pushSubscriptions', 'push-1'],
     ] as const) {
       await assertFails(getDoc(doc(db, col, id)));
       await assertFails(getDocs(collection(db, col)));
@@ -402,6 +410,7 @@ describe('staff reads', () => {
       await assertFails(getDoc(doc(db, 'counters', 'bookingRef')));
       await assertFails(getDoc(doc(db, 'rateLimits', 'lockSlot:viewer-1')));
       await assertFails(getDocs(collection(db, 'counters')));
+      await assertFails(getDoc(doc(db, 'pushSubscriptions', 'push-1')));
     }
   });
 

@@ -115,6 +115,7 @@ import type {
   GeneralSettings,
   InvitationPreview,
   LayoutImportRecord,
+  MyQueueStatus,
   NotificationSettings,
   ParkingPlan,
   PermissionCentreData,
@@ -124,6 +125,9 @@ import type {
   ResidentialUnitRow,
   Role,
   SettingsSection,
+  SlaOverview,
+  SlaPolicy,
+  SwapResult,
   SweepResult,
   SystemHealth,
 } from '@/types';
@@ -273,6 +277,8 @@ export const api = {
     callApi<typeof payload, { status: string; message: string }>('cancelBooking', payload),
   reassignBooking: (payload: { bookingId: string; newSlotId: string; note?: string }) =>
     callApi<typeof payload, ReassignResult>('reassignBooking', payload),
+  swapBookingSlots: (payload: { bookingAId: string; bookingBId: string; note?: string }) =>
+    callApi<typeof payload, SwapResult>('swapBookingSlots', payload),
   revokeAllocation: (payload: { bookingId: string; reason: string }) =>
     callApi<typeof payload, { status: string; message: string }>('revokeAllocation', payload),
 
@@ -324,6 +330,22 @@ export const api = {
     callApi<typeof payload, { vehicleId: string; registrationNumber: string; message: string }>('saveMyVehicle', payload),
   deleteMyVehicle: (payload: { vehicleId: string }) =>
     callApi<typeof payload, { message: string }>('deleteMyVehicle', payload),
+  // SLA visibility & queue transparency
+  saveSlaPolicy: (payload: { policy: SlaPolicy }) =>
+    callApi<typeof payload, { policy: SlaPolicy; message: string }>('saveSlaPolicy', payload),
+  getSlaPolicy: () =>
+    callApi<Record<string, never>, { policy: SlaPolicy; configured: boolean }>('getSlaPolicy'),
+  getSlaOverview: () => callApi<Record<string, never>, SlaOverview>('getSlaOverview'),
+  getMyQueueStatus: (payload: { bookingId: string }) =>
+    callApi<typeof payload, MyQueueStatus>('getMyQueueStatus', payload),
+  setBookingQueuePriority: (payload: { bookingId: string; priority: number; reason?: string }) =>
+    callApi<typeof payload, { message: string }>('setBookingQueuePriority', payload),
+  // Device notifications (web push subscriptions are validated server-side)
+  savePushSubscription: (payload: { subscription: { endpoint: string; keys: { p256dh: string; auth: string } } }) =>
+    callApi<typeof payload, { subscriptionId: string; message: string }>('savePushSubscription', payload),
+  deletePushSubscription: (payload: { endpoint: string }) =>
+    callApi<typeof payload, { removed: boolean; message: string }>('deletePushSubscription', payload),
+
   saveOnboardingProgress: (payload: {
     role: string;
     reset?: boolean;

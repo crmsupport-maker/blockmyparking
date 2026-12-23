@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, CalendarClock, CarFront, CheckCircle2, ClipboardList, Clock, FileText, MapPin, Search, XCircle } from 'lucide-react';
 import { EmptyState, ListSkeleton, PageHeader } from '@/components/ui/primitives';
 import { BookingStatusPill } from '@/components/StatusPills';
+import { QueueStatusChip } from '@/components/features/QueueStatusCard';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/context/AuthContext';
 import { useMyDocuments } from '@/hooks/useDocuments';
@@ -176,6 +177,7 @@ function BookingCard({ booking, hasLetter }: { booking: BookingDoc; hasLetter: b
                   <FileText className="h-3 w-3" aria-hidden /> Letter ready
                 </span>
               ) : null}
+              {isActive ? <QueueStatusChip bookingId={booking.id} /> : null}
             </div>
             <p className="mt-1.5 text-[13px] font-medium text-ink-500">
               <span className="font-mono text-[12px] text-ink-400">{booking.bookingRef}</span> · {SLOT_TYPE_META[booking.slotType]?.label ?? booking.slotType}

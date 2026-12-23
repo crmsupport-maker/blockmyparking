@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { Brand } from '@/components/Brand';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { LanguageProvider } from '@/context/LanguageContext';
 import { ToastProvider } from '@/context/ToastContext';
 import { FullscreenLoader } from '@/components/ui/primitives';
 import type { Role } from '@/types';
@@ -44,6 +45,8 @@ import AdminMessagesPage from '@/pages/admin/AdminMessagesPage';
 import AdminSettingsPage from '@/pages/admin/AdminSettingsPage';
 import AdminEligibilityPage from '@/pages/admin/AdminEligibilityPage';
 import AdminInvitationsPage from '@/pages/admin/AdminInvitationsPage';
+import AdminSlaPage from '@/pages/admin/AdminSlaPage';
+import AdminReassignmentsPage from '@/pages/admin/AdminReassignmentsPage';
 
 import DeveloperOverviewPage from '@/pages/developer/DeveloperOverviewPage';
 import DeveloperUsersPage from '@/pages/developer/DeveloperUsersPage';
@@ -110,8 +113,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <ToastProvider>
-        <AuthProvider>
-          <ScrollToTop />
+        <LanguageProvider>
+          <AuthProvider>
+            <ScrollToTop />
           <Routes>
             {/* Public */}
             <Route path="/" element={<LandingPage />} />
@@ -178,6 +182,8 @@ export default function App() {
             >
               <Route index element={<AdminOverviewPage />} />
               <Route path="bookings" element={<AdminBookingsPage />} />
+              <Route path="reassignments" element={<AdminReassignmentsPage />} />
+              <Route path="sla" element={<AdminSlaPage />} />
               <Route path="inventory" element={<AdminInventoryPage />} />
               <Route path="projects" element={<AdminProjectsPage />} />
               <Route path="eligibility" element={<AdminEligibilityPage />} />
@@ -211,7 +217,8 @@ export default function App() {
 
             <Route path="*" element={<PublicNotFound />} />
           </Routes>
-        </AuthProvider>
+          </AuthProvider>
+        </LanguageProvider>
       </ToastProvider>
     </BrowserRouter>
   );

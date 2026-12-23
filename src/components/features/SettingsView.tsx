@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Bell,
   Building2,
@@ -12,6 +13,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  Timer,
   UserCog,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -20,6 +22,7 @@ import { Alert, Field, PageHeader, Spinner } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { useSettings } from '@/hooks/useAdminData';
+import { useSlaPolicy } from '@/hooks/useSla';
 import { api } from '@/lib/api';
 import { cn, formatDateTime, getErrorMessage } from '@/lib/utils';
 import {
@@ -36,16 +39,28 @@ import type {
   NotificationSettings,
   PermissionSettings,
   SettingsSection,
+  SlaPolicy,
   SweepResult,
 } from '@/types';
 
-type SectionKey = 'general' | 'booking' | 'notifications' | 'permissions';
+type SectionKey = 'general' | 'booking' | 'notifications' | 'sla' | 'permissions';
 
 const SECTION_TABS: { key: SectionKey; label: string; icon: typeof Building2 }[] = [
   { key: 'general', label: 'General & letter', icon: Building2 },
   { key: 'booking', label: 'Booking rules', icon: CalendarClock },
   { key: 'notifications', label: 'Notifications', icon: Bell },
+  { key: 'sla', label: 'SLA targets', icon: Timer },
   { key: 'permissions', label: 'Editor permissions', icon: UserCog },
+];
+
+const WEEKDAYS = [
+  { value: 1, label: 'Mon' },
+  { value: 2, label: 'Tue' },
+  { value: 3, label: 'Wed' },
+  { value: 4, label: 'Thu' },
+  { value: 5, label: 'Fri' },
+  { value: 6, label: 'Sat' },
+  { value: 0, label: 'Sun' },
 ];
 
 function shallowEqual<T extends object>(a: T, b: T): boolean {
@@ -73,19 +88,25 @@ function useSyncedForm<T extends object>(serverValue: T): [T, React.Dispatch<Rea
 export function SettingsView({ scope }: { scope: 'admin' | 'developer' }) {
   const { hasPerm } = useAuth();
   const { settings, loaded, error } = useSettings(true);
+  const [searchParams] = useSearchParams();
 
   const canGeneral = hasPerm('settings.general');
   const canBookingLimited = hasPerm('settings.booking.limited');
   const canBookingFull = hasPerm('settings.booking');
   const canNotifications = hasPerm('settings.notifications');
+  const canSla = hasPerm('settings.update');
   const canPermissions = hasPerm('settings.permissions');
 
   const tabLocked: Record<SectionKey, boolean> = {
     general: !canGeneral,
     booking: !canBookingLimited && !canBookingFull,
     notifications: !canNotifications,
+    sla: !canSla,
     permissions: !canPermissions,
   };
+
+  const requestedTab = searchParams.get('tab') as SectionKey | null;
+  const defaultTab = requestedTab && SECTION_TABS.some((tab) => tab.key === requestedTab) ? requestedTab : 'general';
 
   return (
     <div className="space-y-6">
@@ -110,7 +131,7 @@ export function SettingsView({ scope }: { scope: 'admin' | 'developer' }) {
           <Spinner /> Loading live settings…
         </div>
       ) : (
-        <Tabs defaultValue="general" className="space-y-5">
+        <Tabs key={defaultTab} defaultValue={defaultTab} className="space-y-5">
           <TabsList className="w-full justify-start sm:w-auto">
             {SECTION_TABS.map((tab) => {
               const Icon = tab.icon;
@@ -172,6 +193,20 @@ export function SettingsView({ scope }: { scope: 'admin' | 'developer' }) {
                 <NotificationsForm settings={settings} scope={scope} />
               ) : (
                 <ReadOnlyNotice>Only Admins and Developers can change notification settings.</ReadOnlyNotice>
+              )}
+            </SectionShell>
+          </TabsContent>
+
+          <TabsContent value="sla">
+            <SectionShell
+              icon={<Timer className="h-4.5 w-4.5" />}
+              title="SLA & response targets"
+              description="Published targets for acknowledging and deciding parking requests. They drive the resident queue card, the SLA dashboard and overdue alerts. Estimates are always labelled as estimates."
+            >
+              {canSla ? (
+                <SlaPolicyForm scope={scope} />
+              ) : (
+                <ReadOnlyNotice>Only Admins and Developers can change SLA targets.</ReadOnlyNotice>
               )}
             </SectionShell>
           </TabsContent>
@@ -1006,6 +1041,296 @@ function MaintenanceCard({ canRun }: { canRun: boolean }) {
         ) : null}
       </div>
     </section>
+  );
+}
+
+// ── SLA targets ─────────────────────────────────────────────────────────────
+
+function hoursLabel(minutes: number): string {
+  if (minutes === 0) return 'immediately';
+  if (minutes < 60) return `${minutes} min`;
+  const hours = minutes / 60;
+  return Number.isInteger(hours) ? `${hours} h` : `${hours.toFixed(1)} h`;
+}
+
+function SlaPolicyForm({ scope }: { scope: 'admin' | 'developer' }) {
+  const toast = useToast();
+  const { policy, configured, loading, error, reload } = useSlaPolicy(true);
+  const [form, setForm] = useState<SlaPolicy | null>(null);
+  const [holidayText, setHolidayText] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [savedAt, setSavedAt] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!policy) return;
+    setForm(policy);
+    setHolidayText(policy.holidays.join('\n'));
+  }, [policy]);
+
+  if (error) {
+    return (
+      <Alert tone="error" title="SLA targets could not be loaded">
+        {error}
+      </Alert>
+    );
+  }
+  if (loading || !form) {
+    return (
+      <div className="flex items-center gap-3 text-sm text-ink-400">
+        <Spinner /> Loading SLA targets…
+      </div>
+    );
+  }
+
+  const dirty = policy ? JSON.stringify(form) !== JSON.stringify(policy) || holidayText !== policy.holidays.join('\n') : false;
+
+  const set = <K extends keyof SlaPolicy>(key: K, value: SlaPolicy[K]) => setForm((prev) => (prev ? { ...prev, [key]: value } : prev));
+
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    setFormError(null);
+    const days = [...new Set(form.businessHours.days)].sort((a, b) => a - b);
+    if (form.businessHours.endHour <= form.businessHours.startHour) {
+      setFormError('Business hours must close after they open.');
+      return;
+    }
+    if (days.length === 0) {
+      setFormError('Choose at least one working day.');
+      return;
+    }
+    const holidays = [...new Set(holidayText.split(/[\s,;]+/).map((entry) => entry.trim()).filter(Boolean))];
+    const badHoliday = holidays.find((entry) => !/^\d{4}-\d{2}-\d{2}$/.test(entry));
+    if (badHoliday) {
+      setFormError(`Holiday "${badHoliday}" is not a date in YYYY-MM-DD format.`);
+      return;
+    }
+    if (form.acknowledgementMinutes > form.decisionMinutes) {
+      setFormError('The decision target should not be shorter than the acknowledgement target.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await api.saveSlaPolicy({
+        policy: {
+          ...form,
+          businessHours: { ...form.businessHours, days },
+          holidays: holidays.slice(0, 100),
+        },
+      });
+      toast.success('SLA targets saved', res.message);
+      setSavedAt(Date.now());
+      reload();
+    } catch (err) {
+      const message = getErrorMessage(err, 'Could not save SLA targets.');
+      setFormError(message);
+      toast.error('SLA targets not saved', message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-5">
+      {formError ? (
+        <Alert tone="error" title="SLA targets not saved">
+          {formError}
+        </Alert>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md border border-ink/8 bg-paper/40 px-4 py-3 text-[12.5px] text-ink-500">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-ink-700">
+          <Timer className="h-3.5 w-3.5 text-brand-600" aria-hidden /> Current targets
+        </span>
+        <span>Acknowledge within <strong>{hoursLabel(policy?.acknowledgementMinutes ?? 0)}</strong></span>
+        <span>Decide within <strong>{hoursLabel(policy?.decisionMinutes ?? 0)}</strong></span>
+        <span className="opacity-80">{policy?.businessHoursOnly ? 'business hours only' : 'calendar time'}</span>
+        {!configured ? <span className="font-medium text-sun-800">Defaults are in use until you save.</span> : null}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          label="Acknowledgement target (hours)"
+          htmlFor="sla-ack"
+          hint="How quickly a new request should be picked up. 0 means immediately."
+          required
+        >
+          <input
+            id="sla-ack"
+            type="number"
+            inputMode="decimal"
+            min={0}
+            max={168}
+            step={0.25}
+            value={Number((form.acknowledgementMinutes / 60).toFixed(2))}
+            onChange={(e) => set('acknowledgementMinutes', Math.round(Number(e.target.value || 0) * 60))}
+            className="field-input font-mono"
+            disabled={saving}
+          />
+        </Field>
+        <Field
+          label="Decision target (hours)"
+          htmlFor="sla-decision"
+          hint="Target time to approve, reject or cancel a request after submission."
+          required
+        >
+          <input
+            id="sla-decision"
+            type="number"
+            inputMode="decimal"
+            min={0}
+            max={1440}
+            step={0.5}
+            value={Number((form.decisionMinutes / 60).toFixed(2))}
+            onChange={(e) => set('decisionMinutes', Math.round(Number(e.target.value || 0) * 60))}
+            className="field-input font-mono"
+            disabled={saving}
+          />
+        </Field>
+      </div>
+
+      <div className="rounded-lg border border-ink/8 bg-white p-4">
+        <ToggleRow
+          id="sla-business-hours"
+          label="Count business hours only"
+          description="When on, the clock pauses outside working hours, weekends and holidays."
+          checked={form.businessHoursOnly}
+          onChange={(value) => set('businessHoursOnly', value)}
+          disabled={saving}
+        />
+      </div>
+
+      <div className={cn('grid gap-4 rounded-lg border border-ink/8 p-4 sm:grid-cols-2', form.businessHoursOnly ? 'bg-white' : 'bg-paper/40 opacity-70')}>
+        <Field label="Opening hour (0–23)" htmlFor="sla-open">
+          <input
+            id="sla-open"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={23}
+            value={form.businessHours.startHour}
+            onChange={(e) => set('businessHours', { ...form.businessHours, startHour: Number(e.target.value || 0) })}
+            className="field-input font-mono"
+            disabled={saving || !form.businessHoursOnly}
+          />
+        </Field>
+        <Field label="Closing hour (0–23)" htmlFor="sla-close">
+          <input
+            id="sla-close"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={23}
+            value={form.businessHours.endHour}
+            onChange={(e) => set('businessHours', { ...form.businessHours, endHour: Number(e.target.value || 0) })}
+            className="field-input font-mono"
+            disabled={saving || !form.businessHoursOnly}
+          />
+        </Field>
+        <div className="sm:col-span-2">
+          <p className="field-label">Working days</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {WEEKDAYS.map((day) => {
+              const selected = form.businessHours.days.includes(day.value);
+              return (
+                <button
+                  key={day.value}
+                  type="button"
+                  aria-pressed={selected}
+                  disabled={saving || !form.businessHoursOnly}
+                  onClick={() =>
+                    set('businessHours', {
+                      ...form.businessHours,
+                      days: selected ? form.businessHours.days.filter((d) => d !== day.value) : [...form.businessHours.days, day.value],
+                    })
+                  }
+                  className={cn(
+                    'rounded-md border px-3 py-1.5 text-[12px] font-semibold transition',
+                    selected ? 'border-brand-300 bg-brand-50 text-brand-800' : 'border-ink/10 bg-white text-ink-500 hover:border-ink/25',
+                    !form.businessHoursOnly && 'cursor-not-allowed',
+                  )}
+                >
+                  {day.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className="sm:col-span-2">
+          <Field
+            label="Holidays"
+            htmlFor="sla-holidays"
+            hint="One YYYY-MM-DD date per line (or comma-separated). Up to 100 dates."
+          >
+            <textarea
+              id="sla-holidays"
+              rows={3}
+              value={holidayText}
+              onChange={(e) => setHolidayText(e.target.value)}
+              className="field-textarea font-mono text-[12.5px]"
+              placeholder={'2026-01-26\n2026-03-04'}
+              disabled={saving || !form.businessHoursOnly}
+            />
+          </Field>
+        </div>
+        <Field
+          label="Timezone offset (minutes east of UTC)"
+          htmlFor="sla-tz"
+          hint="IST is 330. Used to place working hours and holidays correctly."
+          className="sm:col-span-2"
+        >
+          <input
+            id="sla-tz"
+            type="number"
+            inputMode="numeric"
+            min={-720}
+            max={840}
+            value={form.timezoneOffsetMinutes}
+            onChange={(e) => set('timezoneOffsetMinutes', Number(e.target.value || 0))}
+            className="field-input max-w-[160px] font-mono"
+            disabled={saving}
+          />
+        </Field>
+      </div>
+
+      <p className="flex items-start gap-2 rounded-md bg-paper px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-500">
+        <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600" aria-hidden />
+        Targets are shown to residents as clearly labelled estimates. Saving is recorded in the audit log
+        {scope === 'developer' ? '; as a Developer you can change both the acknowledgement and decision targets.' : '.'}
+      </p>
+
+      <div className="mt-2 flex flex-col gap-3 border-t border-ink/8 pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-h-[20px] text-[12.5px] text-ink-400">
+          {savedAt && !dirty ? (
+            <span className="inline-flex items-center gap-1.5 font-medium text-leaf-700">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> Saved and live · {formatDateTime(savedAt)}
+            </span>
+          ) : dirty ? (
+            <span className="font-medium text-sun-700">You have unsaved changes.</span>
+          ) : (
+            'All changes are saved.'
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            disabled={!dirty || saving}
+            onClick={() => {
+              if (policy) setForm(policy);
+              setHolidayText(policy?.holidays.join('\n') ?? '');
+              setFormError(null);
+            }}
+          >
+            Discard
+          </Button>
+          <Button type="submit" variant="primary" size="sm" loading={saving} disabled={!dirty} leftIcon={<Save className="h-3.5 w-3.5" />}>
+            Save SLA targets
+          </Button>
+        </div>
+      </div>
+    </form>
   );
 }
 

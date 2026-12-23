@@ -79,6 +79,15 @@ export { saveParkingPolicy } from './eligibility';
 // ── Household vehicles (multi-bay entitlements) ─────────────────────────────
 export { saveMyVehicle, deleteMyVehicle } from './vehicles';
 
+// ── SLA visibility & queue transparency ─────────────────────────────────────
+export { saveSlaPolicy, getSlaPolicy, getSlaOverview, getMyQueueStatus, setBookingQueuePriority } from './slaFns';
+
+// ── Reassignment & swap centre ──────────────────────────────────────────────
+export { swapBookingSlots } from './reassignment';
+
+// ── Device notifications (web push subscriptions) ───────────────────────────
+export { savePushSubscription, deletePushSubscription } from './pushFns';
+
 // ── Residential units & automatic parking generation ───────────────────────
 export { previewBlockParking, saveBlockUnitConfig, generateBlockParking } from './units';
 

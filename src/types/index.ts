@@ -309,6 +309,8 @@ export interface BookingDoc {
   note: string | null;
   status: BookingStatus;
   isActive: boolean;
+  /** Manual queue priority (higher first), audit-logged when changed. */
+  queuePriority?: number | null;
   allocationId: string | null;
   allocationRef: string | null;
   documentId: string | null;
@@ -671,6 +673,65 @@ export interface ReassignResult {
   documentRef: string | null;
   letterGenerated: boolean;
   warning: string | null;
+  message: string;
+}
+
+// ── SLA visibility & queue transparency ─────────────────────────────────────
+
+export interface SlaBusinessHours {
+  startHour: number;
+  endHour: number;
+  /** Days open, 0 = Sunday … 6 = Saturday. */
+  days: number[];
+}
+
+export interface SlaPolicy {
+  acknowledgementMinutes: number;
+  decisionMinutes: number;
+  businessHoursOnly: boolean;
+  businessHours: SlaBusinessHours;
+  /** Holidays as YYYY-MM-DD in the society timezone. */
+  holidays: string[];
+  /** Minutes east of UTC for the society (IST = 330). */
+  timezoneOffsetMinutes: number;
+}
+
+export interface SlaBucket {
+  within: number;
+  approaching: number;
+  overdue: number;
+}
+
+export interface SlaOverview {
+  policy: SlaPolicy;
+  generatedAt: number;
+  totals: SlaBucket & { open: number; averageProcessingMinutes: number | null };
+  byProject: ({ projectId: string; projectName: string } & SlaBucket & { open: number })[];
+  oldestOverdue: { bookingId: string; bookingRef: string; parkingNumber: string; projectName: string; overdueByMs: number }[];
+}
+
+/** A resident's own queue position and SLA state (never another resident's). */
+export interface MyQueueStatus {
+  bookingId: string;
+  status: string;
+  position: number | null;
+  ahead: number;
+  comparable: number;
+  stage: 'acknowledgement' | 'decision' | 'closed';
+  state: 'within' | 'approaching' | 'overdue' | 'met' | 'breached' | 'not_applicable';
+  dueAt: number | null;
+  overdueByMs: number;
+  estimateLabel: string | null;
+  lastUpdated: number;
+}
+
+export interface SwapResult {
+  bookingAId: string;
+  bookingBId: string;
+  parkingANumber: string;
+  parkingBNumber: string;
+  lettersRegenerated: number;
+  warnings: string[];
   message: string;
 }
 

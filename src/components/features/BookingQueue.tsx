@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Ban,
   CheckCircle2,
@@ -9,6 +10,7 @@ import {
   FileCheck2,
   FileText,
   History,
+  ListOrdered,
   MapPin,
   MessageSquarePlus,
   RefreshCw,
@@ -65,15 +67,32 @@ export function BookingQueuePage({
   const [newSlotId, setNewSlotId] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [priority, setPriority] = useState(0);
+  const [priorityReason, setPriorityReason] = useState('');
+  const [priorityBusy, setPriorityBusy] = useState(false);
+  const [priorityError, setPriorityError] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const deepLinkOpened = useRef<string | null>(null);
 
   const canReview = hasPerm('bookings.review') && (role !== 'editor' || settings.permissions.editorCanReviewBookings);
   const canDecide = hasPerm('bookings.decide');
   const canReassign = hasPerm('bookings.reassign');
   const canRevoke = hasPerm('allocations.revoke');
   const canLetter = hasPerm('documents.generate');
+  const canManageQueue = hasPerm('booking_requests.manage');
   const canDoAnything = canReview || canDecide || canReassign || canRevoke || canLetter;
 
   const selected = selectedId ? (bookings.find((b) => b.id === selectedId) ?? null) : null;
+
+  // Keep the priority editor in sync with the selected request (live doc).
+  useEffect(() => {
+    if (!selected) return;
+    setPriority(selected.queuePriority ?? 0);
+    setPriorityReason('');
+    setPriorityError(null);
+  }, [selected?.id, selected?.queuePriority]); // eslint-disable-line react-hooks/exhaustive-deps
+
+
 
   const counts = useMemo(
     () => ({
@@ -124,6 +143,19 @@ export function BookingQueuePage({
     setNewSlotId('');
     setActionError(null);
   };
+
+  // Deep link from the SLA dashboard: /admin/bookings?booking=<id>
+  useEffect(() => {
+    const target = searchParams.get('booking');
+    if (!target || deepLinkOpened.current === target) return;
+    const match = bookings.find((b) => b.id === target);
+    if (!match) return;
+    deepLinkOpened.current = target;
+    openBooking(match);
+    const next = new URLSearchParams(searchParams);
+    next.delete('booking');
+    setSearchParams(next, { replace: true });
+  }, [bookings, searchParams, setSearchParams]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const beginAction = (kind: ActionKind) => {
     setAction(kind);
@@ -245,6 +277,25 @@ export function BookingQueuePage({
     }
   };
 
+  const applyPriority = async () => {
+    if (!selected) return;
+    setPriorityBusy(true);
+    setPriorityError(null);
+    try {
+      const res = await api.setBookingQueuePriority({
+        bookingId: selected.id,
+        priority,
+        reason: priorityReason.trim() || undefined,
+      });
+      toast.success('Queue priority updated', res.message);
+      setPriorityReason('');
+    } catch (err) {
+      setPriorityError(getErrorMessage(err, 'Could not update queue priority.'));
+    } finally {
+      setPriorityBusy(false);
+    }
+  };
+
   const isPendingSelected = selected ? ACTIVE_BOOKING_STATUSES.includes(selected.status) : false;
   const isAllocatedSelected = selected ? ALLOCATED_STATUSES.includes(selected.status) : false;
 
@@ -348,6 +399,11 @@ export function BookingQueuePage({
                     <td className="px-4 py-3">
                       <p className="font-mono text-[12.5px] font-bold text-ink">{booking.bookingRef}</p>
                       {booking.allocationRef ? <p className="mt-0.5 font-mono text-[11px] text-leaf-700">{booking.allocationRef}</p> : null}
+                      {booking.queuePriority ? (
+                        <p className="mt-0.5 inline-flex items-center gap-1 rounded border border-brand-200 bg-brand-50 px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand-700">
+                          <ListOrdered className="h-2.5 w-2.5" aria-hidden /> Priority {booking.queuePriority}
+                        </p>
+                      ) : null}
                     </td>
                     <td className="px-4 py-3">
                       <p className="text-[13px] font-semibold text-ink">{booking.customerName}</p>
@@ -630,6 +686,66 @@ export function BookingQueuePage({
                     </div>
                   ) : null}
                 </section>
+
+                {canManageQueue ? (
+                  <section className="rounded-lg border border-ink/8 bg-white p-4 sm:p-5">
+                    <h3 className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.1em] text-ink-400">
+                      <ListOrdered className="h-3.5 w-3.5" aria-hidden /> Queue priority
+                    </h3>
+                    <p className="mt-1 text-[12px] leading-relaxed text-ink-400">
+                      Higher priority is served first among comparable requests in the same project and stage. Changes are
+                      audit-logged; the resident sees only their resulting queue position.
+                    </p>
+                    <div className="mt-3 flex flex-wrap items-end gap-2.5">
+                      <div>
+                        <label htmlFor="queue-priority" className="field-label">
+                          Priority
+                        </label>
+                        <select
+                          id="queue-priority"
+                          value={priority}
+                          onChange={(e) => setPriority(Number(e.target.value))}
+                          className="field-select w-[150px]"
+                          disabled={priorityBusy}
+                        >
+                          {Array.from({ length: 11 }, (_, value) => (
+                            <option key={value} value={value}>
+                              {value === 0 ? '0 · Normal' : `${value} · ${value >= 8 ? 'Urgent' : value >= 4 ? 'Elevated' : 'Low'}`}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="min-w-[180px] flex-1">
+                        <label htmlFor="queue-priority-reason" className="field-label">
+                          Reason <span className="font-normal text-ink-300">(optional, internal)</span>
+                        </label>
+                        <input
+                          id="queue-priority-reason"
+                          value={priorityReason}
+                          onChange={(e) => setPriorityReason(e.target.value)}
+                          maxLength={300}
+                          className="field-input"
+                          placeholder="e.g. accessibility need, office escalation"
+                          disabled={priorityBusy}
+                        />
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        loading={priorityBusy}
+                        disabled={priority === (selected.queuePriority ?? 0) && !priorityReason.trim()}
+                        onClick={() => void applyPriority()}
+                      >
+                        Apply priority
+                      </Button>
+                    </div>
+                    {priorityError ? (
+                      <p className="mt-2 text-[12px] font-medium text-red-600" role="alert">
+                        {priorityError}
+                      </p>
+                    ) : null}
+                  </section>
+                ) : null}
 
                 {selected.documentId ? (
                   <Button

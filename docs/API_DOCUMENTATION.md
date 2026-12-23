@@ -71,7 +71,25 @@ permission from `functions/src/permissionRegistry.ts`.
 | `rejectBooking` | `perm:booking_requests.reject` | `bookingId, reason` | `{ status, message }` |
 | `cancelBooking` | Owner Viewer or Admin/Developer | `bookingId, reason?` | `{ status, message }` |
 | `reassignBooking` | `perm:booking_requests.reassign` | `bookingId, newSlotId, note?` | `ReassignResult` |
+| `swapBookingSlots` | `perm:booking_requests.reassign` | `bookingAId, bookingBId, note?` | `SwapResult` (atomic bay exchange, both letters regenerated) |
+| `setBookingQueuePriority` | `perm:booking_requests.manage` | `bookingId, priority(0–10), reason?` | `{ message }` (audit-logged) |
 | `revokeAllocation` | `perm:allocations.revoke` | `bookingId, reason` | `{ status, message }` |
+
+## SLA visibility & queue transparency
+
+| Function | Access | Input | Output |
+| --- | --- | --- | --- |
+| `getMyQueueStatus` | Viewer, own booking only | `bookingId` | `MyQueueStatus` (position among comparable requests, stage, state, dueAt, estimateLabel) |
+| `getSlaPolicy` | Signed in | – | `{ policy, configured }` |
+| `saveSlaPolicy` | `perm:settings.update` | `policy` (targets, business hours, holidays, timezone) | `{ policy, message }` |
+| `getSlaOverview` | `perm:booking_requests.read` | – | `SlaOverview` (aggregates only, no resident identities) |
+
+## Device notifications (web push)
+
+| Function | Access | Input | Output |
+| --- | --- | --- | --- |
+| `savePushSubscription` | Viewer | `subscription{endpoint, keys{p256dh, auth}}` | `{ subscriptionId, message }` |
+| `deletePushSubscription` | Viewer, own subscription | `endpoint` | `{ removed, message }` |
 
 ## Documents
 
@@ -153,4 +171,4 @@ On the Vercel backend the sweep runs through `/api/cron/sweep` (Bearer `CRON_SEC
 
 ## Client-read collections
 
-The frontend also reads Firestore directly (rules apply): `users` (own/staff), active `projects`/`blocks`/`basements`, scoped active `parkingSlots`, own or staff `bookings`/`allocations`/`documents`, own `notifications`, staff `systemSettings`, Admin `auditLogs`/`contactMessages`/`customerInvitations`. All writes are denied except marking one's own notification read.
+The frontend also reads Firestore directly (rules apply): `users` (own/staff), active `projects`/`blocks`/`basements`, scoped active `parkingSlots`, own or staff `bookings`/`allocations`/`documents`, own `notifications`, staff `systemSettings`, Admin `auditLogs`/`contactMessages`/`customerInvitations`. `pushSubscriptions` are never readable by clients. All writes are denied except marking one's own notification read.
