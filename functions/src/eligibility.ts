@@ -6,6 +6,14 @@ import { buildAuditEntry, newAuditRef } from './audit';
 import { badRequest, failedPrecondition, notFound } from './errors';
 import { asRecord, optionalString, requireId } from './validate';
 import type { ProjectDoc, UserDoc } from './types';
+import {
+  computeHouseholdEntitlement,
+  entitlementRefusal,
+  normalizeBhk as normalizeBhkBase,
+  DEFAULT_BHK_ENTITLEMENTS as DEFAULT_BHK_ENTITLEMENTS_BASE,
+  type HouseholdEntitlement,
+  type HouseholdPolicy,
+} from './householdEntitlement';
 
 /**
  * BHK-based parking eligibility engine.
@@ -15,84 +23,75 @@ import type { ProjectDoc, UserDoc } from './types';
  * are only a fallback for projects that have not configured a policy yet.
  */
 
-export const DEFAULT_BHK_ENTITLEMENTS: Record<string, number> = {
-  '1 BHK': 1,
-  '2 BHK': 1,
-  '3 BHK': 2,
-  '4 BHK': 2,
-  '5 BHK': 3,
-};
+export const DEFAULT_BHK_ENTITLEMENTS: Record<string, number> = DEFAULT_BHK_ENTITLEMENTS_BASE;
 
 const BHK_VALUES = ['1 BHK', '2 BHK', '3 BHK', '4 BHK', '5 BHK', '6 BHK', '7 BHK', '8 BHK'] as const;
 
 export function normalizeBhk(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
-  const match = value.trim().toUpperCase().match(/^(\d{1,2})\s*BHK$/);
-  if (!match) return null;
-  const count = Number(match[1]);
-  if (count < 1 || count > 8) return null;
-  return `${count} BHK`;
+  return normalizeBhkBase(value);
 }
 
 export function bhkOptions(): readonly string[] {
   return BHK_VALUES;
 }
 
-export interface EntitlementSnapshot {
-  bhkType: string | null;
-  /** null = no BHK configured, so the entitlement ceiling is not enforced. */
-  max: number | null;
-  allocated: number;
-  pending: number;
-  remaining: number | null;
-  policySource: 'project' | 'default';
-}
+/** Entitlement snapshot (extends the household model with legacy aliases). */
+export interface EntitlementSnapshot extends HouseholdEntitlement {}
 
+/**
+ * Entitlement for one household. Legacy callers pass only (user, bhkPolicy)
+ * and get exactly the previous behaviour; registered vehicles and the extra
+ * policy fields are optional.
+ */
 export function computeEntitlement(
   user: Pick<UserDoc, 'bhkType' | 'allocatedSlotCount' | 'activeBookingCount'>,
-  projectPolicy?: Record<string, number> | null,
+  projectPolicy?: Record<string, number> | HouseholdPolicy | null,
+  household?: { registeredVehicles?: number },
 ): EntitlementSnapshot {
-  const bhkType = normalizeBhk(user.bhkType);
-  const allocated = Math.max(0, user.allocatedSlotCount ?? 0);
-  const pending = Math.max(0, user.activeBookingCount ?? 0);
-  const hasProjectPolicy = Boolean(projectPolicy && Object.keys(projectPolicy).length > 0);
-  const policy = hasProjectPolicy ? projectPolicy! : DEFAULT_BHK_ENTITLEMENTS;
-  let max: number | null = null;
-  if (bhkType) {
-    const value = policy[bhkType];
-    max = typeof value === 'number' ? Math.max(0, value) : 0;
-  }
-  return {
-    bhkType,
-    max,
-    allocated,
-    pending,
-    remaining: max === null ? null : Math.max(0, max - allocated - pending),
-    policySource: hasProjectPolicy ? 'project' : 'default',
-  };
+  const policy: HouseholdPolicy | null = projectPolicy
+    ? 'bhkEntitlements' in (projectPolicy as HouseholdPolicy)
+      ? (projectPolicy as HouseholdPolicy)
+      : { bhkEntitlements: projectPolicy as Record<string, number> }
+    : null;
+  return computeHouseholdEntitlement(
+    {
+      bhkType: user.bhkType,
+      allocated: user.allocatedSlotCount ?? 0,
+      pending: user.activeBookingCount ?? 0,
+      registeredVehicles: household?.registeredVehicles ?? 0,
+    },
+    policy,
+  );
 }
 
-/** Throws when the customer would exceed their BHK entitlement. */
+/** Throws when the customer would exceed their effective household entitlement. */
 export function assertEntitlement(snapshot: EntitlementSnapshot, requested = 1): void {
-  if (snapshot.max === null) return;
-  if (snapshot.allocated + snapshot.pending + requested > snapshot.max) {
-    throw failedPrecondition(
-      `You have reached your maximum parking entitlement of ${snapshot.max} spaces for your apartment configuration.`,
-    );
-  }
+  const refusal = entitlementRefusal(snapshot, requested);
+  if (refusal) throw failedPrecondition(refusal);
 }
 
-export interface ProjectPolicy {
-  bhkEntitlements: Record<string, number>;
+export interface ProjectPolicy extends HouseholdPolicy {
   updatedAt?: Timestamp;
   updatedBy?: string;
   updatedByName?: string;
 }
 
+/** The BHK map only (kept for existing callers/tests). */
 export function projectPolicyOf(project: Pick<ProjectDoc, 'parkingPolicy'> | null | undefined): Record<string, number> | null {
   const policy = project?.parkingPolicy;
   if (!policy || !policy.bhkEntitlements) return null;
   return policy.bhkEntitlements;
+}
+
+/** Full policy (BHK map + multi-bay extras) for entitlement calculations. */
+export function projectPolicyConfigOf(project: Pick<ProjectDoc, 'parkingPolicy'> | null | undefined): HouseholdPolicy | null {
+  const policy = project?.parkingPolicy;
+  if (!policy || !policy.bhkEntitlements) return null;
+  return {
+    bhkEntitlements: policy.bhkEntitlements,
+    additionalVehicleBays: policy.additionalVehicleBays,
+    maxBaysPerHousehold: policy.maxBaysPerHousehold,
+  };
 }
 
 function parseEntitlements(raw: unknown): Record<string, number> {
@@ -114,14 +113,40 @@ function parseEntitlements(raw: unknown): Record<string, number> {
  * Save the BHK entitlement policy for one project (or the global fallback when
  * projectId is omitted). Admin-managed, gated by `eligibility_rules.update`.
  */
+function boundedWholeNumber(value: unknown, label: string, min: number, max: number): number {
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < min || number > max) {
+    throw badRequest(`${label} must be a whole number between ${min} and ${max}.`);
+  }
+  return number;
+}
+
 export const saveParkingPolicy = defineCallable<
-  { projectId?: string; bhkEntitlements: Record<string, number>; reason?: string },
-  { projectId: string | null; bhkEntitlements: Record<string, number>; message: string }
+  {
+    projectId?: string;
+    bhkEntitlements: Record<string, number>;
+    additionalVehicleBays?: number;
+    maxBaysPerHousehold?: number | null;
+    reason?: string;
+  },
+  {
+    projectId: string | null;
+    bhkEntitlements: Record<string, number>;
+    additionalVehicleBays: number;
+    maxBaysPerHousehold: number | null;
+    message: string;
+  }
 >({ region: REGION }, async (request) => {
   const actor = await requirePermission(request, 'eligibility_rules.update');
   const payload = asRecord(request.data);
   const reason = optionalString(payload.reason, 'Reason', { max: 300 });
   const bhkEntitlements = parseEntitlements(payload.bhkEntitlements);
+  const additionalVehicleBays =
+    payload.additionalVehicleBays === undefined ? 0 : boundedWholeNumber(payload.additionalVehicleBays, 'Extra bays per additional vehicle', 0, 5);
+  const maxBaysPerHousehold =
+    payload.maxBaysPerHousehold === undefined || payload.maxBaysPerHousehold === null
+      ? null
+      : boundedWholeNumber(payload.maxBaysPerHousehold, 'Maximum bays per household', 1, 20);
 
   let projectId: string | null = null;
   let before: Record<string, number> | null = null;
@@ -137,6 +162,8 @@ export const saveParkingPolicy = defineCallable<
     const now = Timestamp.now();
     const policy: ProjectPolicy = {
       bhkEntitlements,
+      additionalVehicleBays,
+      maxBaysPerHousehold,
       updatedAt: now,
       updatedBy: actor.uid,
       updatedByName: actor.name,
@@ -153,7 +180,7 @@ export const saveParkingPolicy = defineCallable<
         entityId: projectId,
         projectId,
         summary: `Updated BHK parking entitlement for ${project.name}`,
-        metadata: { before, after, reason: reason ?? null },
+        metadata: { before, after, additionalVehicleBays, maxBaysPerHousehold, reason: reason ?? null },
         request: requestContext(request),
       }),
     );
@@ -185,6 +212,8 @@ export const saveParkingPolicy = defineCallable<
   return {
     projectId,
     bhkEntitlements: after,
+    additionalVehicleBays,
+    maxBaysPerHousehold,
     message: projectId ? 'Project parking eligibility saved.' : 'Global parking eligibility fallback saved.',
   };
 });

@@ -107,6 +107,7 @@ export async function callApi<TRequest = Record<string, unknown>, TResponse = un
 // ── Typed callable signatures ────────────────────────────────────────────────
 
 import type {
+  AllotmentVerification,
   BookingSettings,
   BulkImportResult,
   DetectedLevel,
@@ -283,6 +284,8 @@ export const api = {
     ),
   getDocumentDownload: (payload: { documentId: string }) =>
     callApi<typeof payload, DocumentDownload>('getDocumentDownload', payload),
+  verifyAllotmentLetter: (payload: { verificationId: string }) =>
+    callApi<typeof payload, AllotmentVerification>('verifyAllotmentLetter', payload),
   getDocumentDownloadUrl: (payload: { documentId: string }) =>
     callApi<typeof payload, { url: string; expiresInSeconds: number }>('getDocumentDownloadUrl', payload),
   createCustomerDocumentUpload: (payload: {
@@ -317,6 +320,10 @@ export const api = {
   }) => callApi<typeof payload, { message: string }>('registerCustomer', payload),
   updateMyProfile: (payload: { fullName: string; mobile: string; flatNumber: string }) =>
     callApi<typeof payload, { message: string }>('updateMyProfile', payload),
+  saveMyVehicle: (payload: { registrationNumber: string; vehicleType: string; model?: string }) =>
+    callApi<typeof payload, { vehicleId: string; registrationNumber: string; message: string }>('saveMyVehicle', payload),
+  deleteMyVehicle: (payload: { vehicleId: string }) =>
+    callApi<typeof payload, { message: string }>('deleteMyVehicle', payload),
   saveOnboardingProgress: (payload: {
     role: string;
     reset?: boolean;

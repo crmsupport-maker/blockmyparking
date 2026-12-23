@@ -20,6 +20,7 @@ import { useMyBookings } from '@/hooks/useBookings';
 import { useMyDocuments } from '@/hooks/useDocuments';
 import { useMyNotifications } from '@/hooks/useNotifications';
 import { useBlockSlots } from '@/hooks/useSlots';
+import { useMyVehicles } from '@/hooks/useVehicles';
 import { usePublicCatalog } from '@/hooks/useCatalog';
 import { computeEntitlement } from '@/lib/eligibility';
 import { ACTIVE_BOOKING_STATUSES, ALLOCATED_BOOKING_STATUSES } from '@/lib/constants';
@@ -35,11 +36,12 @@ export default function PortalOverviewPage() {
   const { notifications, unreadCount } = useMyNotifications(profile?.uid, true);
   const { projects } = usePublicCatalog(true);
 
+  const { vehicles } = useMyVehicles(profile?.uid, true);
   const entitlement = useMemo(() => {
     if (!profile) return null;
     const project = projects.find((entry) => entry.id === profile.projectId);
-    return computeEntitlement(profile, project?.parkingPolicy ?? null);
-  }, [profile, projects]);
+    return computeEntitlement(profile, project?.parkingPolicy ?? null, { registeredVehicles: vehicles.length });
+  }, [profile, projects, vehicles.length]);
 
   const available = useMemo(() => slots.filter((s) => s.status === 'available'), [slots]);
   const myHolds = useMemo(() => slots.filter((s) => s.status === 'locked' && s.lockedBy === profile?.uid), [slots, profile?.uid]);
@@ -104,6 +106,13 @@ export default function PortalOverviewPage() {
           <div>
             <p className="text-[10.5px] font-bold uppercase tracking-wider text-navy-500">Remaining</p>
             <p className="font-bold">{entitlement.remaining ?? '—'}</p>
+          </div>
+          <div>
+            <p className="text-[10.5px] font-bold uppercase tracking-wider text-navy-500">Vehicles</p>
+            <p className="font-bold">
+              {entitlement.registeredVehicles}
+              {entitlement.additionalBays > 0 ? <span className="font-medium text-navy-600"> (+{entitlement.additionalBays} bay)</span> : null}
+            </p>
           </div>
         </div>
       ) : null}

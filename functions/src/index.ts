@@ -46,6 +46,7 @@ export {
   createCustomerDocumentUpload,
   finalizeCustomerDocumentUpload,
 } from './documents';
+export { verifyAllotmentLetter } from './verification';
 
 // ── Users & registration ────────────────────────────────────────────────────
 export {
@@ -74,6 +75,9 @@ export {
 
 // ── BHK parking eligibility ─────────────────────────────────────────────────
 export { saveParkingPolicy } from './eligibility';
+
+// ── Household vehicles (multi-bay entitlements) ─────────────────────────────
+export { saveMyVehicle, deleteMyVehicle } from './vehicles';
 
 // ── Residential units & automatic parking generation ───────────────────────
 export { previewBlockParking, saveBlockUnitConfig, generateBlockParking } from './units';

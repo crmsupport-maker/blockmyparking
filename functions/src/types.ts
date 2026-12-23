@@ -60,6 +60,10 @@ export interface ProjectDoc {
   /** Project-specific BHK parking entitlement policy (Admin-managed). */
   parkingPolicy?: {
     bhkEntitlements: Record<string, number>;
+    /** Extra bays per additional registered vehicle (0/undefined = legacy). */
+    additionalVehicleBays?: number;
+    /** Hard cap on effective bays per household. */
+    maxBaysPerHousehold?: number | null;
     updatedAt?: Timestamp;
     updatedBy?: string;
     updatedByName?: string;
@@ -295,6 +299,21 @@ export interface AllocationDoc {
   updatedAt: Timestamp;
 }
 
+export interface VehicleDoc {
+  id: string;
+  userId: string;
+  projectId: string;
+  blockId: string | null;
+  registrationNumber: string;
+  normalizedRegistration: string;
+  vehicleType: 'car' | 'suv' | 'ev' | 'two_wheeler';
+  model: string | null;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  createdBy: string;
+  updatedBy: string;
+}
+
 export interface DocumentDoc {
   id: string;
   docRef: string;
@@ -321,6 +340,8 @@ export interface DocumentDoc {
   supersededAt?: Timestamp | null;
   revokedAt?: Timestamp | null;
   revokedReason?: string | null;
+  /** Public verification id (documentVerifications/{id}); QR carries only its URL. */
+  verificationId?: string | null;
   createdAt: Timestamp;
 }
 

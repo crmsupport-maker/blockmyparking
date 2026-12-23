@@ -25,6 +25,7 @@ import { useToast } from '@/context/ToastContext';
 import { useCountdown } from '@/hooks/useCountdown';
 import { DEFAULT_SETTINGS } from '@/hooks/useAdminData';
 import { useBlockSlots } from '@/hooks/useSlots';
+import { useMyVehicles } from '@/hooks/useVehicles';
 import { usePublicCatalog } from '@/hooks/useCatalog';
 import { api } from '@/lib/api';
 import { computeEntitlement } from '@/lib/eligibility';
@@ -42,11 +43,12 @@ export default function FindParkingPage() {
   const navigate = useNavigate();
   const toast = useToast();
 
+  const { vehicles } = useMyVehicles(profile?.uid, true);
   const entitlement = useMemo(() => {
     if (!profile) return null;
     const project = projects.find((entry) => entry.id === profile.projectId);
-    return computeEntitlement(profile, project?.parkingPolicy ?? null);
-  }, [profile, projects]);
+    return computeEntitlement(profile, project?.parkingPolicy ?? null, { registeredVehicles: vehicles.length });
+  }, [profile, projects, vehicles.length]);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedSnapshot, setSelectedSnapshot] = useState<SlotDoc | null>(null);
@@ -93,11 +95,8 @@ export default function FindParkingPage() {
   };
 
   const openSlot = (slot: SlotDoc) => {
-    if (entitlement && entitlement.remaining === 0) {
-      toast.info(
-        'Entitlement reached',
-        `You have reached your maximum parking entitlement of ${entitlement.max} spaces for your apartment configuration.`,
-      );
+    if (entitlement && !entitlement.canRequestAnother) {
+      toast.info('Entitlement reached', entitlement.restrictionReason ?? 'You have reached your maximum parking entitlement.');
       return;
     }
     setSelectedId(slot.id);
@@ -197,18 +196,20 @@ export default function FindParkingPage() {
 
       {entitlement ? (
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-lg border border-navy-200 bg-navy-50 px-4 py-3 text-[12.5px] text-navy-800">
-          <span className="font-bold">
-            {entitlement.bhkType ?? 'BHK not set'}
+          <span className="font-bold">{entitlement.bhkType ?? 'BHK not set'}</span>
+          <span>
+            Entitlement: <strong>{entitlement.max ?? '—'}</strong>
+            {entitlement.additionalBays > 0 ? <span className="opacity-80"> (incl. +{entitlement.additionalBays} for extra vehicles)</span> : null}
           </span>
-          <span>Maximum entitlement: <strong>{entitlement.max ?? '—'}</strong></span>
-          <span>Already allocated: <strong>{entitlement.allocated}</strong></span>
-          <span>Pending selections: <strong>{entitlement.pending}</strong></span>
+          <span>Allocated: <strong>{entitlement.allocated}</strong></span>
+          <span>Pending: <strong>{entitlement.pending}</strong></span>
+          <span>Registered vehicles: <strong>{entitlement.registeredVehicles}</strong></span>
           <span>Remaining: <strong>{entitlement.remaining ?? '—'}</strong></span>
-          {entitlement.remaining === 0 ? (
-            <span className="font-semibold text-red-700">
-              You have reached your maximum parking entitlement for your apartment configuration.
-            </span>
-          ) : null}
+          {!entitlement.canRequestAnother ? (
+            <span className="font-semibold text-red-700">{entitlement.restrictionReason}</span>
+          ) : (
+            <span className="font-medium text-emerald-800">You can request {entitlement.remaining === null ? 'a bay' : `${entitlement.remaining} more`}.</span>
+          )}
         </div>
       ) : null}
 

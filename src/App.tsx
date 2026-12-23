@@ -14,6 +14,7 @@ import RegisterPage from '@/pages/RegisterPage';
 import ForgotPasswordPage from '@/pages/ForgotPasswordPage';
 import InvitePage from '@/pages/InvitePage';
 import VerifyEmailPage from '@/pages/VerifyEmailPage';
+import VerifyDocumentPage from '@/pages/VerifyDocumentPage';
 import NotFoundPage from '@/pages/NotFoundPage';
 
 import PortalOverviewPage from '@/pages/portal/PortalOverviewPage';
@@ -126,6 +127,8 @@ export default function App() {
             <Route path="/invite/:token" element={<InvitePage />} />
             <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
             <Route path="/verify-email" element={<VerifyEmailPage />} />
+            {/* Public QR verification for allotment letters (no login). */}
+            <Route path="/verify/:verificationId" element={<VerifyDocumentPage />} />
 
             {/* Customer portal (Viewer) */}
             <Route

@@ -176,6 +176,20 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Household vehicles: a resident reads only their own; staff may read
+    // for operational workflows. All writes go through the vehicles callables.
+    match /vehicles/{vehicleId} {
+      allow read: if isStaff() || (isActive() && resource.data.get('userId', '') == request.auth.uid);
+      allow write: if false;
+    }
+
+    // Allotment-letter verification metadata (QR ids). Public verification
+    // goes through the rate-limited `verifyAllotmentLetter` callable, which
+    // returns only non-personal fields - clients never read these records.
+    match /documentVerifications/{verificationId} {
+      allow read, write: if false;
+    }
+
     // Explicit catch-all deny.
     match /{document=**} {
       allow read, write: if false;

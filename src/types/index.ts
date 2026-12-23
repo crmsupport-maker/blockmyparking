@@ -29,6 +29,29 @@ export type BookingStatus =
   | 'occupied';
 export type EmailProvider = 'console' | 'resend' | 'sendgrid';
 
+export interface VehicleDoc {
+  id: string;
+  userId: string;
+  projectId: string;
+  blockId: string | null;
+  registrationNumber: string;
+  normalizedRegistration: string;
+  vehicleType: 'car' | 'suv' | 'ev' | 'two_wheeler';
+  model: string | null;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+/** Public (non-personal) result of verifying an allotment letter by QR id. */
+export interface AllotmentVerification {
+  status: 'valid' | 'superseded' | 'revoked' | 'expired' | 'invalid';
+  docRef?: string;
+  projectName?: string;
+  parkingNumber?: string;
+  issuedAt?: number;
+  verifiedAt: number;
+}
+
 /** Client-normalised onboarding state for one role (timestamps as epoch ms). */
 export interface OnboardingRoleState {
   startedAt: number | null;
@@ -100,6 +123,10 @@ export interface ProjectDoc {
   /** Project-specific BHK parking entitlement policy (Admin-managed). */
   parkingPolicy?: {
     bhkEntitlements: Record<string, number>;
+    /** Extra bays per additional registered vehicle (0/undefined = legacy). */
+    additionalVehicleBays?: number;
+    /** Hard cap on effective bays per household. */
+    maxBaysPerHousehold?: number | null;
     updatedAt?: Timestamp;
     updatedBy?: string;
     updatedByName?: string;

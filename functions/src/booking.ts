@@ -26,8 +26,9 @@ import {
   permissionDenied,
 } from './errors';
 import { generateLetterForBooking } from './documents';
+import { VERIFICATION_COLLECTION } from './documentVerification';
 import { parkingApprovedEmail, parkingRejectedEmail } from './emailTemplates';
-import { assertEntitlement, computeEntitlement, projectPolicyOf } from './eligibility';
+import { assertEntitlement, computeEntitlement, projectPolicyConfigOf } from './eligibility';
 import { consumeRateLimit } from './rateLimit';
 import type {
   AllocationDoc,
@@ -302,6 +303,11 @@ export const createBooking = defineCallable<
   const bookingSettings = await getBookingSettings();
   const notifySettings = await getNotificationSettings();
   const now = Timestamp.now();
+  // Queries are not allowed inside a transaction; the household vehicle count
+  // only raises the entitlement ceiling, so a stale read can never over-allocate
+  // a bay (the bay itself is still locked transactionally).
+  const vehiclesSnap = await db.collection('vehicles').where('userId', '==', actor.uid).get();
+  const registeredVehicles = vehiclesSnap.size;
 
   return db.runTransaction(async (tx) => {
     const userRef = db.collection('users').doc(actor.uid);
@@ -355,10 +361,10 @@ export const createBooking = defineCallable<
     const block = blockSnap.data() as BlockDoc;
     const basement = basementSnap.data() as BasementDoc;
 
-    // BHK entitlement ceiling (project policy, Admin-managed). Never trusts
-    // client-supplied BHK or entitlement values - both come from the profile
-    // and project documents read inside this transaction.
-    const entitlement = computeEntitlement(user, projectPolicyOf(project));
+    // Household entitlement ceiling (project BHK policy + multi-vehicle
+    // extras, Admin-managed). Never trusts client-supplied BHK, vehicle or
+    // entitlement values - they come from profile, project and vehicles.
+    const entitlement = computeEntitlement(user, projectPolicyConfigOf(project), { registeredVehicles });
     assertEntitlement(entitlement, 1);
 
     // ── All reads complete → writes ──
@@ -1316,6 +1322,14 @@ export const reassignBooking = defineCallable<
     }
     if (prevDocRef && prevDocSnap?.exists) {
       tx.set(prevDocRef, { status: 'superseded', supersededAt: now, supersededBy: `reassign:${newAllocationDocRef.id}` }, { merge: true });
+      const prevVerificationId = (prevDocSnap.data() as DocumentDoc).verificationId;
+      if (prevVerificationId) {
+        tx.set(
+          db.collection(VERIFICATION_COLLECTION).doc(prevVerificationId),
+          { status: 'superseded', supersededAt: now, supersededByDocumentId: `reassign:${newAllocationDocRef.id}` },
+          { merge: true },
+        );
+      }
     }
 
     const newAllocation: AllocationDoc = {
@@ -1625,6 +1639,15 @@ export const revokeAllocation = defineCallable<
     }
     if (docRef && docSnap?.exists && (docSnap.data() as DocumentDoc).status === 'active') {
       tx.set(docRef, { status: 'revoked', revokedAt: now, revokedReason: reason }, { merge: true });
+      // The public QR verification for this letter must stop reporting valid.
+      const revokedVerificationId = (docSnap.data() as DocumentDoc).verificationId;
+      if (revokedVerificationId) {
+        tx.set(
+          db.collection(VERIFICATION_COLLECTION).doc(revokedVerificationId),
+          { status: 'revoked', revokedAt: now, revokedReason: reason },
+          { merge: true },
+        );
+      }
     }
 
     const notification = buildNotification(
